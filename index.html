@@ -5,7 +5,7 @@
 </head><body><div id="l">Chargement du site de gestion…</div>
 <script>
 (async () => {
-  const V = '41712058db38', SHA = '41712058db385b1d12b21972d509ad805f34f39e4c109176811b242872e8e90e', P = ["p/00.txt", "p/01.txt", "p/02.txt", "p/03.txt", "p/04.txt", "p/05.txt", "p/06.txt", "p/07.txt", "p/08.txt"];
+  const V = '711a17917d98', SHA = '711a17917d982b8d99fe570f10c96195ba6defbf48ba5520a265aca27aa84a13', P = ["p/00.txt", "p/01.txt", "p/02.txt", "p/03.txt", "p/04.txt", "p/05.txt", "p/06.txt", "p/07.txt", "p/08.txt"];
   const say = t => { document.getElementById('l').textContent = t; };
   try {
     const txt = await Promise.all(P.map(p => fetch(p + '?v=' + V, {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.text(); })));
