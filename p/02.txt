@@ -1,4 +1,27 @@
-utton>
+vas></div>
+    <aside>
+      <h2>Actif</h2>
+      <label class="f">Nom<input id="asset"></label>
+      <div class="row">
+        <label class="f">Timeframe<input id="tf"></label>
+        <label class="f" id="ampF" hidden>Amplitude max ticks<input id="ticks" type="number" min="0" step="1" placeholder="À saisir"></label>
+      </div>
+      <div class="f" id="whenF"><span id="whenL">Date de publication</span>
+        <div class="seg2"><label><input type="radio" name="when" value="now" checked>Date et heure actuelles</label><label><input type="radio" name="when" value="custom">Personnaliser</label></div>
+        <input id="whenD" type="datetime-local" step="60" hidden>
+      </div>
+      <input id="tick" type="hidden">
+      <h2>Zones</h2>
+      <div id="zones"></div>
+      <button class="btn ghost" id="add">Ajouter une zone</button>
+      <div class="row"><button class="btn upd" id="upd">Actualiser</button><button class="btn" id="post" type="button">Poster</button></div>
+      <div id="postBox">
+        <h3>Publier dans l'espace VIP de pleroma.trade</h3>
+        <label class="f">Titre<input id="pTitle"></label>
+        <label class="f">Description (toujours la même)<textarea id="pDesc" readonly rows="8" style="opacity:.85;cursor:default"></textarea></label>
+        <div class="row"><button class="btn" id="pGo" type="button">Publier</button><button class="btn ghost" id="pCancel" type="button">Annuler</button></div>
+      </div>
+      <button class="btn ghost" id="again">Nouveau screen</button>
     </aside>
   </section>
 </main>
@@ -809,24 +832,4 @@ async function saveRes() {
 }
 let vRows = null, vF = 'en_cours', vBusy = false, writing = false;
 function vMsg(t, err, retry) {
-  const m = $('vMsg'); m.textContent = ''; if (!t) return;
-  const d = document.createElement('div'); d.className = 'vmsg' + (err ? ' err' : ''); d.textContent = t;
-  if (retry) { const b = document.createElement('button'); b.className = 'btn ghost'; b.type = 'button'; b.textContent = 'Réessayer'; b.addEventListener('click', retry); d.appendChild(b); }
-  m.appendChild(d);
-}
-const dt = iso => { try { return new Date(String(iso).replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')).toLocaleString('fr-FR', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}); } catch (e) { return ''; } };
-async function loadVip(force) {
-  if (vBusy) return;
-  if (vRows && !force) { drawVip(); return; }
-  vBusy = true; vMsg('Chargement des analyses…');
-  try {
-    vRows = await sql('select id, created_at, title, asset, timeframe, description, status, result, closed_at, zones, result_image is not null as has_res, result_image_en is not null as has_en, sent_at, amplitude from public.analyses order by created_at desc, sent_at desc;');
-    vMsg('');
-  } catch (e) { vRows = null; vMsg(errText(e, false), true, () => loadVip(true)); }
-  vBusy = false; drawVip();
-}
-function mk(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
-/* Récupère l'amplitude écrite sur chaque screen de résultat (« Amplitude max ticks : N ») et l'enregistre en base */
-let ampJob = null, ampAutoDone = false;
-async function readAmps(rows) {
-  if (ampJo
+  const m = $('vMsg'); m.te
