@@ -1,4 +1,4 @@
-vas></div>
+0" height="2160"></canvas></div>
     <aside>
       <h2>Actif</h2>
       <label class="f">Nom<input id="asset"></label>
@@ -832,4 +832,4 @@ async function saveRes() {
 }
 let vRows = null, vF = 'en_cours', vBusy = false, writing = false;
 function vMsg(t, err, retry) {
-  const m = $('vMsg'); m.te
+  con
