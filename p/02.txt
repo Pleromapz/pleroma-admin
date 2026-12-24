@@ -1,699 +1,832 @@
-="2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><span></span></a>
-    <a class="hmonth hstripe" id="homeStripe" href="#clients" hidden style="text-decoration:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><span></span></a>
-    <div class="hmonth" id="homeMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg><span></span></div>
-  </div>
-</section>
-
-<section class="view" id="v-macro">
-<style>
-#v-macro{padding:8px max(4vw,16px) 64px;max-width:1100px;margin:0 auto}
-#v-macro .tiles{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
-#v-macro .tile.off{cursor:default;opacity:.6}
-#v-macro .tile.off:hover{transform:none;border-color:var(--line);background:var(--panel)}
-@media(max-width:760px){#v-macro .tiles{grid-template-columns:1fr}}
-</style>
-  <div class="vh"><div><h1>Analyses macroéconomiques</h1><p>Choisis ce que tu veux publier dans l’onglet macro du site.</p></div></div>
-  <nav class="tiles">
-    <a class="tile" href="#calendrier-eco">
-      <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><rect x="6" y="9" width="28" height="25" rx="3"/><path d="M6 16h28M13 5v7M27 5v7" stroke-linecap="round"/><rect x="11" y="20" width="5" height="4" fill="#9450DC" stroke="none"/><rect x="18" y="20" width="5" height="4" fill="#D4BCF4" stroke="none"/><rect x="25" y="26" width="5" height="4" fill="#9450DC" stroke="none"/></svg>
-      <b>Calendrier économique</b>
-      <span>Dépose 1 à 4 captures des annonces du mois : Claude les remet aux couleurs Pleroma, tu vérifies et tu postes.</span>
-      <span class="go">Ouvrir →</span>
-    </a>
-    <a class="tile" href="#analyse-macro">
-      <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><circle cx="20" cy="20" r="13"/><path d="M7 20h26M20 7c4 4 5.5 8.5 5.5 13S24 29 20 33M20 7c-4 4-5.5 8.5-5.5 13S16 29 20 33"/></svg>
-      <b>Analyse macroéconomique</b>
-      <span>Analyse salle des marchés et analyse des banques centrales, publiées sur le site.</span>
-      <span class="go">Ouvrir →</span>
-    </a>
-  </nav>
-</section>
-
-<section class="view" id="v-ana">
-<style>
-#v-ana{padding:8px max(4vw,16px) 64px;max-width:1100px;margin:0 auto}
-#v-ana .tiles{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
-#v-ana .tile.off{cursor:default;opacity:.6}
-#v-ana .tile.off:hover{transform:none;border-color:var(--line);background:var(--panel)}
-@media(max-width:760px){#v-ana .tiles{grid-template-columns:1fr}}
-</style>
-  <div class="vh"><div><h1>Analyse macroéconomique</h1><p>Choisis l’analyse à publier sur le site.</p></div><a class="btn ghost" href="#macro">← Analyses macro</a></div>
-  <nav class="tiles">
-    <a class="tile" href="#salle-des-marches">
-      <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><path d="M6 30l8-9 6 5 13-15" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 11h8v8" stroke="#D4BCF4" stroke-linecap="round"/><path d="M6 35h28" stroke="#4A3570"/></svg>
-      <b>Analyse salle des marchés</b>
-      <span>Dépose la capture de la note : Claude la reformule aux couleurs Pleroma, avec sa date. Tu vérifies et tu postes. Chaque post remplace le précédent.</span>
-      <span class="go">Ouvrir →</span>
-    </a>
-    <a class="tile" href="#banques-centrales">
-      <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><path d="M6 15l14-8 14 8M8 15h24M10 15v13M16 15v13M24 15v13M30 15v13M7 31h26M5 35h30" stroke-linecap="round"/></svg>
-      <b>Analyse Banques Centrales</b>
-      <span>BCE, Fed et Banque d’Angleterre : dépose le PDF, Claude en tire le ton, les indicateurs surveillés et les outils utilisés.</span>
-      <span class="go">Ouvrir →</span>
-    </a>
-  </nav>
-</section>
-
-<section class="view" id="v-sdm">
-<style>
-#v-sdm{padding:8px max(4vw,16px) 64px;max-width:1200px;margin:0 auto}
-#sDrop{display:grid;place-items:center;text-align:center;min-height:240px;border:1.5px dashed #4A3570;border-radius:14px;background:var(--panel);cursor:pointer;padding:24px;transition:border-color .2s,background .2s}
-#sDrop.over{border-color:var(--soft);background:#150D26}
-#sDrop h2{font-size:clamp(22px,2.6vw,30px);margin:14px 0 6px;font-weight:600}
-#sDrop p{color:var(--mute);margin:0 auto;max-width:60ch}
-#sDrop.off{display:none}
-#sAct{display:none;position:sticky;top:0;z-index:4;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--main);border-radius:12px;background:#120A24;margin:0 0 16px}
-#sAct.on{display:flex}
-#sAct .info{color:var(--light);font-size:14px;margin-right:auto;flex:1 1 260px}
-#v-ana .vh a.btn,#v-sdm .vh a.btn{text-decoration:none}
-#sLang{display:flex;gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px}
-#sLang button{background:none;border:0;color:var(--mute);border-radius:999px;padding:5px 12px;font:600 13px var(--sans,inherit);cursor:pointer}
-#sLang button.on{background:#2A1B47;color:var(--ink)}
-#sPrev{display:none;background:#0a0b10;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,28px)}
-#sPrev.on{display:block}
-#sShot{display:none;margin:0 0 14px;color:var(--mute);font-size:13px;align-items:center;gap:10px}
-#sShot.on{display:flex}
-#sShot img{height:56px;border-radius:6px;border:1px solid var(--line)}
-#sMsg:empty{display:none}
-</style>
-  <div class="vh"><div><h1>Analyse salle des marchés</h1><p>Dépose la capture de la note de la semaine. Claude reformule les deux parties (l’essentiel de la semaine, puis le décryptage macro) sans rien copier, et reprend la date de la capture. Vérifie l’aperçu, corrige si besoin, puis poste. Le nouveau post remplace le précédent sur le site.</p></div><a class="btn ghost" href="#analyse-macro">← Analyse macro</a></div>
-  <div class="gxlive" id="sLive"></div>
-  <div id="sMsg" class="vmsg"></div>
-  <div id="sDup" class="mdup"></div>
-  <label id="sDrop" for="sFile">
-    <div>
-      <svg class="ico" viewBox="0 0 64 64" fill="none" stroke="#B387EC" stroke-width="2"><rect x="10" y="8" width="44" height="48" rx="4"/><path d="M18 20h28M18 28h28M18 36h20" stroke="#D4BCF4" stroke-linecap="round"/><path d="M18 46l7-6 5 4 9-9" stroke-linecap="round"/></svg>
-      <h2>Dépose la capture de la note</h2>
-      <p>Clique, glisse ou colle (Ctrl+V) l’image. Claude commence la lecture tout de suite.</p>
-    </div>
-  </label>
-  <input id="sFile" type="file" accept="image/*" hidden>
-  <div id="sShot"><img id="sImg" alt="Capture déposée"><span id="sName"></span></div>
-  <div id="sAct"><span class="info" id="sInfo"></span><div id="sLang"><button type="button" class="on" data-l="fr">FR</button><button type="button" data-l="en">EN</button></div><button class="btn ghost" id="sNew" type="button">Nouvelle capture</button><button class="btn" id="sPost" type="button">Poster</button></div>
-  <div id="sPrev"></div>
-  <div id="sDocs" class="mdocs"></div>
-</section>
-
-<section class="view" id="v-bc">
-<style>
-#v-bc{padding:8px max(4vw,16px) 64px;max-width:1200px;margin:0 auto}
-#v-bc .vh a.btn{text-decoration:none}
-.bbar{display:grid;grid-template-columns:repeat(2,minmax(200px,340px));gap:14px;align-items:end;margin:0 0 10px}
-.bbar label{display:grid;gap:6px;font-size:14px;color:var(--light);font-weight:500}
-.bbar select{background:#07040F;border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:46px;font-size:15px;width:100%;color:var(--ink)}
-@media(max-width:600px){.bbar{grid-template-columns:1fr}}
-#bHint{color:var(--mute);font-size:13.5px;margin:0 0 16px;max-width:90ch;min-height:1em}
-#bDrop{display:grid;place-items:center;text-align:center;min-height:220px;border:1.5px dashed #4A3570;border-radius:14px;background:var(--panel);cursor:pointer;padding:24px;transition:border-color .2s,background .2s}
-#bDrop.over{border-color:var(--soft);background:#150D26}
-#bDrop.off{opacity:.45;pointer-events:none}
-#bDrop.hide{display:none}
-#bDrop h2{font-size:clamp(22px,2.6vw,30px);margin:14px 0 6px;font-weight:600}
-#bDrop p{color:var(--mute);margin:0 auto;max-width:60ch}
-#bFiles{display:none;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
-#bFiles.on{display:flex}
-#bFiles .f{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--panel);font-size:13px;color:var(--light)}
-#bFiles .f img{height:40px;border-radius:4px}
-#bFiles .f button{background:none;border:0;color:var(--mute);cursor:pointer;font-size:16px}
-#bAct{display:none;position:sticky;top:0;z-index:4;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--main);border-radius:12px;background:#120A24;margin:0 0 16px}
-#bAct.on{display:flex}
-#bAct .info{color:var(--light);font-size:14px;margin-right:auto;flex:1 1 260px}
-#bLang{display:flex;gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px}
-#bLang button{background:none;border:0;color:var(--mute);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px;cursor:pointer}
-#bLang button.on{background:#2A1B47;color:var(--ink)}
-#bChg{display:none;border:1px solid #4A3570;border-radius:12px;background:#120A24;padding:14px 18px;margin:0 0 16px;color:var(--light);font-size:14px}
-#bChg.on{display:block}
-#bChg b{display:block;margin-bottom:6px;color:var(--ink)}
-#bChg ul{margin:0;padding-left:18px}
-#bPrev{display:none;background:#0a0b10;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,28px)}
-#bPrev.on{display:block}
-#bMsg:empty{display:none}
-</style>
-  <div class="vh"><div><h1>Analyse Banques Centrales</h1><p>Choisis la banque centrale et le type de document, puis dépose le fichier. Claude en tire le ton (hawkish ou dovish), les indicateurs surveillés et les outils utilisés. Vérifie l’aperçu, corrige si besoin, puis poste : la carte de cette banque est mise à jour sur le site.</p></div><a class="btn ghost" href="#analyse-macro">← Analyse macro</a></div>
-  <div class="gxlive" id="bLive"></div>
-  <div class="bbar">
-    <label>1. Banque centrale<select id="bBank"><option value="">— Choisir —</option><option value="fed">Réserve fédérale américaine (Fed)</option><option value="ecb">Banque centrale européenne (BCE)</option><option value="boe">Banque d’Angleterre (BoE)</option></select></label>
-    <label>2. Document<select id="bType" disabled><option value="">— Choisir d’abord la banque —</option></select></label>
-  </div>
-  <p id="bHint"></p>
-  <div id="bMsg" class="vmsg"></div>
-  <div id="bDup" class="mdup"></div>
-  <label id="bDrop" for="bFile" class="off">
-    <div>
-      <svg class="ico" viewBox="0 0 64 64" fill="none" stroke="#B387EC" stroke-width="2"><path d="M18 6h20l12 12v38a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><path d="M38 6v12h12" stroke="#D4BCF4"/><path d="M24 34h18M24 42h18M24 50h12" stroke-linecap="round"/></svg>
-      <h2 id="bDropT">Dépose le PDF</h2>
-      <p id="bDropP">Choisis d’abord la banque centrale et le type de document.</p>
-    </div>
-  </label>
-  <input id="bFile" type="file" hidden>
-  <div id="bFiles"></div>
-  <div id="bVal" style="display:none;margin:0 0 16px"><button class="btn" id="bGo" type="button">Valider les captures</button></div>
-  <div id="bAct"><span class="info" id="bInfo"></span><div id="bLang"><button type="button" class="on" data-l="fr">FR</button><button type="button" data-l="en">EN</button></div><button class="btn ghost" id="bNew" type="button">Nouveau document</button><button class="btn" id="bPost" type="button">Poster</button></div>
-  <div id="bChg"></div>
-  <div id="bPrev"></div>
-  <div id="bDocs" class="mdocs"></div>
-</section>
-
-<section class="view" id="v-cal">
-<style>
-#v-cal{padding:8px max(4vw,16px) 64px;max-width:1320px;margin:0 auto}
-.cbar{display:grid;grid-template-columns:repeat(2,minmax(200px,320px));gap:14px;align-items:end;margin:0 0 14px}
-.cbar label{display:grid;gap:6px;font-size:14px;color:var(--light);font-weight:500}
-.cbar select,.cbar input{background:#07040F;border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:46px;font-size:15px;width:100%;color-scheme:dark}
-.cbar small{color:var(--mute);font-weight:400;font-size:12.5px}
-@media(max-width:600px){.cbar{grid-template-columns:1fr}}
-#cDrop{display:grid;place-items:center;text-align:center;min-height:240px;border:1.5px dashed #4A3570;border-radius:14px;background:var(--panel);cursor:pointer;padding:24px;transition:border-color .2s,background .2s}
-#cDrop.over{border-color:var(--soft);background:#150D26}
-#cDrop h2{font-size:clamp(22px,2.6vw,30px);margin:14px 0 6px;font-weight:600}
-#cDrop p{color:var(--mute);margin:0 auto;max-width:60ch}
-#cDrop.full{display:none}
-.cshots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
-.cshots:empty{display:none}
-@media(max-width:760px){.cshots{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.cshot{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:8px;display:grid;gap:6px}
-.cshot img{width:100%;height:150px;object-fit:cover;object-position:top;border-radius:8px;background:#000}
-.cshot span{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cshot button{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#07040Fcc;color:var(--ink);cursor:pointer;font-size:16px;line-height:1}
-.cshot button:hover{border-color:#7A2E4A;color:#F3C4D3}
-.cshot.add{place-items:center;border-style:dashed;border-color:#4A3570;cursor:pointer;color:var(--light);min-height:190px;font-weight:600}
-.cshot.add:hover{border-color:var(--soft)}
-#cVal{display:none;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
-#cVal.on{display:flex}
-#cVal .info{color:var(--light);font-size:14px}
-#cAct{display:none;position:sticky;top:0;z-index:4;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--main);border-radius:12px;background:#120A24;margin:0 0 16px}
-#cAct.on{display:flex}
-#cAct .info{color:var(--light);font-size:14px;margin-right:auto}
-#cPrev{display:none;background:#0a0b10;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,28px)}
-#cPrev.on{display:block}
-#cMsg:empty{display:none}
-.chint{color:var(--mute);font-size:13.5px;margin:0 0 16px;max-width:90ch}
-</style>
-  <div class="vh"><div><h1>Calendrier économique</h1><p>Dépose 1 à 4 captures des annonces prévues pour le mois, valide la sélection : Claude les remet aux couleurs Pleroma. Vérifie l’aperçu puis poste-le. Il sera visible par tout le monde dans l’onglet Calendrier économique du site.</p></div><button class="btn ghost" id="cRefresh" type="button">Actualiser</button></div>
-  <div class="gxlive" id="cLive"></div>
-  <div class="cbar">
-    <label>Mois du calendrier<input id="cMonth" type="month"><small>un post par mois : il remplace le précédent</small></label>
-    <label>Fuseau horaire des captures<select id="cTz"></select><small id="cTzs">heure affichée sur tes captures</small></label>
-  </div>
-  <div id="cMsg" class="vmsg"></div>
-  <label id="cDrop" for="cFile">
-    <div>
-      <svg class="ico" viewBox="0 0 64 64" fill="none" stroke="#B387EC" stroke-width="2"><rect x="8" y="12" width="48" height="40" rx="4"/><path d="M8 22h48M20 6v10M44 6v10" stroke="#D4BCF4"/><path d="M18 32h10M18 40h18M36 32h10" stroke-linecap="round"/></svg>
-      <h2>Dépose tes captures</h2>
-      <p>Clique ou glisse de 1 à 4 images (PNG, JPG). Tu peux en ajouter ou en retirer, puis tu valides la sélection.</p>
-    </div>
-  </label>
-  <input id="cFile" type="file" accept="image/*" multiple hidden>
-  <div class="cshots" id="cShots"></div>
-  <div id="cVal"><button class="btn" id="cGo" type="button">Valider la sélection</button><span class="info" id="cCount"></span></div>
-  <div id="cAct"><span class="info" id="cInfo"></span><button class="btn ghost" id="cNew" type="button">Nouvelle sélection</button><button class="btn" id="cPost" type="button">Poster</button></div>
-  <div id="cPrev"></div>
-</section>
-
-<section class="view" id="v-roro">
-<style>
-#v-roro{padding:8px max(4vw,16px) 64px;max-width:1100px;margin:0 auto}
-#v-roro .rc{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:22px;margin-bottom:16px}
-#v-roro .rc h2{font-size:18px;margin:0 0 6px}
-#v-roro .rc p.m{color:var(--mute);margin:0 0 14px;font-size:14.5px}
-#v-roro .cd{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
-#v-roro .cd div{min-width:84px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:12px 8px;background:#0b0912}
-#v-roro .cd b{display:block;font-size:34px;font-weight:300;font-variant-numeric:tabular-nums}
-#v-roro .cd span{display:block;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
-#v-roro .rc.warn{border-color:#c98a2b;background:linear-gradient(180deg,rgba(201,138,43,.12),rgba(201,138,43,0) 60%),var(--panel)}
-#v-roro .rc.late{border-color:#e0566c;background:linear-gradient(180deg,rgba(224,86,108,.14),rgba(224,86,108,0) 60%),var(--panel)}
-#v-roro .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-#v-roro input[type=date]{background:#0b0912;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 10px;font:inherit;color-scheme:dark}
-#v-roro .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media(max-width:700px){#v-roro .st{grid-template-columns:1fr}}
-#v-roro .st div{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#0b0912}
-#v-roro .st small{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}
-#v-roro .st b{font-size:17px;font-weight:600}
-#v-roro .drop{display:block;border:1.5px dashed #3A2A58;border-radius:12px;padding:28px 16px;text-align:center;color:var(--mute);cursor:pointer;transition:border-color .2s,background .2s}
-#v-roro .drop.ov,#v-roro .drop:hover{border-color:var(--main);background:#120B21}
-#v-roro .drop b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
-#v-roro .msg{margin-top:12px;font-size:14px}
-#v-roro .msg.err{color:#f3a0ae}#v-roro .msg.ok{color:#8fe3b3}
-#v-roro ol{margin:0 0 14px;padding-left:20px;color:var(--mute);font-size:14px;line-height:1.7}
-#v-roro ol b{color:var(--ink)}
-#v-roro #roPrev{margin-top:16px}
-</style>
-  <div class="vh"><div><h1>RORO Index</h1><p>Rappel de l’alerte, état des envois et import de l’historique.</p></div></div>
-
-  <div class="rc" id="roAlert">
-    <h2>Alerte à recréer avant le <span id="roDl">…</span></h2>
-    <p class="m">L’alerte de l’indicateur envoie le score au site toutes les 15 minutes. Recrée-la avant cette date, avec la même condition et la même adresse de webhook.</p>
-    <div class="cd" id="roCd"></div>
-    <div class="row"><label for="roDate" style="color:var(--mute);font-size:14px">Nouvelle échéance après avoir recréé l’alerte :</label><input type="date" id="roDate"><button class="btn" id="roSave" type="button">Enregistrer la date</button></div>
-    <div class="msg" id="roAlertMsg" role="status"></div>
-  </div>
-
-  <div class="rc">
-    <h2>Envois reçus</h2>
-    <div class="st"><div><small>Dernier point</small><b id="roLast">…</b></div><div><small>Score actuel</small><b id="roNow">…</b></div><div><small>Points enregistrés</small><b id="roCount">…</b></div></div>
-    <div class="msg" id="roStMsg" role="status"></div>
-  </div>
-
-  <div class="rc">
-    <h2>Ce que voient les membres</h2>
-    <p class="m">La page RORO Index du site, avec les mêmes données, la courbe et les statistiques. Tout se met à jour seul à chaque envoi de l’alerte.</p>
-    <div id="roView"><div class="msg">Chargement…</div></div>
-  </div>
-
-  <details class="rc" id="roImpBox">
-    <summary style="cursor:pointer;font-weight:600;font-size:16px">Importer l’historique <span style="color:var(--mute);font-weight:400;font-size:14px">(déjà fait, seulement en cas de trou dans la courbe)</span></summary>
-    <div style="margin-top:14px">
-    <p class="m">L’alerte n’envoie que les nouvelles bougies. Pour remplir la courbe avec le passé, exporte les données du graphique depuis TradingView et dépose le fichier ici.</p>
-    <ol>
-      <li>Sur le graphique avec l’indicateur (15 min), recule le plus loin possible pour charger l’historique.</li>
-      <li>Menu de la mise en page (flèche à côté du nom, en haut à droite) → <b>Exporter les données du graphique…</b></li>
-      <li>Format de l’heure : <b>ISO</b> ou <b>UNIX</b>, peu importe. Clique sur <b>Exporter</b>.</li>
-      <li>Dépose le fichier .csv ci-dessous. Seules les colonnes « Score hebdomadaire » et « Score dynamique » sont lues : aucun prix n’est envoyé au site.</li>
-    </ol>
-    <label class="drop" id="roDrop"><input type="file" id="roFile" accept=".csv,text/csv" hidden><b>Dépose le fichier CSV ici</b>ou clique pour le choisir</label>
-    <div class="msg" id="roImpMsg" role="status"></div>
-    <div id="roPrev"></div>
-    <div class="row" style="margin-top:14px"><button class="btn primary" id="roImp" type="button" hidden>Importer dans le site</button></div>
-    </div>
-  </details>
-</section>
-
-<section class="view" id="v-gex">
-<style>
-#v-gex{padding:8px max(4vw,16px) 64px;max-width:1320px;margin:0 auto}
-.gxbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,320px));gap:14px;align-items:end;margin:0 0 14px}
-.gxbar label{display:grid;gap:6px;font-size:14px;color:var(--light);font-weight:500}
-.gxbar select,.gxbar input{background:#07040F;border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:46px;font-size:15px;width:100%}
-.gxbar small{color:var(--mute);font-weight:400;font-size:12.5px}
-.gxnote{color:var(--mute);font-size:13.5px;margin:0 0 16px;max-width:90ch}
-#gxDrop{display:grid;place-items:center;text-align:center;min-height:300px;border:1.5px dashed #4A3570;border-radius:14px;background:var(--panel);cursor:pointer;padding:24px;transition:border-color .2s,background .2s}
-#gxDrop.over{border-color:var(--soft);background:#150D26}
-#gxDrop h2{font-size:clamp(22px,2.6vw,30px);margin:14px 0 6px;font-weight:600}
-#gxDrop p{color:var(--mute);margin:0 auto;max-width:60ch}
-#gxDrop.off{opacity:.45;cursor:not-allowed}
-.gxlive{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
-.gxlive span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--mute)}
-.gxlive span b{color:var(--ink);font-weight:600;margin-right:6px}
-.mdup:empty{display:none}
-.mdup{border:1px solid #8a6d1f;background:#211a08;color:#f3d98a;border-radius:12px;padding:12px 16px;margin:0 0 16px;font-size:14px;line-height:1.5}
-.mdup b{color:#ffe7a3}
-.mdocs{margin-top:34px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 18px 8px}
-.mdocs h3{margin:0 0 4px;font-size:17px}
-.mdocs .sub{color:var(--mute);font-size:13px;margin:0 0 12px}
-.mdocs table{width:100%;border-collapse:collapse;font-size:13.5px}
-.mdocs th{color:var(--mute);font-weight:500;text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);font-size:12.5px}
-.mdocs td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--light)}
-.mdocs tr:last-child td{border-bottom:0}
-.mdocs td.th img{height:38px;max-width:70px;object-fit:cover;border-radius:4px;border:1px solid var(--line);display:block}
-.mdocs td.th span{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:6px;border:1px solid var(--line);font-size:18px}
-.mdocs td.fn{color:var(--mute);word-break:break-all;max-width:280px}
-.mdocs tr.new td{background:#150D26}
-.mdocs .empty{color:var(--mute);font-size:14px;padding:6px 0 12px}
-.mdocs .tw{overflow-x:auto}
-@media(max-width:700px){.mdocs td.fn,.mdocs th.fn{display:none}}
-#gxAct{display:none;position:sticky;top:0;z-index:4;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--main);border-radius:12px;background:#120A24;margin:0 0 16px}
-#gxAct.on{display:flex}
-#gxAct .info{color:var(--light);font-size:14px;margin-right:auto}
-#gxPrev{display:none;background:#0a0b10;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,28px)}
-#gxPrev.on{display:block}
-#gxMsg:empty{display:none}
-</style>
-  <div class="vh"><div><h1>Gamma Exposure</h1><p>Choisis l’actif, dépose l’Excel GEX : le rendu Pleroma sort tout seul. Vérifie l’aperçu puis poste-le dans l’espace membre Elite. Un nouveau post remplace l’ancien pour le même actif.</p></div><button class="btn ghost" id="gxRefresh" type="button">Actualiser</button></div>
-  <div class="gxlive" id="gxLive"></div>
-  <div class="gxbar">
-    <label>1. Actif<select id="gxAsset"><option value="">— Choisir l’actif —</option></select><small>un rendu par actif</small></label>
-    <label style="display:none">Vol. implicite 0DTE (%)<input id="gxIvD" inputmode="decimal" placeholder="lue dans l’Excel"><small id="gxIvDs">lue automatiquement sur les captures 0DTE</small></label>
-    <label style="display:none">Vol. implicite 7 à 30 jours (%)<input id="gxIvW" inputmode="decimal" placeholder="lue dans l’Excel"><small id="gxIvWs">lue automatiquement sur la structure de volatilité</small></label>
-  </div>
-  <p class="gxnote">Choisis l’actif puis dépose l’Excel. Les onglets « OI Matrix » et « OI Gamma (1%) » donnent les positions ; les volatilités implicites sont lues automatiquement par Claude sur les captures de l’onglet « 0DTE » et sur la courbe de l’onglet « volatility structure ».</p>
-  <div id="gxMsg" class="vmsg"></div>
-  <div id="gxAct"><span class="info" id="gxInfo"></span><button class="btn ghost" id="gxNew" type="button">Nouveau Excel</button><button class="btn" id="gxPost" type="button">Poster</button></div>
-  <label id="gxDrop" for="gxFile">
-    <div>
-      <svg class="ico" viewBox="0 0 64 64" fill="none" stroke="#B387EC" stroke-width="2"><rect x="12" y="6" width="40" height="52" rx="4"/><path d="M20 20h24M20 30h24M20 40h14M32 20v28" stroke="#D4BCF4"/></svg>
-      <h2>Dépose l’Excel GEX</h2>
-      <p>Clique ou glisse le fichier .xlsx ici. L’aperçu s’affiche aussitôt, rien n’est publié avant que tu cliques sur « Poster ».</p>
-    </div>
-    <input id="gxFile" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
-  </label>
-  <div id="gxPrev"></div>
-</section>
-
-<style>
-main{padding:24px max(4vw,16px) 48px;max-width:1500px;margin:0 auto}
-#drop{display:grid;place-items:center;text-align:center;min-height:min(62vh,560px);border:1.5px dashed #4A3570;border-radius:14px;background:var(--panel);cursor:pointer;padding:24px;transition:border-color .2s,background .2s}
-#drop.over{border-color:var(--soft);background:#150D26}
-#drop h1{font-size:clamp(26px,3.4vw,40px);line-height:1.1;margin:18px 0 8px;font-weight:600;text-wrap:balance}
-#drop p{color:var(--mute);margin:0 auto;max-width:56ch}
-#drop .k{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 7px;font-size:14px;color:var(--light)}
-.ico{width:64px;height:64px}
-#status{display:none;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:18px}
-#status.on{display:flex}
-#status.err{border-color:#7A2E4A;color:#F3C4D3}
-.spin{width:18px;height:18px;border-radius:50%;border:2px solid #3A2A58;border-top-color:var(--soft);animation:sp 0.9s linear infinite;flex:none}
-#status.err .spin,#status.done .spin{display:none}
-@keyframes sp{to{transform:rotate(360deg)}}
-</style>
-<nav class="tabs" id="tabs"><a href="#analyse-technique" id="t-ta">Créer un visuel</a><a href="#vip-admin" id="t-vip">Analyses VIP</a></nav>
-<section class="view" id="v-tuto">
-<style>
-.tabs{display:flex;gap:6px;padding:14px max(4vw,16px) 0;max-width:1500px;margin:0 auto}
-.tabs a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:9px;color:var(--mute);text-decoration:none;font-weight:500;border:1px solid transparent}
-.tabs a.on{color:#fff;background:var(--panel);border-color:var(--line)}
-.tabs a:hover{color:var(--light)}
-#v-tuto{padding:8px max(4vw,16px) 64px;max-width:1240px;margin:0 auto}
-.tu h1{font:300 clamp(32px,4.4vw,50px)/1.05 Jost,Inter,sans-serif;letter-spacing:.01em;margin:22px 0 10px;text-wrap:balance}
-.tu h2{font:300 clamp(26px,3vw,36px)/1.1 Jost,Inter,sans-serif;margin:0 0 10px;text-wrap:balance}
-.tu .lead{color:var(--mute);font-size:17px;max-width:62ch;margin:0 0 24px}
-.tu section{padding:clamp(34px,5vw,64px) 0;border-top:1px solid var(--line)}
-.tu section:first-child{border-top:0;padding-top:0}
-.ex{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:22px;align-items:start}
-.shot{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000}
-.shot img{display:block;width:100%;height:auto}
-@media(min-width:861px){.shot{position:sticky;top:16px}}
-.pin{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:#fff;color:#2A1052;font:700 14px/28px Inter;text-align:center;border:0;cursor:pointer;box-shadow:0 0 0 4px rgba(148,80,220,.55)}
-.pin.on,.pin:hover{background:var(--main);color:#fff;box-shadow:0 0 0 5px rgba(212,188,244,.5)}
-.keys{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.keys li{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;transition:border-color .2s}
-.keys li.on{border-color:var(--main)}
-.keys b{display:block;font-weight:600;font-size:15px}
-.keys span{color:var(--mute);font-size:14px}
-.keys i{font-style:normal;width:28px;height:28px;border-radius:50%;background:#1A1030;color:var(--light);font:700 14px/28px Inter;text-align:center}
-.keys li.on i{background:var(--main);color:#fff}
-.note-ex{font-size:13px;color:var(--mute);margin:10px 0 0}
-@media(max-width:860px){.ex{grid-template-columns:1fr}.pin{width:22px;height:22px;font-size:12px;line-height:22px}}
-</style>
-<div class="tu">
-  <section>
-    <h1>Lire un visuel Pleroma en 2 minutes</h1>
-    <p class="lead">Chaque zone n'est pas un simple rectangle : c'est une loi de probabilité posée sur le graphique. Touche les numéros pour découvrir chaque élément.</p>
-    <div class="ex">
-      <div class="shot" id="shot">
-        <img src="tuto-exemple.jpg" alt="Exemple de visuel Pleroma sur le Nasdaq100 (NQ1) en M5, avec une zone SELL et deux zones BUY" width="1920" height="1080">
-      </div>
-      <ol class="keys" id="keys"></ol>
-    </div>
-    <p class="note-ex">Exemple illustratif : Nasdaq100 (NQ1), unité de temps 5 minutes.</p>
+utton>
+    </aside>
   </section>
+</main>
 
-<style>
-.sim{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:center}
-.fig2{position:relative;height:300px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.fig2 svg{position:absolute;inset:0;width:100%;height:100%}
-.cnt{display:grid;gap:10px}
-.cnt div{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
-.cnt b{font:300 30px/1 Jost,Inter,sans-serif;color:#fff}
-.cnt small{display:block;color:var(--mute);font-size:13px}
-.cnt em{font-style:normal;color:var(--soft);font-size:13px}
-.simbtn{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.b2{min-height:46px;border-radius:9px;border:1px solid var(--main);background:var(--main);color:#fff;font-weight:600;padding:0 16px;cursor:pointer}
-.b2.g{background:transparent;color:var(--light)}
-@media(max-width:860px){.sim{grid-template-columns:1fr}}
-</style>
-  <section>
-    <h2>Pourquoi une courbe en cloche ?</h2>
-    <p class="lead">Autour d'un niveau important, le prix ne s'arrête jamais pile au même endroit : il se disperse. Cette dispersion suit une forme bien connue des mathématiciens, la loi normale. La plupart des réactions se font près du centre, très peu loin de lui. Lance la simulation pour le voir de tes yeux.</p>
-    <div class="sim">
-      <div>
-        <div class="fig2"><svg id="bell" role="img" aria-label="Courbe en cloche avec les points simulés et les bandes 68, 95 et 99,7 pour cent"></svg></div>
-        <div class="simbtn">
-          <button class="b2" id="run">Simuler 1 000 réactions de prix</button>
-          <button class="b2 g" id="reset">Effacer</button>
-        </div>
-      </div>
-      <div class="cnt">
-        <div><span><small>Dans la zone (±1σ)</small><b id="c1">–</b></span><em>théorie 68,3 %</em></div>
-        <div><span><small>Dans l'extension (±2σ)</small><b id="c2">–</b></span><em>théorie 95,4 %</em></div>
-        <div><span><small>Avant la limite (±3σ)</small><b id="c3">–</b></span><em>théorie 99,7 %</em></div>
-      </div>
-    </div>
-  </section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const C = {bg:'#07040F',main:'#9450DC',light:'#D4BCF4',soft:'#B387EC',grey:'#8A8299',col:'#0C0718',tag:'#120A24'};
+const S = 2, CW = 1920, CH = 1080;
+const A = {x:64, y:150, w:1440, h:800};
+const COL = {x:1504, w:352};
+const sym = new Image(); sym.src = 'data:image/svg+xml,%3Csvg viewBox=%22311 211 470 470%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cline x1=%22546%22 y1=%22218%22 x2=%22546%22 y2=%22348%22 stroke=%22%23ececf0%22 stroke-width=%225.88%22%3E%3C/line%3E%3Cline x1=%22546%22 y1=%22544%22 x2=%22546%22 y2=%22672%22 stroke=%22%23ececf0%22 stroke-width=%225.88%22%3E%3C/line%3E%3Cline x1=%22349%22 y1=%22332%22 x2=%22460%22 y2=%22397%22 stroke=%22%23ececf0%22 stroke-width=%225.88%22%3E%3C/line%3E%3Cline x1=%22742%22 y1=%22332%22 x2=%22631%22 y2=%22397%22 stroke=%22%23ececf0%22 stroke-width=%225.88%22%3E%3C/line%3E%3Cline x1=%22349%22 y1=%22560%22 x2=%22460%22 y2=%22495%22 stroke=%22%23ececf0%22 stroke-width=%225.88%22%3E%3C/line%3E%3Cline x1=%22742%22 y1=%22560%22 x2=%22631%22 y2=%22495%22 stroke=%22%23ececf0%22 stroke-width=%225.88%22%3E%3C/line%3E%3Cline x1=%22515%22 y1=%22299%22 x2=%22525%22 y2=%22349%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22489%22 y1=%22318%22 x2=%22506%22 y2=%22356%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22466%22 y1=%22336%22 x2=%22488%22 y2=%22366%22 stroke=%22%23d0d0d4%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22431%22 y1=%22342%22 x2=%22473%22 y2=%22380%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22579%22 y1=%22286%22 x2=%22566%22 y2=%22350%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22603%22 y1=%22315%22 x2=%22586%22 y2=%22355%22 stroke=%22%239a9aa2%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22623%22 y1=%22340%22 x2=%22604%22 y2=%22366%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22656%22 y1=%22347%22 x2=%22619%22 y2=%22380%22 stroke=%22%23d0d0d4%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22386%22 y1=%22393%22 x2=%22452%22 y2=%22415%22 stroke=%22%239a9aa2%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22414%22 y1=%22432%22 x2=%22447%22 y2=%22436%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22406%22 y1=%22461%22 x2=%22447%22 y2=%22456%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22405%22 y1=%22492%22 x2=%22452%22 y2=%22476%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22705%22 y1=%22394%22 x2=%22639%22 y2=%22415%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22675%22 y1=%22432%22 x2=%22644%22 y2=%22436%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22675%22 y1=%22459%22 x2=%22644%22 y2=%22456%22 stroke=%22%239a9aa2%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22698%22 y1=%22495%22 x2=%22639%22 y2=%22476%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22472%22 y1=%22511%22 x2=%22427%22 y2=%22552%22 stroke=%22%239a9aa2%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22489%22 y1=%22525%22 x2=%22465%22 y2=%22558%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22506%22 y1=%22535%22 x2=%22491%22 y2=%22569%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22525%22 y1=%22542%22 x2=%22515%22 y2=%22591%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22619%22 y1=%22511%22 x2=%22674%22 y2=%22561%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22604%22 y1=%22525%22 x2=%22627%22 y2=%22557%22 stroke=%22%23d0d0d4%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22586%22 y1=%22535%22 x2=%22598%22 y2=%22563%22 stroke=%22%239a9aa2%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22566%22 y1=%22542%22 x2=%22580%22 y2=%22605%22 stroke=%22%239a9aa2%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cpath d=%22M518.9524312485952%2C387.9963016296544 A64 64 0 0 0 546%2C510%22 fill=%22none%22 stroke=%22%239446e0%22 stroke-width=%225.88%22 stroke-linecap=%22butt%22%3E%3C/path%3E%3Cpath d=%22M546%2C382 A64 64 0 0 1 573.0475687514048%2C504.0036983703456%22 fill=%22none%22 stroke=%22%239446e0%22 stroke-width=%225.88%22 stroke-linecap=%22butt%22%3E%3C/path%3E%3C/svg%3E';
+const word = new Image(); word.src = 'data:image/svg+xml,%3Csvg viewBox=%22200 798 692 102%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M211 889 V812%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M214 810 H240 A20 20 0 0 1 240 850 H223%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M308 810 V889%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M322 889 H352%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M399 810 V843 M399 856 V889%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M399 810 H446 M414 850 H437 M399 889 H446%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M493 810 V889%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M496 810 H522 A20 20 0 0 1 522 850 H505%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M521 858 L542 889%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M611.5178877921127%2C814.6539963055707 A39 39 0 0 0 628%2C889%22 fill=%22none%22 stroke=%22%239446e0%22 stroke-width=%223.5999999999999996%22 stroke-linecap=%22butt%22%3E%3C/path%3E%3Cpath d=%22M628%2C811 A39 39 0 0 1 644.4821122078873%2C885.3460036944293%22 fill=%22none%22 stroke=%22%239446e0%22 stroke-width=%223.5999999999999996%22 stroke-linecap=%22butt%22%3E%3C/path%3E%3Cpath d=%22M713 889 V808 L745 856 L776 808 V838 M776 856 V889%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M823 889 L852 808 L872 861 M876 875 L881 889%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3C/svg%3E';
+let st = null; // {img, crop:{canvas,x0,y0,x1,y1}, zones:[], map}
 
-<style>
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.card{padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.card .n{font:300 40px/1 Jost,Inter,sans-serif;color:var(--soft)}
-.card h3{font-size:17px;margin:12px 0 6px;font-weight:600}
-.card p{margin:0;color:var(--mute);font-size:15px}
-.honest{margin-top:14px;padding:16px 18px;border:1px solid #3A2A58;border-radius:12px;color:var(--ink);font-size:15px}
-.honest b{color:var(--light)}
-@media(max-width:860px){.cards{grid-template-columns:1fr}}
-</style>
-  <section>
-    <h2>Pourquoi c'est solide mathématiquement</h2>
-    <p class="lead">Rien n'est placé « au feeling ». Tout découle d'une seule mesure et de règles statistiques utilisées partout, de la physique à la gestion des risques des banques.</p>
-    <div class="cards">
-      <div class="card"><div class="n">TCL</div><h3>Le théorème central limite</h3><p>Le prix est le résultat de milliers d'ordres indépendants. Quand on additionne beaucoup de petites décisions, leur somme tend vers une loi normale. C'est l'un des résultats les plus robustes des mathématiques.</p></div>
-      <div class="card"><div class="n">68 · 95 · 99,7</div><h3>La règle des trois sigmas</h3><p>Pour une loi normale, 68 % des valeurs tombent à ±1 écart-type (σ) du centre, 95 % à ±2σ et 99,7 % à ±3σ. Nos trois niveaux reprennent exactement ces seuils.</p></div>
-      <div class="card"><div class="n">1 σ</div><h3>Une seule mesure, zéro arbitraire</h3><p>La hauteur de la zone fixe σ (σ = hauteur ÷ 2). L'extension et la limite en découlent automatiquement. Même méthode, chaque jour, sur chaque actif : c'est objectif et reproductible.</p></div>
-    </div>
-    <p class="honest"><b>Ce que les maths ne promettent pas :</b> les marchés connaissent parfois des mouvements plus violents que la loi normale ne le prévoit. C'est justement pour ça que la limite à 99,7 % sert de seuil d'invalidation : au-delà, le scénario est faux et on coupe. Un cadre statistique te donne une probabilité et un plan, jamais une certitude.</p>
-  </section>
+const pref = (() => { try { return JSON.parse(localStorage.getItem('plz') || '{}'); } catch (e) { return {}; } })();
+const savePref = () => { try { localStorage.setItem('plz', JSON.stringify({ticks:$('ticks').value})); } catch (e) {} };
+/* Actifs : nom affiché sur le visuel, taille du tick, target moyen en ticks */
+const ASSETS = {
+  NQ:['Nasdaq100 (NQ1)', 0.25, 800], ES:['S&P500 (ES1)', 0.25, 100],
+  GC:['Gold (GC1)', 0.1, 200], CL:['Crude Oil (CL1)', 0.01, 90],
+  EU:['EUR/USD (6E1)', 0.00005, 30], GU:['GBP/USD (6B1)', 0.0001, 20]
+};
+const selA = () => ASSETS[$('selAsset').value] || null;
+function applyAsset() {
+  const a = selA();
+  $('selInfo').textContent = a ? 'Dépose maintenant le screen.' : $('selAsset').value === 'AUTO' ? 'Le nom sera lu sur le screen.' : 'Puis dépose le screen : le nom de l’actif est rempli automatiquement.';
+  if (!a || !st) return;
+  $('asset').value = a[0]; $('tick').value = a[1]; update();
+}
+$('selAsset').addEventListener('change', applyAsset);
+$('ticks').addEventListener('input', () => { if (st) render(); });
 
-<style>
-.steps{counter-reset:s;display:grid;gap:12px;margin:0;padding:0;list-style:none}
-.steps li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.steps li::before{counter-increment:s;content:counter(s);width:48px;height:48px;border-radius:50%;border:1.5px solid var(--main);display:grid;place-items:center;font:300 24px Jost,Inter,sans-serif;color:var(--light)}
-.steps h3{margin:2px 0 4px;font-size:17px;font-weight:600}
-.steps p{margin:0;color:var(--mute);font-size:15px}
-.steps .v{color:#fff;white-space:nowrap;font-weight:600}
-.tbl{width:100%;border-collapse:collapse;margin-top:22px;font-size:15px}
-.tbl th,.tbl td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left}
-.tbl th{color:var(--mute);font-weight:500;font-size:13px}
-.tbl td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:#fff}
-.tbl tr.core td{background:rgba(148,80,220,.12)}
-</style>
-  <section>
-    <h2>Comment s'en servir, sur un exemple</h2>
-    <p class="lead">Prenons la zone SELL du visuel : haut à <span class="v">21 487,25</span>, bas à <span class="v">21 475,75</span>.</p>
-    <ol class="steps">
-      <li><div><h3>Repère le sens</h3><p>L'étiquette indique SELL : on cherche à vendre quand le prix monte dans la zone. Une zone BUY se lit à l'inverse : on cherche à acheter quand le prix descend dedans.</p></div></li>
-      <li><div><h3>Attends le prix dans la zone (68 %)</h3><p>C'est là que la réaction est la plus probable. Exemple : une vente à <span class="v">21 485,00</span>.</p></div></li>
-      <li><div><h3>Vise l'objectif en ticks</h3><p>Target ticks : 15. Sur le NQ, 1 tick = 0,25 point, donc 15 ticks = 3,75 points. Objectif de la vente : <span class="v">21 481,25</span>. Soit 75 $ par contrat NQ, ou 7,50 $ en micro (MNQ).</p></div></li>
-      <li><div><h3>Garde la limite en tête</h3><p>Le prix peut déborder dans l'extension (95 %, jusqu'à <span class="v">21 493,00</span>) sans casser le scénario. Au-dessus de la limite à 99,7 % (<span class="v">21 498,75</span>), la zone est invalidée : c'est ton repère pour placer ton stop.</p></div></li>
-    </ol>
-    <div class="scroll">
-    <table class="tbl">
-      <thead><tr><th>Niveau</th><th>Calcul</th><th>Probabilité</th><th style="text-align:right">Prix (exemple)</th></tr></thead>
-      <tbody>
-        <tr><td>Limite haute</td><td>centre + 3σ</td><td>99,7 %</td><td class="r">21 498,75</td></tr>
-        <tr><td>Extension haute</td><td>centre + 2σ</td><td>95 %</td><td class="r">21 493,00</td></tr>
-        <tr class="core"><td>Haut de zone</td><td>centre + 1σ</td><td rowspan="2">68 %</td><td class="r">21 487,25</td></tr>
-        <tr class="core"><td>Bas de zone</td><td>centre − 1σ</td><td class="r">21 475,75</td></tr>
-        <tr><td>Extension basse</td><td>centre − 2σ</td><td>95 %</td><td class="r">21 470,00</td></tr>
-        <tr><td>Limite basse</td><td>centre − 3σ</td><td>99,7 %</td><td class="r">21 464,25</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <p class="note-ex">Centre = 21 481,50 · σ = 11,50 ÷ 2 = 5,75 points (23 ticks).</p>
-  </section>
+function status(t, kind) {
+  const s = $('status'); s.className = 'on' + (kind ? ' ' + kind : ''); $('stxt').textContent = t;
+}
 
-<style>
-.faq details{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:10px}
-.faq summary{cursor:pointer;padding:16px 18px;font-weight:600;min-height:44px}
-.faq p{margin:0;padding:0 18px 16px;color:var(--mute);font-size:15px}
-.disc{font-size:13px;color:var(--mute);margin-top:22px}
-</style>
-  <section class="faq">
-    <h2>Questions fréquentes</h2>
-    <details><summary>Pourquoi un objectif fixe de 15 ticks ?</summary><p>Un objectif court, atteignable pendant la réaction la plus probable, sans avoir besoin que le prix traverse toute la zone. Il est indiqué sur chaque visuel et peut changer selon l'actif et le contexte.</p></details>
-    <details><summary>Que faire si le prix traverse la zone sans réagir ?</summary><p>S'il dépasse l'extension (95 %), la probabilité joue contre toi. S'il franchit la limite (99,7 %), la zone est invalidée : on sort et on attend le visuel suivant.</p></details>
-    <details><summary>Pourquoi certaines zones sont plus hautes que d'autres ?</summary><p>Une zone large signifie une dispersion plus grande (σ plus grand) : l'extension et la limite sont alors plus éloignées. Une zone fine donne des niveaux serrés et précis.</p></details>
-    <p class="disc">Contenu éducatif. Le trading comporte un risque de perte en capital ; les probabilités décrivent un modèle, pas un résultat garanti.</p>
-  </section>
-</div>
+// ---------- input ----------
+const drop = $('drop');
+$('file').addEventListener('change', e => { const f = e.target.files[0]; if (f) go(f); e.target.value = ''; });
+['dragenter','dragover'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { const f = [...e.dataTransfer.files].find(f => f.type.startsWith('image/')); if (f) go(f); });
+window.addEventListener('paste', e => {
+  if (!$('v-ta').classList.contains('on')) return;
+  const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+  if (it) go(it.getAsFile());
+});
+$('again').addEventListener('click', () => { $('work').classList.remove('on'); drop.style.display = ''; $('status').className = ''; st = null; });
 
-</section>
-<section class="view" id="v-det">
-<style>
-#v-det{padding:8px max(4vw,16px) 64px;max-width:900px;margin:0 auto}
-#v-det .lead2{color:var(--mute);margin:0 0 18px;font-size:15px;line-height:1.6}
-#v-det .drop{display:block;border:1.5px dashed #3A2A58;border-radius:14px;padding:38px 16px;text-align:center;color:var(--mute);cursor:pointer;transition:border-color .2s,background .2s;background:var(--panel)}
-#v-det .drop.ov,#v-det .drop:hover{border-color:var(--main);background:#120B21}
-#v-det .drop b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
-#v-det .res{margin-top:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:20px 22px;display:none}
-#v-det .res.on{display:block}
-#v-det .res.hit{border-color:#e0566c;background:linear-gradient(180deg,rgba(224,86,108,.12),rgba(224,86,108,0) 60%),var(--panel)}
-#v-det .res h2{font-size:19px;margin:0 0 12px}
-#v-det .kv{display:grid;grid-template-columns:170px 1fr;gap:8px 14px;font-size:15px}
-#v-det .kv span{color:var(--mute)}
-#v-det .kv b{font-weight:600;word-break:break-all}
-#v-det .res p{color:var(--mute);margin:10px 0 0;font-size:14px;line-height:1.55}
-#v-det .prev{display:block;max-width:100%;max-height:260px;margin:14px 0 0;border-radius:10px;border:1px solid var(--line)}
-@media(max-width:600px){#v-det .kv{grid-template-columns:1fr}}
-</style>
-  <div class="vh"><div><h1>Détection diffusion</h1></div></div>
-  <p class="lead2">Dépose une capture d’écran de l’espace membre trouvée en ligne (Telegram, Discord, réseaux…). Le marquage invisible permet de retrouver le compte d’où elle vient. L’analyse se fait sur cet appareil, l’image n’est envoyée nulle part.</p>
-  <label class="drop" id="detDrop"><b>Déposer une capture</b>Glisse l’image ici, colle-la (Ctrl/Cmd + V) ou clique pour la choisir<input type="file" id="detFile" accept="image/*" hidden></label>
-  <div class="res" id="detRes"></div>
-</section>
+function loadImg(file) {
+  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+}
 
-<section class="view" id="v-gest">
-<style>
-#v-gest,#v-prest{padding:8px max(4vw,16px) 64px;max-width:1200px;margin:0 auto}
-#v-gest .tiles{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
-@media(max-width:760px){#v-gest .tiles{grid-template-columns:1fr}}
-.pvh{font:300 24px Jost,Inter,sans-serif;margin:30px 0 12px;color:#fff}
-.pvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
-.pv{display:flex;flex-direction:column;gap:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px}
-.pv h3{margin:0 0 4px;font-size:18px;color:#fff}
-.pv p{margin:0;color:var(--mute);font-size:14px;line-height:1.5}
-.pvgo{align-self:flex-start;min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
-.pvs{display:flex;flex-wrap:wrap;gap:6px 14px;border-top:1px solid var(--line);padding-top:12px}
-.pvs a{color:var(--soft);font-size:13.5px;text-decoration:none;min-height:28px;display:inline-flex;align-items:center}
-.pvs a:hover,.pvs a:focus-visible{color:#fff;text-decoration:underline}
-.pvn{color:var(--mute);font-size:13.5px;margin:22px 0 0}
-</style>
-  <div class="vh"><div><h1>Gestion</h1><p>Tout ce qui fait tourner le site, au même endroit.</p></div><a class="btn ghost" href="#accueil">← Accueil</a></div>
-  <nav class="tiles">
-    <a class="tile" href="#prestataires">
-      <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><rect x="5" y="7" width="12" height="12" rx="2"/><rect x="23" y="7" width="12" height="12" rx="2"/><rect x="5" y="23" width="12" height="12" rx="2"/><rect x="23" y="23" width="12" height="12" rx="2" stroke="#D4BCF4"/></svg>
-      <b>Prestataires</b>
-      <span>Un bouton par service utilisé (Stripe, Supabase, Cloudflare…) pour ouvrir ton compte directement.</span>
-      <span class="go">Ouvrir →</span>
-    </a>
-  </nav>
-</section>
+const PROMPT = (w, h) => `You are analysing a full-screen screenshot of a trading platform (TradingView, ATAS, NinjaTrader, Sierra, etc.). The image is ${w} x ${h} pixels. Origin is top-left; all coordinates are integer pixels in this image.
 
-<section class="view" id="v-prest">
-  <div class="vh"><div><h1>Prestataires</h1><p>Chaque bouton ouvre ton compte dans un nouvel onglet. Tu restes connecté à la tour de contrôle.</p></div><a class="btn ghost" href="#gestion">← Gestion</a></div>
-  <h2 class="pvh">Paiements et e-mails</h2><div class="pvg"><article class="pv">
-      <div><h3>Stripe</h3><p>Paiements, abonnements, factures et remboursements.</p></div>
-      <a class="btn pvgo" href="https://dashboard.stripe.com/" target="_blank" rel="noopener noreferrer">Ouvrir Stripe ↗</a>
-      <nav class="pvs" aria-label="Raccourcis Stripe"><a href="https://dashboard.stripe.com/invoices" target="_blank" rel="noopener noreferrer">Factures</a><a href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener noreferrer">Paiements</a><a href="https://dashboard.stripe.com/subscriptions" target="_blank" rel="noopener noreferrer">Abonnements</a><a href="https://dashboard.stripe.com/customers" target="_blank" rel="noopener noreferrer">Clients</a><a href="https://dashboard.stripe.com/payouts" target="_blank" rel="noopener noreferrer">Virements reçus</a><a href="https://dashboard.stripe.com/disputes" target="_blank" rel="noopener noreferrer">Litiges</a><a href="https://dashboard.stripe.com/test/dashboard" target="_blank" rel="noopener noreferrer">Mode test</a></nav>
-    </article><article class="pv">
-      <div><h3>Resend</h3><p>Envoi des e-mails du site (confirmations, factures, alertes).</p></div>
-      <a class="btn pvgo" href="https://resend.com/emails" target="_blank" rel="noopener noreferrer">Ouvrir Resend ↗</a>
-      <nav class="pvs" aria-label="Raccourcis Resend"><a href="https://resend.com/emails" target="_blank" rel="noopener noreferrer">E-mails envoyés</a><a href="https://resend.com/domains" target="_blank" rel="noopener noreferrer">Domaines</a><a href="https://resend.com/settings/usage" target="_blank" rel="noopener noreferrer">Quota gratuit</a></nav>
-    </article><article class="pv">
-      <div><h3>Gmail</h3><p>Boîte de réception pleroma.pz@gmail.com.</p></div>
-      <a class="btn pvgo" href="https://mail.google.com/mail/?authuser=pleroma.pz@gmail.com" target="_blank" rel="noopener noreferrer">Ouvrir Gmail ↗</a>
-      <nav class="pvs" aria-label="Raccourcis Gmail"><a href="https://myaccount.google.com/security?authuser=pleroma.pz@gmail.com" target="_blank" rel="noopener noreferrer">Sécurité du compte</a><a href="https://myaccount.google.com/signinoptions/twosv?authuser=pleroma.pz@gmail.com" target="_blank" rel="noopener noreferrer">Validation en 2 étapes</a></nav>
-    </article></div><h2 class="pvh">Site et données</h2><div class="pvg"><article class="pv">
-      <div><h3>Supabase</h3><p>Base de données, comptes clients, connexions et tâches automatiques.</p></div>
-      <a class="btn pvgo" href="https://supabase.com/dashboard/project/sqmwcbydxiacabnasmws" target="_blank" rel="noopener noreferrer">Ouvrir Supabase ↗</a>
-      <nav class="pvs" aria-label="Raccourcis Supabase"><a href="https://supabase.com/dashboard/project/sqmwcbydxiacabnasmws/editor" target="_blank" rel="noopener noreferrer">Tables</a><a href="https://supabase.com/dashboard/project/sqmwcbydxiacabnasmws/auth/users" target="_blank" rel="noopener noreferrer">Utilisateurs</a><a href="https://supabase.com/dashboard/project/sqmwcbydxiacabnasmws/logs/explorer" target="_blank" rel="noopener noreferrer">Journaux</a><a href="https://supabase.com/dashboard/project/sqmwcbydxiacabnasmws/functions" target="_blank" rel="noopener noreferrer">Fonctions</a><a href="https://supabase.com/dashboard/project/sqmwcbydxiacabnasmws/integrations/cron/jobs" target="_blank" rel="noopener noreferrer">Tâches planifiées</a><a href="https://supabase.com/dashboard/org/aqswxwhdlsrihjendmoz/usage" target="_blank" rel="noopener noreferrer">Quota gratuit</a></nav>
-    </article><article class="pv">
-      <div><h3>GitHub</h3><p>Code du site et sauvegardes automatiques de la base.</p></div>
-      <a class="btn pvgo" href="https://github.com/Pleromapz/pleroma.trade" target="_blank" rel="noopener noreferrer">Ouvrir GitHub ↗</a>
-      <nav class="pvs" aria-label="Raccourcis GitHub"><a href="https://github.com/Pleromapz/pleroma.trade" target="_blank" rel="noopener noreferrer">Code du site</a><a href="https://github.com/Pleromapz/pleroma.trade/actions" target="_blank" rel="noopener noreferrer">Mises en ligne</a><a href="https://github.com/Pleromapz/pleroma-sauvegardes/actions" target="_blank" rel="noopener noreferrer">Sauvegardes</a><a href="https://github.com/settings/security" target="_blank" rel="noopener noreferrer">Sécurité du compte</a></nav>
-    </article><article class="pv">
-      <div><h3>Cloudflare</h3><p>Domaine pleroma.trade, DNS, sécurité et cache.</p></div>
-      <a class="btn pvgo" href="https://dash.cloudflare.com" target="_blank" rel="noopener noreferrer">Ouvrir Cloudflare ↗</a>
-      <nav class="pvs" aria-label="Raccourcis Cloudflare"><a href="https://dash.cloudflare.com/?to=/:account/web-analytics" target="_blank" rel="noopener noreferrer">Visites et sources</a><a href="https://dash.cloudflare.com/?to=/:account/:zone/analytics/traffic" target="_blank" rel="noopener noreferrer">Fréquentation</a><a href="https://dash.cloudflare.com/?to=/:account/:zone/dns/records" target="_blank" rel="noopener noreferrer">DNS</a><a href="https://dash.cloudflare.com/?to=/:account/:zone/security/analytics" target="_blank" rel="noopener noreferrer">Sécurité</a><a href="https://dash.cloudflare.com/?to=/:account/:zone/caching/configuration" target="_blank" rel="noopener noreferrer">Vider le cache</a></nav>
-    </article><article class="pv">
-      <div><h3>UptimeRobot</h3><p>Surveille pleroma.trade toutes les 5 minutes et t’envoie un e-mail si le site ne répond plus.</p></div>
-      <a class="btn pvgo" href="https://dashboard.uptimerobot.com/monitors" target="_blank" rel="noopener noreferrer">Ouvrir UptimeRobot ↗</a>
-      <nav class="pvs" aria-label="Raccourcis UptimeRobot"><a href="https://dashboard.uptimerobot.com/monitors" target="_blank" rel="noopener noreferrer">État du site</a><a href="https://dashboard.uptimerobot.com/incidents" target="_blank" rel="noopener noreferrer">Incidents</a></nav>
-    </article><article class="pv">
-      <div><h3>Search Console</h3><p>Présence de pleroma.trade dans les résultats de Google : recherches, clics et pages indexées.</p></div>
-      <a class="btn pvgo" href="https://search.google.com/search-console?resource_id=sc-domain%3Apleroma.trade" target="_blank" rel="noopener noreferrer">Ouvrir Search Console ↗</a>
-      <nav class="pvs" aria-label="Raccourcis Search Console"><a href="https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Apleroma.trade" target="_blank" rel="noopener noreferrer">Recherches et clics</a><a href="https://search.google.com/search-console/sitemaps?resource_id=sc-domain%3Apleroma.trade" target="_blank" rel="noopener noreferrer">Plan du site</a></nav>
-    </article><article class="pv">
-      <div><h3>Google Cloud</h3><p>Bouton « Se connecter avec Google » du site.</p></div>
-      <a class="btn pvgo" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Ouvrir Google Cloud ↗</a>
-      <nav class="pvs" aria-label="Raccourcis Google Cloud"><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Identifiants</a><a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener noreferrer">Écran de consentement</a></nav>
-    </article></div><h2 class="pvh">Outils et communauté</h2><div class="pvg"><article class="pv">
-      <div><h3>Claude</h3><p>Tour de contrôle, veilles automatiques des banques centrales.</p></div>
-      <a class="btn pvgo" href="https://claude.ai" target="_blank" rel="noopener noreferrer">Ouvrir Claude ↗</a>
-      
-    </article><article class="pv">
-      <div><h3>TradingView</h3><p>Alertes du RORO Index.</p></div>
-      <a class="btn pvgo" href="https://www.tradingview.com" target="_blank" rel="noopener noreferrer">Ouvrir TradingView ↗</a>
-      
-    </article><article class="pv">
-      <div><h3>Discord</h3><p>Communauté Pleroma.</p></div>
-      <a class="btn pvgo" href="https://discord.com/channels/@me" target="_blank" rel="noopener noreferrer">Ouvrir Discord ↗</a>
-      
-    </article><article class="pv">
-      <div><h3>pleroma.trade</h3><p>Le site, tel que le voient les clients.</p></div>
-      <a class="btn pvgo" href="https://pleroma.trade" target="_blank" rel="noopener noreferrer">Ouvrir pleroma.trade ↗</a>
-      
-    </article></div>
-  <p class="pvn">Les mots de passe et codes ne sont jamais enregistrés ici : chaque service te demande de te connecter chez lui si besoin.</p>
-</section>
+Return ONLY a JSON object, no prose:
+{
+ "asset": "display name: full instrument name then ticker in parentheses, e.g. \\"Nasdaq100 (NQ1)\\", \\"S&P500 (ES1)\\", \\"Gold (GC1)\\", \\"EUR/USD\\"",
+ "timeframe": "like M1, M5, M15, H1, H4, D1",
+ "tick": tick size of the instrument (NQ/ES/MNQ 0.25, GC 0.1, CL 0.01, forex 0.00001...),
+ "plot": {"x0":..,"y0":..,"x1":..,"y1":..},
+ "timeAxis": {"y0":..,"y1":..} or null,
+ "axis": [{"y":..,"price":..}, ...],
+ "zones": [{"x0":..,"y0":..,"x1":..,"y1":..,"side":"BUY"|"SELL","top":number|null,"bottom":number|null}],
+ "colors": {"background":"#rrggbb","bull":"#rrggbb","bear":"#rrggbb"}
+}
 
-<section class="view" id="v-notif">
-<style>
-#v-notif,#v-sys{padding:8px max(4vw,16px) 64px;max-width:1100px;margin:0 auto}
-.nc{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:22px;margin-bottom:16px}
-.nc h2{font-size:18px;margin:0 0 6px;color:#fff}
-.nc p.m{color:var(--mute);margin:0 0 16px;font-size:14.5px;line-height:1.5}
-.nstat{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 4px}
-.nstat div{flex:1 1 90px;min-width:90px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#0b0912}
-.nstat b{display:block;font-size:28px;font-weight:300;font-variant-numeric:tabular-nums;color:#fff}
-.nstat span{display:block;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
-.nf{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
-@media(max-width:760px){.nf{grid-template-columns:1fr}}
-.nf label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--soft)}
-.nf label small{color:var(--mute);font-size:12px}
-.nf input,.nf textarea,.nf select{font:15px Inter,sans-serif;color:var(--ink);background:#0b0912;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
-.nf textarea{min-height:90px;resize:vertical;line-height:1.45}
-.nf input:focus-visible,.nf textarea:focus-visible,.nf select:focus-visible{outline:2px solid var(--soft);outline-offset:1px}
-.nf .full{grid-column:1/-1}
-.naud{display:flex;gap:10px;flex-wrap:wrap}
-.naud button{min-height:44px;border:1px solid var(--line);background:#0b0912;color:var(--ink);border-radius:10px;padding:0 16px;font:500 14px Inter,sans-serif;cursor:pointer}
-.naud button[aria-pressed=true]{border-color:var(--main);background:rgba(148,80,220,.18);color:#fff}
-.naud button:focus-visible{outline:2px solid var(--soft);outline-offset:2px}
-.nact{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
-.nact .btn{min-height:44px}
-.nmsg{font-size:14px;color:var(--soft)}
-.nmsg.err{color:#ff8f85}.nmsg.ok{color:#5fd39a}
-.nprev{display:flex;gap:12px;align-items:flex-start;max-width:420px;border:1px solid var(--line);border-radius:14px;background:#15101f;padding:12px 14px;margin-top:6px}
-.nprev i{width:34px;height:34px;border-radius:8px;background:#9450DC;flex:none;display:grid;place-items:center;color:#fff;font:700 15px Inter,sans-serif;font-style:normal}
-.nprev b{display:block;color:#fff;font-size:14px}.nprev span{display:block;color:var(--ink);font-size:13.5px;line-height:1.4;margin-top:2px;white-space:pre-wrap}
-.nprev small{display:block;color:var(--mute);font-size:11.5px;margin-bottom:2px}
-.nimp{display:flex;gap:12px;align-items:flex-start;margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:14px;background:#0b0912;cursor:pointer;font-size:14px;color:var(--ink);line-height:1.5}
-.nimp input{width:20px;height:20px;margin-top:1px;accent-color:#9450DC;flex:none}
-.nimp b{color:#fff}
-.ntab button.rm{min-height:34px;border:1px solid var(--line);background:none;color:var(--soft);border-radius:8px;padding:0 10px;font:500 13px Inter,sans-serif;cursor:pointer}
-.ntab button.rm:hover{color:#ff8f85;border-color:#ff8f85}
-.nconf{border:1px solid #c98a2b;background:rgba(201,138,43,.1);border-radius:12px;padding:16px;margin-top:16px}
-.nconf p{margin:0 0 12px;color:var(--ink);line-height:1.5}
-.ntab{width:100%;border-collapse:collapse;font-size:14px}
-.ntab th{text-align:left;color:var(--mute);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:8px 10px;border-bottom:1px solid var(--line)}
-.ntab td{padding:10px;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top}
-.ntab td.r{color:var(--mute)}
-.ntab td.ko{color:#ff8f85}
-.nwrap{overflow-x:auto}
-.syl{display:grid;gap:10px}
-.sy{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;border:1px solid var(--line);border-radius:12px;background:#0b0912;padding:14px 16px}
-.sy .d{width:12px;height:12px;border-radius:50%;background:#5fd39a;box-shadow:0 0 0 4px rgba(95,211,154,.15)}
-.sy.w .d{background:#e0a040;box-shadow:0 0 0 4px rgba(224,160,64,.15)}
-.sy.k .d{background:#ff6b60;box-shadow:0 0 0 4px rgba(255,107,96,.18)}
-.sy.n .d{background:#6d6680;box-shadow:none}
-.sy .d{grid-column:1;grid-row:1}.sy b{grid-column:2;grid-row:1;color:#fff;font-size:15px;font-weight:600}
-.sy span{grid-column:2;color:var(--mute);font-size:13.5px;line-height:1.45}
-.sy em{grid-column:3;grid-row:1;font-style:normal;color:var(--soft);font-size:13px;white-space:nowrap;text-align:right}
-@media(max-width:560px){.sy em{grid-column:2;grid-row:3;text-align:left}}
-.sysum{display:flex;align-items:center;gap:10px;font-size:16px;color:#fff;margin:0 0 14px}
-</style>
-  <div class="vh"><div><h1>Notifications</h1><p>Envoie une annonce aux membres et suis les dernières notifications parties.</p></div><a class="btn ghost" href="#accueil">← Accueil</a></div>
-  <div class="nc">
-    <h2>Appareils inscrits</h2>
-    <p class="m">Membres avec un abonnement en cours qui ont activé les notifications.</p>
-    <div class="nstat" id="nStat"><div><b>…</b><span>Membres</span></div></div>
-  </div>
-  <div class="nc">
-    <h2>Nouvelle annonce</h2>
-    <p class="m">Le texte part tel quel en notification. Les membres en anglais reçoivent la version anglaise : si tu la laisses vide, elle est traduite automatiquement avant l’envoi.</p>
-    <div class="nf">
-      <div class="full"><label id="nAudL">Destinataires</label><div class="naud" role="group" aria-labelledby="nAudL"><button type="button" data-aud="all" aria-pressed="true">Tous les membres</button><button type="button" data-aud="elite" aria-pressed="false">Elite uniquement</button><button type="button" data-aud="essential" aria-pressed="false">Essential uniquement</button></div></div>
-      <label>Titre (français)<input id="nTf" maxlength="60" placeholder="Ex. : Nouvelle fonctionnalité"><small><span id="nTfC">0</span>/60</small></label>
-      <label>Title (English)<input id="nTe" maxlength="60" placeholder="Laisse vide pour traduire automatiquement"><small><span id="nTeC">0</span>/60</small></label>
-      <label>Message (français)<textarea id="nBf" maxlength="180" placeholder="Ex. : Le calendrier de janvier est en ligne."></textarea><small><span id="nBfC">0</span>/180</small></label>
-      <label>Message (English)<textarea id="nBe" maxlength="180" placeholder="Laisse vide pour traduire automatiquement"></textarea><small><span id="nBeC">0</span>/180</small></label>
-      <label>Page ouverte au clic<select id="nUrl">
-        <option value="/#vip">Espace membre</option>
-        <option value="/?ouvrir=ta#vip">Analyses techniques</option>
-        <option value="/?ouvrir=cal#vip">Calendrier économique</option>
-        <option value="/?ouvrir=bc#vip">Banques centrales</option>
-        <option value="/?ouvrir=mc#vip">Analyse macroéconomique</option>
-        <option value="/?ouvrir=gx-NQ#vip">Gamma exposure</option>
-        <option value="/?ouvrir=ro#vip">RORO Index</option>
-        <option value="/?ouvrir=notif#vip">Réglages des notifications</option>
-        <option value="/#offres">Offres</option>
-        <option value="/">Accueil du site</option>
-      </select></label>
-      <div><label>Aperçu</label><div class="nprev"><i>P</i><div><small>Pleroma · maintenant</small><b id="nPt">Titre</b><span id="nPb">Message</span></div></div></div>
-    </div>
-    <label class="nimp"><input type="checkbox" id="nImp"><span><b>Message important</b> : l’afficher aussi dans « Messages importants » (menu du compte sur le site), dans la langue de chaque membre et avec l’historique. Les membres qui n’ont pas activé les notifications le voient là.</span></label>
-    <div
+Rules:
+- plot = the candle drawing area only: exclude the right price scale column, the time axis row, toolbars, watchlists, order panels and headers.
+- timeAxis = the row of time labels directly under the plot.
+- axis = 5 to 8 labels read from the right price scale, spread from top to bottom, each with the pixel y of the label's vertical centre and its exact numeric price. Skip the coloured current-price tag.
+- zones = every filled rectangle drawn on the chart as a trading zone (red, green, or sometimes blue). Give its exact pixel edges.
+- side: the zone colour decides. A RED zone is always SELL, a GREEN zone is always BUY, whatever its position. Only for a zone of another colour: SELL for a zone above where price is trading / resistance, BUY for a zone below / support, unless a text label on the chart says otherwise.
+- colors: chart background, body colour of bullish (up) candles and of bearish (down) candles, as they appear outside the zones.
+- top/bottom: only if the zone's price is printed (e.g. labels on the price scale aligned with the rectangle). Otherwise null.`;
+
+async function go(file) {
+  if (!$('selAsset').value) { status('Choisis d’abord l’actif du screen dans la liste au-dessus.', 'err'); $('selAsset').focus(); return; }
+  drop.style.display = 'none'; $('work').classList.remove('on');
+  status('Lecture de la capture…');
+  let img;
+  try { img = await loadImg(file); } catch (e) { status("Impossible de lire cette image.", 'err'); drop.style.display = ''; return; }
+  const sample = await claude.use('sample');
+  if (!sample) { status("L'analyse par Claude n'est pas disponible ici. Cette lecture automatique n’est disponible que dans la tour de contrôle Claude.", 'err'); drop.style.display = ''; return; }
+  try {
+    const lim = await sample.limits();
+    if (!lim.images) throw {code:'noimg', message:"L'envoi d'images à Claude n'est pas disponible dans cette vue."};
+    const k = Math.min(1, 1568 / Math.max(img.width, img.height));
+    const sw = Math.round(img.width * k), sh = Math.round(img.height * k);
+    const sc = document.createElement('canvas'); sc.width = sw; sc.height = sh;
+    sc.getContext('2d').drawImage(img, 0, 0, sw, sh);
+    const blob = await new Promise(r => sc.toBlob(r, 'image/png'));
+    status('Claude repère le graphique, les zones et l’échelle de prix…');
+    const res = await sample(PROMPT(sw, sh), {images:[blob], modelTier:'complex', cache:false});
+    const m = (res.text || '').match(/\{[\s\S]*\}/);
+    if (!m) throw {message:"Réponse illisible, réessaie."};
+    const d = JSON.parse(m[0]);
+    build(img, d, 1 / k);
+  } catch (e) {
+    const msg = e && e.code === 'rate_limited' ? 'Trop de demandes, attends un instant puis réessaie.'
+      : e && e.code === 'not_granted' ? "Autorise l'accès à Claude pour analyser la capture."
+      : (e && e.message) || 'Erreur pendant l’analyse.';
+    status(msg, 'err'); drop.style.display = '';
+  }
+}
+
+// ---------- analysis -> state ----------
+const hex = h => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h || '').trim()); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+
+/* Agrandit le graphique à la taille finale avec un lissage de qualité, puis renforce légèrement la netteté */
+function sharpUp(src, W, H) {
+  let cur = src;
+  while (cur.width * 2 <= W && cur.height * 2 <= H) {
+    const n = document.createElement('canvas'); n.width = cur.width * 2; n.height = cur.height * 2;
+    const nx = n.getContext('2d'); nx.imageSmoothingEnabled = true; nx.imageSmoothingQuality = 'high';
+    nx.drawImage(cur, 0, 0, n.width, n.height); cur = n;
+  }
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d', {willReadFrequently:true}); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(cur, 0, 0, W, H);
+  try {
+    const im = x.getImageData(0, 0, W, H), d = im.data, o = new Uint8ClampedArray(d), a = .55, k = 1 + 4 * a, r = W * 4;
+    for (let yy = 1; yy < H - 1; yy++) for (let xx = 1; xx < W - 1; xx++) {
+      const i = (yy * W + xx) * 4;
+      for (let ch = 0; ch < 3; ch++) { const j = i + ch; d[j] = k * o[j] - a * (o[j - 4] + o[j + 4] + o[j - r] + o[j + r]); }
+    }
+    x.putImageData(im, 0, 0);
+  } catch (e) {}
+  return c;
+}
+function build(img, d, s) {
+  const W = img.width, H = img.height;
+  const full = document.createElement('canvas'); full.width = W; full.height = H;
+  const fx = full.getContext('2d', {willReadFrequently:true}); fx.drawImage(img, 0, 0);
+  const px = fx.getImageData(0, 0, W, H).data;
+  const sc = v => Math.round(v * s);
+  const p = d.plot || {x0:0, y0:0, x1:W / s, y1:H / s};
+  const plot = {x0:Math.max(0, sc(p.x0)), y0:Math.max(0, sc(p.y0)), x1:Math.min(W, sc(p.x1)), y1:Math.min(H, sc(p.y1))};
+  const y1c = d.timeAxis && d.timeAxis.y1 ? Math.min(H, sc(d.timeAxis.y1)) : plot.y1;
+  const crop = {x0:plot.x0, y0:plot.y0, x1:plot.x1, y1:Math.max(y1c, plot.y1), py1:plot.y1};
+
+  // price map (least squares) + inverse
+  const ax = (d.axis || []).filter(a => isFinite(a.y) && isFinite(a.price)).map(a => ({y:a.y * s, p:+a.price}));
+  let map = null;
+  if (ax.length >= 2) {
+    const n = ax.length, my = ax.reduce((t, a) => t + a.y, 0) / n, mp = ax.reduce((t, a) => t + a.p, 0) / n;
+    let num = 0, den = 0; ax.forEach(a => { num += (a.y - my) * (a.p - mp); den += (a.y - my) ** 2; });
+    if (den > 0 && num !== 0) { const a = num / den; map = {p: y => mp + a * (y - my), y: pr => my + (pr - mp) / a}; }
+  }
+  const sa = selA();
+  const tick = sa ? sa[1] : +d.tick > 0 ? +d.tick : 0.25;
+  const zones = (d.zones || []).map(z => {
+    let b = refine(px, W, H, {x0:sc(z.x0), y0:sc(z.y0), x1:sc(z.x1), y1:sc(z.y1)}, plot);
+    let top = z.top !== null && isFinite(z.top) ? +z.top : (map ? map.p(b.y0) : null);
+    let bot = z.bottom !== null && isFinite(z.bottom) ? +z.bottom : (map ? map.p(b.y1) : null);
+    if (top !== null && bot !== null && top < bot) [top, bot] = [bot, top];
+    /* Couleur de la zone sur le screen : rouge = SELL, vert = BUY (prioritaire sur la lecture de Claude) */
+    const c = b.ref, side = c && c[0] - c[1] > 20 && c[0] >= c[2] ? 'SELL' : c && c[1] - c[0] > 20 && c[1] >= c[2] - 10 ? 'BUY' : z.side === 'SELL' ? 'SELL' : 'BUY';
+    return {...b, side, top: rt(top, tick), bot: rt(bot, tick)};
+  }).filter(z => z.y1 - z.y0 > 2 && z.x1 - z.x0 > 2);
+
+  // chart colours: background, bullish, bearish
+  const cols = chartColors(px, W, plot, zones, d.colors || {});
+  // rebuild crop: black background, bull -> violet, bear -> white
+  const cw = crop.x1 - crop.x0, ch = crop.y1 - crop.y0;
+  const cc = document.createElement('canvas'); cc.width = cw; cc.height = ch;
+  const cx = cc.getContext('2d');
+  const out = cx.createImageData(cw, ch);
+  repaint(px, W, crop, cols, zones, out.data);
+  cx.putImageData(out, 0, 0);
+  // même échelle en largeur et en hauteur : le graphique garde ses proportions d'origine (aucun étirement)
+  const k = Math.min(A.w / cw, A.h / ch), rw = Math.round(cw * k), rh = Math.round(ch * k);
+  crop.R = {x:A.x + Math.round((A.w - rw) / 2), y:A.y + Math.round((A.h - rh) / 2), w:rw, h:rh};
+  crop.canvas = sharpUp(cc, rw * S, rh * S);
+
+  st = {crop, zones, map, plot, tick};
+  $('asset').value = sa ? sa[0] : d.asset || '';
+  $('tf').value = d.timeframe || '';
+  $('ticks').value = ''; whenReset();
+  $('tick').value = tick;
+  zoneForm(); clean();
+  $('work').classList.add('on');
+  const n = zones.length;
+  status(n ? `${n} zone${n > 1 ? 's' : ''} détectée${n > 1 ? 's' : ''}. Vérifie les niveaux, modifie si besoin puis clique sur Actualiser.` : 'Aucune zone détectée. Ajoute-les avec « Ajouter une zone ».', 'done');
+  render();
+}
+
+function rt(v, t) { return v === null || !isFinite(v) ? null : +(Math.round(v / t) * t).toFixed(6); }
+
+function chartColors(px, W, plot, zones, claim) {
+  const inZ = (x, y) => zones.some(z => x >= z.x0 - 2 && x <= z.x1 + 2 && y >= z.y0 - 2 && y <= z.y1 + 2);
+  const counts = new Map(), samples = [];
+  const stepX = Math.max(1, (plot.x1 - plot.x0) / 500 | 0), stepY = Math.max(1, (plot.y1 - plot.y0) / 300 | 0);
+  for (let y = plot.y0; y < plot.y1; y += stepY) for (let x = plot.x0; x < plot.x1; x += stepX) {
+    if (inZ(x, y)) continue;
+    const i = (y * W + x) * 4, c = [px[i], px[i + 1], px[i + 2]];
+    const k = (c[0] >> 3) << 10 | (c[1] >> 3) << 5 | (c[2] >> 3);
+    counts.set(k, (counts.get(k) || 0) + 1); samples.push(c);
+  }
+  let bk = 0, bn = -1; counts.forEach((n, k) => { if (n > bn) { bn = n; bk = k; } });
+  const bg = [((bk >> 10) & 31) * 8 + 4, ((bk >> 5) & 31) * 8 + 4, (bk & 31) * 8 + 4];
+  const near = (ref, tol) => {
+    const m = samples.filter(c => dist(c, ref) < tol && dist(c, bg) > 60);
+    if (m.length < 15) return null;
+    const md = k => m.map(c => c[k]).sort((a, b) => a - b)[m.length >> 1];
+    return [md(0), md(1), md(2)];
+  };
+  let bull = hex(claim.bull), bear = hex(claim.bear);
+  bull = bull && (near(bull, 110) || bull);
+  bear = bear && (near(bear, 110) || bear);
+  if (!bull || !bear) {
+    // fallback: two most frequent colours away from the background
+    const far = [...counts.entries()].map(([k, n]) => ({c:[((k >> 10) & 31) * 8 + 4, ((k >> 5) & 31) * 8 + 4, (k & 31) * 8 + 4], n}))
+      .filter(o => dist(o.c, bg) > 120).sort((a, b) => b.n - a.n);
+    const a = far[0] && far[0].c, b2 = far.find(o => a && dist(o.c, a) > 120);
+    const cands = [a, b2 && b2.c].filter(Boolean);
+    const score = c => c[1] + c[2] - 2 * c[0];
+    cands.sort((x, y) => score(y) - score(x));
+    bull = bull || cands[0] || [38, 166, 154];
+    bear = bear || cands[1] || [239, 83, 80];
+  }
+  return {bg, bull, bear};
+}
+
+function refine(px, W, H, b, plot) {
+  const h = b.y1 - b.y0, w = b.x1 - b.x0;
+  const at = (x, y) => { const i = (y * W + x) * 4; return [px[i], px[i + 1], px[i + 2]]; };
+  const rs = [], gs = [], bs = [];
+  for (let i = 1; i < 10; i++) for (let j = 1; j < 6; j++) {
+    const c = at(Math.round(b.x0 + w * i / 10), Math.round(b.y0 + h * j / 6)); rs.push(c[0]); gs.push(c[1]); bs.push(c[2]);
+  }
+  const med = a => a.sort((x, y) => x - y)[a.length >> 1];
+  const ref = [med(rs), med(gs), med(bs)];
+  b.ref = ref;
+  if (h < 2 || w < 2) return b;
+  const ok = (x, y) => dist(at(x, y), ref) < 42;
+  const ey0 = Math.max(plot.y0, b.y0 - Math.max(12, h * .4) | 0), ey1 = Math.min(plot.y1 - 1, b.y1 + Math.max(12, h * .4) | 0);
+  const ex0 = Math.max(plot.x0, b.x0 - Math.max(12, w * .15) | 0), ex1 = Math.min(plot.x1 - 1, b.x1 + Math.max(12, w * .15) | 0);
+  const rowF = y => { let n = 0, t = 0; for (let x = b.x0; x <= b.x1; x += 2) { t++; if (ok(x, y)) n++; } return n / t; };
+  const yc = (b.y0 + b.y1) >> 1;
+  if (rowF(yc) < .3) return b;
+  let ny0 = yc, ny1 = yc, gap = 0;
+  for (let y = yc - 1; y >= ey0; y--) { if (rowF(y) > .3) { ny0 = y; gap = 0; } else if (++gap > 2) break; }
+  gap = 0;
+  for (let y = yc + 1; y <= ey1; y++) { if (rowF(y) > .3) { ny1 = y; gap = 0; } else if (++gap > 2) break; }
+  const colF = x => { let n = 0, t = 0; for (let y = ny0; y <= ny1; y += 2) { t++; if (ok(x, y)) n++; } return n / t; };
+  const xc = (b.x0 + b.x1) >> 1;
+  let nx0 = b.x0, nx1 = b.x1;
+  if (colF(xc) > .3) {
+    nx0 = nx1 = xc; gap = 0;
+    for (let x = xc - 1; x >= ex0; x--) { if (colF(x) > .3) { nx0 = x; gap = 0; } else if (++gap > 6) break; }
+    gap = 0;
+    for (let x = xc + 1; x <= ex1; x++) { if (colF(x) > .3) { nx1 = x; gap = 0; } else if (++gap > 6) break; }
+  }
+  if (ny1 - ny0 < 2 || nx1 - nx0 < 4) return b;
+  return {x0:nx0, y0:ny0, x1:nx1 + 1, y1:ny1 + 1, ref};
+}
+
+// Each pixel = base + t * (candleColour - background); base is the background, or the zone fill inside a zone.
+function repaint(px, W, crop, cols, zones, out) {
+  const {bg, bull, bear} = cols;
+  const V = [[bull[0] - bg[0], bull[1] - bg[1], bull[2] - bg[2]], [bear[0] - bg[0], bear[1] - bg[1], bear[2] - bg[2]]];
+  const N = V.map(v => v[0] * v[0] + v[1] * v[1] + v[2] * v[2] || 1);
+  const TGT = [[148, 80, 220], [245, 245, 247]];
+  const zs = zones.filter(z => z.ref);
+  const classify = (r, g, b, base) => {
+    const d0 = r - base[0], d1 = g - base[1], d2 = b - base[2];
+    let best = -1, bt = 0, be = 1e9;
+    for (let k = 0; k < 2; k++) {
+      const v = V[k], t = (d0 * v[0] + d1 * v[1] + d2 * v[2]) / N[k];
+      if (t < .12) continue;
+      const e0 = d0 - t * v[0], e1 = d1 - t * v[1], e2 = d2 - t * v[2];
+      const e = Math.sqrt(e0 * e0 + e1 * e1 + e2 * e2) / (Math.sqrt(N[k]) * t);
+      if (e < be) { be = e; best = k; bt = t; }
+    }
+    return be < .55 ? [best, bt] : [-1, Math.sqrt(d0 * d0 + d1 * d1 + d2 * d2)];
+  };
+  // per-zone gain (zone overlay dims what is under it)
+  zs.forEach(z => {
+    const ts = [];
+    for (let y = z.y0 + 1; y < z.y1 - 1; y += 2) for (let x = z.x0 + 1; x < z.x1 - 1; x += 2) {
+      const i = (y * W + x) * 4, c = classify(px[i], px[i + 1], px[i + 2], z.ref);
+      if (c[0] >= 0) ts.push(c[1]);
+    }
+    ts.sort((a, b) => a - b);
+    const p = ts.length > 20 ? ts[ts.length * .95 | 0] : 1;
+    z.gain = 1 / Math.min(1, Math.max(.25, p));
+  });
+  const cw = crop.x1 - crop.x0;
+  // ligne pointillée du prix actuel : rangée horizontale faite de nombreux petits tirets réguliers
+  const PL = [120, 255, 150], plRows = new Map();
+  for (let y = crop.y0; y < crop.py1; y++) {
+    const m = new Uint8Array(cw); let on = 0;
+    for (let x = 0; x < cw; x++) { const i = (y * W + x + crop.x0) * 4; if (dist([px[i], px[i + 1], px[i + 2]], bg) > 24) { m[x] = 1; on++; } }
+    const f = on / cw; if (f < .15 || f > .85) continue;
+    const runs = []; let r = 0, st0 = 0;
+    for (let x = 0; x <= cw; x++) { if (x < cw && m[x]) { if (!r) st0 = x; r++; } else if (r) { runs.push([st0, r]); r = 0; } }
+    const short = runs.filter(u => u[1] <= 9);
+    if (short.length < cw / 14 || short.length < runs.length * .7) continue;
+    const keep = new Uint8Array(cw); short.forEach(([a, n]) => keep.fill(1, a, a + n));
+    plRows.set(y, keep);
+  }
+  for (let y = crop.y0; y < crop.y1; y++) {
+    const axisRow = y >= crop.py1;
+    for (let x = crop.x0; x < crop.x1; x++) {
+      const i = (y * W + x) * 4, o = ((y - crop.y0) * cw + (x - crop.x0)) * 4;
+      let base = bg, gain = 1;
+      if (!axisRow) for (const z of zs) if (x >= z.x0 && x < z.x1 && y >= z.y0 && y < z.y1) { base = z.ref; gain = z.gain; break; }
+      let r = 0, g = 0, b = 0;
+      if (axisRow) {
+        const v = Math.min(1, dist([px[i], px[i + 1], px[i + 2]], bg) / 380) * 235;
+        out[o] = out[o + 1] = out[o + 2] = v; out[o + 3] = 255; continue;
+      }
+      const pl = plRows.get(y);
+      if (pl && pl[x - crop.x0]) {
+        const t = Math.min(1, dist([px[i], px[i + 1], px[i + 2]], bg) / 90);
+        out[o] = PL[0] * t; out[o + 1] = PL[1] * t; out[o + 2] = PL[2] * t; out[o + 3] = 255; continue;
+      }
+      const c = classify(px[i], px[i + 1], px[i + 2], base);
+      if (c[0] >= 0) {
+        const t = Math.min(1, c[1] * gain), T = TGT[c[0]];
+        r = T[0] * t; g = T[1] * t; b = T[2] * t;
+      } else {
+        // grid, text, other drawings -> discreet grey
+        const m = Math.min(1, c[1] / 300), v = m * 110;
+        r = g = b = v;
+      }
+      out[o] = r; out[o + 1] = g; out[o + 2] = b; out[o + 3] = 255;
+    }
+  }
+}
+
+// ---------- form ----------
+function dirty() { $('upd').classList.add('dirty'); $('upd').textContent = 'Actualiser •'; }
+function clean() { $('upd').classList.remove('dirty'); $('upd').textContent = 'Actualiser'; }
+
+function zoneForm() {
+  const box = $('zones'); box.textContent = '';
+  st.zones.forEach((z, i) => {
+    const el = document.createElement('div'); el.className = 'z';
+    el.innerHTML = `<div class="zh"><span></span><button class="x" aria-label="Supprimer la zone">Supprimer</button></div>
+      <label class="f">Sens<select class="sd"><option>BUY</option><option>SELL</option></select></label>
+      <div class="row"><label class="f">Haut<input type="number" class="hi"></label><label class="f">Bas<input type="number" class="lo"></label></div>`;
+    el.querySelector('span').textContent = `Zone ${i + 1}`;
+    el.dataset.i = i;
+    el.querySelector('.sd').value = z.side;
+    const hi = el.querySelector('.hi'), lo = el.querySelector('.lo');
+    hi.step = lo.step = $('tick').value || 'any';
+    hi.value = z.top ?? ''; lo.value = z.bot ?? '';
+    el.querySelectorAll('input,select').forEach(n => n.addEventListener('input', dirty));
+    el.querySelector('.x').addEventListener('click', () => { apply(false); st.zones.splice(i, 1); zoneForm(); render(); });
+    box.appendChild(el);
+  });
+}
+
+// read the form into the state; with move=true, zones follow their new prices
+function apply(move) {
+  const tick = +$('tick').value || st.tick;
+  st.tick = tick;
+  document.querySelectorAll('#zones .z').forEach(el => {
+    const z = st.zones[+el.dataset.i]; if (!z) return;
+    z.side = el.querySelector('.sd').value;
+    const hi = el.querySelector('.hi').value, lo = el.querySelector('.lo').value;
+    let top = hi === '' ? null : +hi, bot = lo === '' ? null : +lo;
+    if (top !== null && bot !== null && top < bot) [top, bot] = [bot, top];
+    z.top = rt(top, tick); z.bot = rt(bot, tick);
+    if (move && st.map && z.top !== null && z.bot !== null && z.top !== z.bot) {
+      z.y0 = st.map.y(z.top); z.y1 = st.map.y(z.bot);
+    }
+  });
+}
+
+function update() {
+  apply(true); savePref(); zoneForm(); clean(); render();
+  status('Visuel actualisé avec les nouveaux prix.', 'done');
+}
+
+function addZone() {
+  apply(false);
+  const p = st.plot, w = p.x1 - p.x0, h = p.y1 - p.y0;
+  const z = {x0:p.x0 + w * .55, x1:p.x1 - w * .04, y0:p.y0 + h * .46, y1:p.y0 + h * .54, side:'BUY', top:null, bot:null};
+  if (st.map) { z.top = rt(st.map.p(z.y0), st.tick); z.bot = rt(st.map.p(z.y1), st.tick); z.y0 = st.map.y(z.top); z.y1 = st.map.y(z.bot); }
+  st.zones.push(z); zoneForm(); render();
+  status('Zone ajoutée au centre : renseigne ses prix puis clique sur Actualiser.', 'done');
+}
+
+['asset','tf','ticks','tick'].forEach(k => $(k).addEventListener('input', dirty));
+$('upd').addEventListener('click', update);
+$('add').addEventListener('click', addZone);
+$('work').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) update(); });
+
+// ---------- render ----------
+const fmt = (v, t) => {
+  if (v === null || !isFinite(v)) return '—';
+  const dec = Math.max(0, (String(t).split('.')[1] || '').length, 2);
+  return v.toLocaleString('fr-FR', {minimumFractionDigits:dec, maximumFractionDigits:dec}).replace(/\u202f/g, ' ');
+};
+function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function npdf(z) { return Math.exp(-z * z / 2); }
+/* étiquette de prix à droite de la distribution : zone (pleine), extension (tirets), limite 99,7 % (pointillés, plus discrète) */
+function drawPill(ctx, p, cx0, pX, pW, pH, tick) {
+  ctx.setLineDash(p.core ? [] : p.lim ? [2, 4] : [4, 4]); ctx.strokeStyle = `rgba(179,135,236,${p.core ? .6 : p.lim ? .35 : .4})`; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(cx0, p.y); ctx.lineTo(pX - 8, p.y); ctx.lineTo(pX, p.t); ctx.stroke();
+  rr(ctx, pX, p.t - pH / 2, pW, pH, 5);
+  ctx.fillStyle = p.core ? C.main : p.lim ? '#0E0A1C' : C.tag; ctx.fill();
+  ctx.setLineDash(p.core ? [] : p.lim ? [2, 3] : [4, 3]); ctx.strokeStyle = p.lim ? 'rgba(148,80,220,.75)' : C.main; ctx.lineWidth = p.lim ? 1.4 : 1.6; ctx.stroke(); ctx.setLineDash([]);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = p.core ? '#fff' : p.lim ? '#B9AACF' : C.light; ctx.font = (p.core ? '700' : '500') + (p.lim ? ' 16px Inter' : ' 17px Inter');
+  ctx.fillText(fmt(p.p, tick), pX + pW / 2, p.t + 1);
+}
+
+/* Langue du texte dessiné sur le visuel : le résultat est enregistré en français et en anglais */
+let LANG = 'fr';
+function render() {
+  if (!st) return;
+  const cv = $('out'), ctx = cv.getContext('2d');
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, CW, CH);
+  const tick = +$('tick').value || 0.25, ticks = $('ticks').value.trim();
+
+  // header
+  const sh = 96, sw = sh * sym.naturalWidth / sym.naturalHeight || 84;
+  if (sym.complete) ctx.drawImage(sym, 64, 34, sw, sh);
+  const wh = 31, ww = wh * word.naturalWidth / word.naturalHeight || 200;
+  if (word.complete) ctx.drawImage(word, 64 + sw + 22, 34 + sh / 2 - wh / 2, ww, wh);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';   // titre et timeframe centrés : rien ne passe dessus
+  const ls = 'letterSpacing' in ctx;
+  ctx.fillStyle = '#fff'; ctx.font = '300 44px Jost, Inter, sans-serif';
+  if (ls) ctx.letterSpacing = '1px';
+  ctx.fillText($('asset').value, CW / 2, 64);
+  ctx.fillStyle = C.soft; ctx.font = '400 23px Jost, Inter, sans-serif';
+  if (ls) ctx.letterSpacing = '2px';
+  ctx.fillText($('tf').value ? 'Timeframe  ' + $('tf').value : '', CW / 2, 108);
+  if (ls) ctx.letterSpacing = '0px';
+
+  // chart
+  const cr = st.crop;
+  ctx.fillStyle = '#000'; ctx.fillRect(A.x, A.y, A.w, A.h);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  const R = cr.R || A;
+  ctx.drawImage(cr.canvas, R.x, R.y, R.w, R.h);
+  const X = x => R.x + (x - cr.x0) / (cr.x1 - cr.x0) * R.w;
+  const Y = y => R.y + (y - cr.y0) / (cr.y1 - cr.y0) * R.h;
+
+  // column
+  ctx.fillStyle = C.col; ctx.fillRect(COL.x, A.y, COL.w, A.h);
+  ctx.strokeStyle = 'rgba(148,80,220,.3)'; ctx.lineWidth = 1.5; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(COL.x + 2, A.y + 10); ctx.lineTo(COL.x + 2, A.y + A.h - 10); ctx.stroke();
+
+  const cx0 = COL.x + 30, cwid = 96, pX = COL.x + 150, pW = 160, pH = 26;
+  const pills = [];
+
+  ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip();
+  st.zones.forEach(z => {
+    const x0 = X(z.x0), x1 = X(z.x1), y0 = Y(z.y0), y1 = Y(z.y1);
+    const sg = (y1 - y0) / 2, yc = (y0 + y1) / 2;
+    ctx.fillStyle = 'rgba(148,80,220,.13)';
+    ctx.fillRect(x0, yc - 2 * sg, x1 - x0, y0 - (yc - 2 * sg));
+    ctx.fillRect(x0, y1, x1 - x0, sg);
+    const hl = (y, dash, a, w) => { ctx.setLineDash(dash); ctx.strokeStyle = `rgba(179,135,236,${a})`; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); };
+    hl(yc - 2 * sg, [8, 6], .8, 1.4); hl(yc + 2 * sg, [8, 6], .8, 1.4);
+    hl(yc - 3 * sg, [3, 5], .9, 1.8); hl(yc + 3 * sg, [3, 5], .9, 1.8);
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(148,80,220,.42)'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    ctx.strokeStyle = C.main; ctx.lineWidth = 2.2; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    z._c = {x0, x1, y0, y1, sg, yc};
+  });
+  // étiquette SELL / BUY : au-dessus des pointillés hauts pour un SELL, sous les pointillés bas pour un BUY
+  st.zones.forEach(z => {
+    /* L'amplitude n'apparaît que sur le screen du résultat */
+    const showAmp = !!resFor, lab = showAmp ? (LANG === 'en' ? 'Maximum tick range: ' : 'Amplitude max ticks : ') + (ticks || '—') : '';
+    const {x0, sg, yc} = z._c, txt = (z.side === 'SELL' ? '▼ ' : '▲ ') + z.side;
+    ctx.font = '700 25px Inter'; let tw = ctx.measureText(txt).width + 32;
+    if (showAmp) { ctx.font = '400 16px Inter'; tw = Math.max(tw, ctx.measureText(lab).width + 32); }
+    tw = Math.ceil(tw); const th = showAmp ? 74 : 46, gap = 10;
+    let by = z.side === 'SELL' ? yc - 3 * sg - gap - th : yc + 3 * sg + gap;
+    if (by < A.y + 6) by = yc + 3 * sg + gap;                 // pas de place en haut : on passe dessous
+    if (by + th > A.y + A.h - 6) by = yc - 3 * sg - gap - th; // pas de place en bas : on passe dessus
+    const bx = Math.min(Math.max(A.x + 8, x0), cx0 - 20 - tw);
+    rr(ctx, bx, by, tw, th, 8); ctx.fillStyle = 'rgba(18,10,36,.94)'; ctx.fill();
+    ctx.strokeStyle = C.main; ctx.lineWidth = 2; ctx.setLineDash([]); ctx.stroke();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff'; ctx.font = '700 25px Inter';
+    ctx.fillText(txt, bx + 16, by + (showAmp ? 25 : th / 2 + 1));
+    if (showAmp) { ctx.fillStyle = C.light; ctx.font = '400 16px Inter'; ctx.fillText(lab, bx + 16, by + 54); }
+  });
+  ctx.restore();
+
+  // guides : chaque niveau de la zone est prolongé jusqu'à la courbe de distribution
+  ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, cx0 - A.x + 1, A.h); ctx.clip();
+  st.zones.forEach(z => {
+    const {x1, y0, y1, sg, yc} = z._c;
+    const g = (y, dash, a, w) => { ctx.setLineDash(dash); ctx.strokeStyle = `rgba(179,135,236,${a})`; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(cx0, y); ctx.stroke(); };
+    g(yc - 3 * sg, [3, 5], .7, 1.6); g(yc + 3 * sg, [3, 5], .7, 1.6);   // limites 99,7 %
+    g(yc - 2 * sg, [8, 6], .6, 1.3); g(yc + 2 * sg, [8, 6], .6, 1.3);   // extensions 95 %
+    g(y0, [10, 5], .85, 1.6); g(y1, [10, 5], .85, 1.6);                 // bords de la zone 68 %
+    ctx.setLineDash([]);
+    [yc - 3 * sg, yc - 2 * sg, y0, y1, yc + 2 * sg, yc + 3 * sg].forEach(y => { ctx.beginPath(); ctx.arc(cx0, y, 2.6, 0, 7); ctx.fillStyle = C.light; ctx.fill(); });
+  });
+  ctx.restore();
+
+  // curves + price pills
+  st.zones.forEach(z => {
+    const {y0, y1, sg, yc} = z._c;
+    const pts = []; for (let i = 0; i <= 160; i++) { const zz = -3 + 6 * i / 160; pts.push([cx0 + npdf(zz) * cwid, yc + zz * sg, zz]); }
+    const area = (lim, a) => { ctx.beginPath(); ctx.moveTo(cx0, yc - lim * sg); pts.filter(p => Math.abs(p[2]) <= lim).forEach(p => ctx.lineTo(p[0], p[1])); ctx.lineTo(cx0, yc + lim * sg); ctx.closePath(); ctx.fillStyle = `rgba(148,80,220,${a})`; ctx.fill(); };
+    area(2, .22); area(1, .68);
+    ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    ctx.strokeStyle = C.light; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = 'rgba(138,130,153,.6)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(cx0, yc - 3 * sg); ctx.lineTo(cx0, yc + 3 * sg); ctx.stroke();
+    ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = '600 13px Inter'; ctx.fillText('68%', cx0 + 8, yc);
+    const half = z.top !== null && z.bot !== null ? (z.top - z.bot) / 2 : null;
+    pills.push({y: yc - 3 * sg, p: half !== null ? rt(z.top + 2 * half, tick) : null, core:false, lim:true},
+               {y: yc + 3 * sg, p: half !== null ? rt(z.bot - 2 * half, tick) : null, core:false, lim:true},
+               {y: yc - 2 * sg, p: half !== null ? rt(z.top + half, tick) : null, core:false},
+               {y: y0, p: z.top, core:true}, {y: y1, p: z.bot, core:true},
+               {y: yc + 2 * sg, p: half !== null ? rt(z.bot - half, tick) : null, core:false});
+  });
+  pills.sort((a, b) => a.y - b.y);
+  const gapP = pH + 3;
+  pills.forEach((p, i) => { p.t = i && p.y < pills[i - 1].t + gapP ? pills[i - 1].t + gapP : p.y; });
+  const over = pills.length ? pills[pills.length - 1].t - (A.y + A.h - pH) : 0;
+  if (over > 0) pills.forEach(p => p.t -= over);
+  const under = pills.length ? (A.y + pH / 2 + 2) - pills[0].t : 0;
+  if (under > 0) { pills.forEach(p => p.t += under); pills.forEach((p, i) => { if (i && p.t < pills[i - 1].t + gapP) p.t = pills[i - 1].t + gapP; }); }
+  pills.forEach(p => drawPill(ctx, p, cx0, pX, pW, pH, tick));
+
+  // legend
+  const ly = 1018; let lx = 64;
+  const leg = (kind, label) => {
+    if (kind === 'line') { ctx.setLineDash([3, 5]); ctx.strokeStyle = C.light; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 40, ly); ctx.stroke(); ctx.setLineDash([]); }
+    else { ctx.fillStyle = kind === 'core' ? 'rgba(148,80,220,.5)' : 'rgba(148,80,220,.18)'; ctx.fillRect(lx, ly - 13, 40, 26); if (kind === 'core') { ctx.strokeStyle = C.main; ctx.lineWidth = 1.5; ctx.strokeRect(lx, ly - 13, 40, 26); } }
+    ctx.textAlign = 'left'; ctx.fillStyle = C.grey; ctx.font = '400 19px Inter'; ctx.fillText(label, lx + 54, ly);
+    lx += 54 + ctx.measureText(label).width + 60;
+  };
+  if (LANG === 'en') { leg('core', 'Zone  ·  68%  (±1σ)'); leg('band', 'Extension  ·  95%  (±2σ)'); leg('line', 'Limit  ·  99.7%  (±3σ)'); }
+  else { leg('core', 'Zone  ·  68 %  (±1σ)'); leg('band', 'Extension  ·  95 %  (±2σ)'); leg('line', 'Limite  ·  99,7 %  (±3σ)'); }
+}
+
+document.fonts && Promise.all(['400 16px Inter', '500 17px Inter', '600 13px Inter', '700 25px Inter', '300 44px Jost', '400 23px Jost'].map(f => document.fonts.load(f))).then(render, render);
+sym.onload = word.onload = render;
+
+// ---------- export ----------
+const fname = ext => {
+  const a = ($('asset').value.match(/\(([^)]+)\)/) || [, $('asset').value])[1] || 'chart';
+  const d = new Date(), ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return `Pleroma ${a} ${$('tf').value} ${ds}.${ext}`.replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ');
+};
+async function save(ext) {
+  const dl = await claude.use('downloads');
+  if (!dl) { status("L'export n'est pas disponible dans cette vue.", 'err'); return; }
+  const cv = $('out');
+  let data;
+  if (ext === 'png') data = await new Promise(r => cv.toBlob(r, 'image/png'));
+  else {
+    const {jsPDF} = window.jspdf;
+    const doc = new jsPDF({orientation:'landscape', unit:'px', format:[CW, CH], hotfixes:['px_scaling']});
+    doc.addImage(cv.toDataURL('image/jpeg', .95), 'JPEG', 0, 0, CW, CH);
+    data = doc.output('blob');
+  }
+  try { await dl.save({filename: fname(ext), data}); status('Fichier exporté.', 'done'); }
+  catch (e) { if (e.code !== 'declined') status("L'export a échoué, réessaie.", 'err'); }
+}
+const VIEWS = {'accueil':['v-home',''], 'notifications':['v-notif','Notifications'], 'etat-systemes':['v-sys','État des systèmes'], 'analyse-technique':['v-ta','Analyses techniques'], 'macro':['v-macro','Analyses macroéconomiques'], 'calendrier-eco':['v-cal','Calendrier économique'], 'analyse-macro':['v-ana','Analyse macroéconomique'], 'salle-des-marches':['v-sdm','Analyse salle des marchés'], 'banques-centrales':['v-bc','Analyse Banques Centrales'], 'gamma-exposure':['v-gex','Gamma Exposure'], 'vip-admin':['v-vip','Tour de contrôle VIP'], 'clients':['v-cli','Clients'], 'roro':['v-roro','RORO Index'], 'abonnements':['v-abo','Clients · Abonnements'], 'detection':['v-det','Détection diffusion'], 'gestion':['v-gest','Gestion'], 'prestataires':['v-prest','Gestion · Prestataires']};
+function route() {
+  const k = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'accueil';
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === VIEWS[k][0]));
+  document.body.classList.toggle('v-home', k === 'accueil');
+  document.body.classList.toggle('v-tab', k === 'analyse-technique' || k === 'tuto' || k === 'vip-admin');
+  $('t-ta').classList.toggle('on', k === 'analyse-technique'); $('t-vip').classList.toggle('on', k === 'vip-admin');
+  if (k === 'clients') loadCli(false);
+  if (k === 'clients' && window.aboHome) window.aboHome();
+  if (k === 'vip-admin') loadVip(false);
+  if (k === 'gamma-exposure' && window.loadGex) window.loadGex();
+  if (k === 'calendrier-eco' && window.loadCal) window.loadCal();
+  if (k === 'salle-des-marches' && window.loadSdm) window.loadSdm();
+  if (k === 'banques-centrales' && window.loadBc) window.loadBc();
+  if (k === 'roro' && window.loadRoroAdmin) window.loadRoroAdmin();
+  if (k === 'notifications' && window.loadNotifAdmin) window.loadNotifAdmin();
+  if ((k === 'etat-systemes' || k === 'accueil') && window.loadSys) window.loadSys();
+  if (k === 'accueil' && window.roroHome) window.roroHome();
+  if (k === 'accueil' && window.aboHome) window.aboHome();
+  if ((k === 'accueil' || (k === 'clients' && cRows)) && window.loadStripeIssues) window.loadStripeIssues();
+  if (k === 'abonnements' && window.loadAbo) window.loadAbo();
+  if (k === 'tuto') { pinUI(); requestAnimationFrame(drawBell); }
+  $('vtitle').textContent = VIEWS[k][1];
+  window.scrollTo(0, 0);
+}
+const PINS = [
+  [75.5, 5.6, 'Actif et unité de temps', 'Le marché analysé et l’unité de temps des bougies.'],
+  [14.1, 31.3, 'Sens et objectif', 'BUY ou SELL, et la cible en ticks à viser depuis ton entrée.'],
+  [52, 31.3, 'La zone : 68 %', 'Le cœur de la distribution (±1σ). C’est là que la réaction est la plus probable.'],
+  [38, 26, 'L’extension : 95 %', 'Bande en pointillés (±2σ). Le prix peut déborder ici sans casser le scénario.'],
+  [66, 21, 'La limite : 99,7 %', 'Fine ligne pointillée (±3σ). Au-delà, la zone est invalidée.'],
+  [83.3, 31.2, 'La courbe en cloche', 'La forme de la probabilité : épaisse au centre, fine aux bords.'],
+  [95.8, 27.8, 'Les prix exacts', 'Pastilles pleines : bords de la zone. Pastilles en pointillés : bords de l’extension.']
+];
+function pinUI() {
+  const shot = $('shot'), keys = $('keys');
+  if (!shot || shot.dataset.ok) return; shot.dataset.ok = 1;
+  PINS.forEach((p, i) => {
+    const b = document.createElement('button'); b.className = 'pin'; b.textContent = i + 1;
+    b.style.left = p[0] + '%'; b.style.top = p[1] + '%'; b.setAttribute('aria-label', p[2]);
+    b.addEventListener('click', () => sel(i)); shot.appendChild(b);
+    const li = document.createElement('li'); li.innerHTML = '<i></i><div><b></b><span></span></div>';
+    li.querySelector('i').textContent = i + 1; li.querySelector('b').textContent = p[2]; li.querySelector('span').textContent = p[3];
+    li.addEventListener('click', () => sel(i)); keys.appendChild(li);
+  });
+  function sel(i) {
+    shot.querySelectorAll('.pin').forEach((b, j) => b.classList.toggle('on', j === i));
+    keys.querySelectorAll('li').forEach((l, j) => l.classList.toggle('on', j === i));
+  }
+  sel(2);
+}
+// ---- simulation ----
+let pts = [], timer = null;
+const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+function drawBell() {
+  const s = $('bell'); if (!s || !s.clientWidth) return;
+  const W = s.clientWidth, H = s.clientHeight, pad = 20, base = H - 34, top = 24;
+  const X = z => pad + (z + 3.6) / 7.2 * (W - 2 * pad), Yc = z => base - Math.exp(-z * z / 2) * (base - top);
+  const path = (a, b) => { let d = `M${X(a)},${base}`; for (let z = a; z <= b + 1e-9; z += 0.04) d += `L${X(z).toFixed(1)},${Yc(z).toFixed(1)}`; return d + `L${X(b)},${base}Z`; };
+  const bins = {}, bw = 0.12;
+  pts.forEach(z => { const k = Math.round(z / bw); bins[k] = (bins[k] || 0) + 1; });
+  const mx = Math.max(1, ...Object.values(bins)), step = Math.min(3.4, (base - top - 8) / mx);
+  const fill = {}; let dots = '';
+  pts.forEach(z => { const k = Math.round(z / bw); fill[k] = (fill[k] || 0) + 1; const n = fill[k];
+    const y = base - 3 - (n - 1) * step; if (true) dots += `<circle cx="${X(k * bw).toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="${Math.abs(z) <= 1 ? '#fff' : Math.abs(z) <= 2 ? '#D4BCF4' : Math.abs(z) <= 3 ? '#9450DC' : '#F3C4D3'}"/>`; });
+  const sm = W < 520;
+  const lab = (z, t) => `<text x="${X(z)}" y="${H - 12}" fill="#8A8299" font-size="12" text-anchor="middle" font-family="Inter">${t}</text>`;
+  s.innerHTML = `<path d="${path(-3, 3)}" fill="rgba(148,80,220,.10)"/><path d="${path(-2, 2)}" fill="rgba(148,80,220,.20)"/><path d="${path(-1, 1)}" fill="rgba(148,80,220,.45)"/>`
+    + `<path d="${path(-3.6, 3.6).replace(/L[\d.]+,[\d.]+Z$/, '')}" fill="none" stroke="#D4BCF4" stroke-width="1.6"/>`
+    + `<line x1="${pad}" x2="${W - pad}" y1="${base}" y2="${base}" stroke="#2A1F3D"/>`
+    + [-3, -2, -1, 1, 2, 3].map(z => `<line x1="${X(z)}" x2="${X(z)}" y1="${base}" y2="${base + 5}" stroke="#8A8299"/>`).join('')
+    + (sm ? lab(-1, '-1σ') + lab(1, '+1σ') + lab(-3, '-3σ') + lab(3, '+3σ') : [-3, -2, -1, 1, 2, 3].map(z => lab(z, (z > 0 ? '+' : '') + z + 'σ')).join(''))
+    + `<text x="${X(0)}" y="${Yc(0) + 40}" fill="#fff" font-size="${sm ? 13 : 15}" font-weight="600" text-anchor="middle" font-family="Inter">Zone 68 %</text>`
+    + (sm ? '' : `<text x="${X(-1.5)}" y="${base - 12}" fill="#D4BCF4" font-size="12" text-anchor="middle" font-family="Inter">Extension</text><text x="${X(1.5)}" y="${base - 12}" fill="#D4BCF4" font-size="12" text-anchor="middle" font-family="Inter">Extension</text>`)
+    + dots;
+  const n = pts.length, pc = f => n ? (pts.filter(z => Math.abs(z) <= f).length / n * 100).toFixed(1).replace('.', ',') + ' %' : '–';
+  $('c1').textContent = pc(1); $('c2').textContent = pc(2); $('c3').textContent = pc(3);
+}
+const bellRO = new ResizeObserver(drawBell);
+if ($('bell')) bellRO.observe($('bell'));
+$('run') && $('run').addEventListener('click', () => {
+  clearInterval(timer); pts = [];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) { for (let i = 0; i < 1000; i++) pts.push(gauss()); drawBell(); return; }
+  timer = setInterval(() => { for (let i = 0; i < 25; i++) pts.push(gauss()); drawBell(); if (pts.length >= 1000) clearInterval(timer); }, 30);
+});
+$('reset') && $('reset').addEventListener('click', () => { clearInterval(timer); pts = []; drawBell(); });
+
+// ---------- VIP : publication et tour de contrôle (connecteur Supabase) ----------
+const SB = {server:'Supabase', project:'sqmwcbydxiacabnasmws'};
+const q = v => v === null || v === undefined ? 'null' : "'" + String(v).replace(/\u0000/g, '').replace(/'/g, "''") + "'";
+function rowsOf(p) {
+  if (typeof p === 'string' && /^\s*[\[{]/.test(p)) { try { p = JSON.parse(p); } catch (x) {} }
+  if (Array.isArray(p)) return p;
+  let t = typeof p === 'string' ? p : (p && typeof p.result === 'string' ? p.result : null);
+  if (t === null) return [];
+  const e = t.indexOf('</untrusted-data');
+  if (e >= 0) { const a = t.lastIndexOf('<untrusted-data', e); if (a >= 0) t = t.slice(t.indexOf('>', a) + 1, e); }
+  try { const j = JSON.parse(t.trim()); if (Array.isArray(j)) return j; } catch (x) {}
+  const i = t.indexOf('['), k = t.lastIndexOf(']');
+  if (i >= 0 && k > i) { try { const j = JSON.parse(t.slice(i, k + 1)); if (Array.isArray(j)) return j; } catch (x) {} }
+  return [];
+}
+function errText(e, write) {
+  const c = e && e.code;
+  if (c === 'no_mcp' || c === 'not_granted' || c === 'capability_disabled' || c === 'capability_removed') return "La connexion à Supabase n'est pas disponible dans cette vue. Ouvre l'artefact dans Claude.";
+  if (c === 'needs_reauth') return 'La connexion Supabase a expiré : reconnecte Supabase dans les réglages de Claude, rubrique Connecteurs.';
+  if (c === 'server_not_connected' || c === 'selection_required') return 'Le connecteur Supabase n’est pas branché : ajoute-le dans les réglages de Claude, rubrique Connecteurs.';
+  if (c === 'not_in_manifest' || c === 'blocked_by_policy') return 'Cette page n’a pas l’autorisation d’utiliser Supabase. Autorise-la quand Claude te le demande.';
+  if (c === 'approval_required') return 'Action en attente de ton autorisation : reclique pour l’approuver.';
+  if (c === 'response_too_large') return 'La réponse de Supabase est trop volumineuse.';
+  if (c === 'admin') return 'Opération refusée ou impossible : ' + String(e.message || '').slice(0, 300);
+  if (c === 'tool_error') return 'Supabase a refusé l’opération : ' + String(e.message || '').slice(0, 300);
+  if (write && (c === 'server_unavailable' || c === 'upstream_error')) return 'Supabase n’a pas répondu à temps : l’action a peut-être été faite. Actualise la liste avant de réessayer.';
+  return 'Supabase ne répond pas pour le moment. Réessaie dans un instant.';
+}
+async function sql(query) {
+  return window.ADMIN.sql(query);
+}
+function shot() {
+  // export net : WebP haute définition en priorité (bords francs, pas de bavures JPEG), JPEG en secours
+  const cv = $('out');
+  const tries = [['image/webp', 3840, .92], ['image/webp', 3200, .9], ['image/webp', 2560, .9], ['image/webp', 1920, .92],
+                 ['image/jpeg', 1920, .92], ['image/jpeg', 1920, .8], ['image/jpeg', 1600, .75], ['image/jpeg', 1280, .7]];
+  for (const [type, w, qy] of tries) {
+    let src = cv;
+    // réduction par paliers (÷2 max à chaque fois) pour garder des traits et des chiffres nets
+    while (src.width / 2 >= w && src.width > w) {
+      const h = document.createElement('canvas'); h.width = Math.round(src.width / 2); h.height = Math.round(src.height / 2);
+      const hx = h.getContext('2d'); hx.imageSmoothingEnabled = true; hx.imageSmoothingQuality = 'high';
+      hx.drawImage(src, 0, 0, h.width, h.height); src = h;
+    }
+    const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 9 / 16);
+    const cx = c.getContext('2d'); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+    cx.drawImage(src, 0, 0, c.width, c.height);
+    const u = c.toDataURL(type, qy);
+    if (!u.startsWith('data:' + type)) continue;   // navigateur sans encodeur WebP
+    if (u.length < 850000) return u;
+  }
+  return null;
+}
+/* Description publiée avec chaque analyse : toujours le même avertissement */
+const DESC_WARN = '⚠️ Attention : ces zones sont conçues pour des conditions de marché normales. Elles ne doivent pas être utilisées les jours fériés bancaires (bank holidays), ni pendant les annonces économiques à impact moyen ou fort, où la volatilité peut rendre les niveaux inopérants.';
+/* Mention légale ajoutée sous l’avertissement (le site l’affiche en petit et en italique, traduite en ENG) */
+const DESC_LEGAL = 'Cette analyse est fournie à titre indicatif. Elle ne constitue pas un conseil de PLEROMA sur l’évolution future de l’actif étudié. Il s’agit d’un outil d’aide à la décision. En tout état de cause, il vous appartient de procéder à une évaluation indépendante. En délivrant cette analyse, PLEROMA n’agit pas en tant que conseil.';
+const DESC = DESC_WARN + '\n\n' + DESC_LEGAL;
+function summary() {
+  const tick = +$('tick').value || 0.25, ticks = $('ticks').value || 15;
+  const lines = st.zones.map((z, i) => `Zone ${i + 1} · ${z.side === 'SELL' ? '▼ SELL' : '▲ BUY'} : ${fmt(z.top, tick)} – ${fmt(z.bot, tick)}`);
+  lines.push(`Objectif : ${ticks} ticks · Invalidation au-delà de la limite 99,7 %`);
+  return lines.join('\n');
+}
+$('post').addEventListener('click', () => {
+  if (!st) return;
+  if ($('upd').classList.contains('dirty')) update();
+  if (resFor) { saveRes(); return; }
+  const a = $('asset').value.trim(), tf = $('tf').value.trim();
+  $('pTitle').value = [a, tf].filter(Boolean).join(' — ');
+  $('pDesc').value = DESC;
+  /* Publication directe : titre = actif + timeframe, description toujours la même */
+  if (st.posted) { status('Cette analyse est déjà publiée. Dépose un nouveau screen pour en publier une autre.', 'done'); return; }
+  if (!$('pTitle').value.trim()) { $('postBox').classList.add('on'); $('pTitle').focus(); return; } // sans titre : on le demande
+  $('pGo').click();
+});
+$('pCancel').addEventListener('click', () => $('postBox').classList.remove('on'));
+/* Date d'envoi / de clôture : actuelle (par défaut) ou personnalisée */
+const pad2 = n => String(n).padStart(2, '0');
+const localNow = () => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const whenCustom = () => document.querySelector('input[name=when]:checked').value === 'custom';
+function whenReset() {
+  document.querySelector('input[name=when][value=now]').checked = true;
+  $('whenD').hidden = true; $('whenD').value = '';
+  $('whenL').textContent = resFor ? 'Date de clôture' : 'Date de publication';
+}
+document.querySelectorAll('input[name=when]').forEach(r => r.addEventListener('change', () => {
+  const c = whenCustom(); $('whenD').hidden = !c;
+  if (c) { if (!$('whenD').value) $('whenD').value = localNow(); $('whenD').focus(); try { $('whenD').showPicker(); } catch (e) {} }
+}));
+/* null = maintenant ; undefined = date personnalisée invalide */
+function whenSql() {
+  if (!whenCustom()) return null;
+  const d = new Date($('whenD').value);
+  if (!$('whenD').value || isNaN(d)) { status('Choisis la date et l’heure, ou coche « Date et heure actuelles ».', 'err'); $('whenD').focus(); return undefined; }
+  return q(d.toISOString()) + '::timestamptz';
+}
+/* Amplitude max (ticks) saisie sur le screen du résultat : enregistrée aussi en base pour les statistiques du site */
+function ampSql() { const v = parseFloat(String($('ticks').value || '').replace(',', '.')); return isFinite(v) && v >= 0 ? String(v) : 'amplitude'; }
+let posting = false;
+$('pGo').addEventListener('click', async () => {
+  if (posting || !st) return;
+  const title = $('pTitle').value.trim();
+  if (!title) { $('pTitle').focus(); return; }
+  const when = whenSql(); if (when === undefined) return;
+  const img = shot();
+  if (!img) { status('Visuel trop lourd pour être publié.', 'err'); return; }
+  posting = true; $('pGo').disabled = true; $('post').disabled = true; status('Publication sur pleroma.trade…');
+  try {
+    const tk = +$('tick').value || 0.25;
+    const zj = JSON.stringify(st.zones.map((z, i) => ({n: i + 1, side: z.side, top: fmt(z.top, tk), bot: fmt(z.bot, tk), result: null})));
+    await sql(`insert into public.analyses (title, asset, timeframe, description, image, zones, created_at) values (${q(title)}, ${q($('asset').value.trim() || null)}, ${q($('tf').value.trim() || null)}, ${q(DESC)}, ${q(img)}, ${q(zj)}::jsonb, ${when || 'now()'}) returning id;`);
+    $('postBox').classList.remove('on');
+    st.posted = true; vRows = null;
+    status('Analyse publiée dans l’espace VIP de pleroma.trade (onglet « En cours »). Retrouve-la dans l’onglet Analyses VIP.', 'done');
+  } catch (e) { status(errText(e, true), 'err'); }
+  posting = false; $('pGo').disabled = false; $('post').disabled = false;
+});
+/* Mode résultat : le visuel créé est rattaché à une analyse existante au lieu d'en publier une nouvelle */
+let resFor = null, resPostTxt = '';
+function resBar() {
+  let b = $('resBar');
+  $('again').hidden = !!resFor; $('ampF').hidden = !resFor; whenReset(); if (st) render();
+  if (!resFor) { if (b) b.remove(); $('post').textContent = resPostTxt || $('post').textContent; return; }
+  if (!b) {
+    b = document.createElement('div'); b.id = 'resBar';
+    b.style.cssText = 'margin:0 0 16px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 16px;border:1px solid rgba(76,195,138,.55);border-radius:12px;background:rgba(76,195,138,.08);color:var(--ink)';
+    $('v-ta').prepend(b);
+  }
+  b.textContent = '';
+  const t = document.createElement('div');
+  const h = document.createElement('b'); h.textContent = '📷 Mode résultat · ' + (resFor.title || 'Analyse');
+  const s = document.createElement('div'); s.style.cssText = 'font-size:13px;color:var(--mute);margin-top:3px';
+  s.textContent = 'Importe le screen du chart avec la réaction, ajuste si besoin, puis clique « Enregistrer le résultat » : l’analyse passe directement dans l’historique.';
+  t.append(h, s);
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ghost'; x.textContent = 'Annuler';
+  x.addEventListener('click', () => { resFor = null; resBar(); });
+  b.append(t, x);
+  if (!resPostTxt) resPostTxt = $('post').textContent;
+  $('post').textContent = 'Enregistrer le résultat';
+}
+async function saveRes() {
+  if (!st || !resFor || posting) return;
+  const when = whenSql(); if (when === undefined) return;
+  const img = shot();
+  LANG = 'en'; render(); const imgEn = shot(); LANG = 'fr'; render();   // version anglaise pour le site en ENG
+  if (!img || !imgEn) { status('Visuel trop lourd pour être enregistré.', 'err'); return; }
+  posting = true; $('post').disabled = true; status('Enregistrement du screen du résultat…');
+  try {
+    await sql(`update public.analyses set result_image = ${q(img)}, result_image_en = ${q(imgEn)}, amplitude = ${ampSql()}, status = 'terminee', result = null, closed_at = ${when || 'coalesce(closed_at, now())'} where id = ${q(resFor.id)};`);
+    const t = resFor.title; resFor = null; resBar(); vRows = null;
+    status('Résultat enregistré en français et en anglais : « ' + (t || 'l’analyse') + ' » est passée dans l’historique du site.', 'done');
+  } catch (e) { status(errText(e, true), 'err'); }
+  posting = false; $('post').disabled = false;
+}
+let vRows = null, vF = 'en_cours', vBusy = false, writing = false;
+function vMsg(t, err, retry) {
+  const m = $('vMsg'); m.textContent = ''; if (!t) return;
+  const d = document.createElement('div'); d.className = 'vmsg' + (err ? ' err' : ''); d.textContent = t;
+  if (retry) { const b = document.createElement('button'); b.className = 'btn ghost'; b.type = 'button'; b.textContent = 'Réessayer'; b.addEventListener('click', retry); d.appendChild(b); }
+  m.appendChild(d);
+}
+const dt = iso => { try { return new Date(String(iso).replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')).toLocaleString('fr-FR', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}); } catch (e) { return ''; } };
+async function loadVip(force) {
+  if (vBusy) return;
+  if (vRows && !force) { drawVip(); return; }
+  vBusy = true; vMsg('Chargement des analyses…');
+  try {
+    vRows = await sql('select id, created_at, title, asset, timeframe, description, status, result, closed_at, zones, result_image is not null as has_res, result_image_en is not null as has_en, sent_at, amplitude from public.analyses order by created_at desc, sent_at desc;');
+    vMsg('');
+  } catch (e) { vRows = null; vMsg(errText(e, false), true, () => loadVip(true)); }
+  vBusy = false; drawVip();
+}
+function mk(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+/* Récupère l'amplitude écrite sur chaque screen de résultat (« Amplitude max ticks : N ») et l'enregistre en base */
+let ampJob = null, ampAutoDone = false;
+async function readAmps(rows) {
+  if (ampJo
