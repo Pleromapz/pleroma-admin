@@ -1,4 +1,13 @@
-;gap:6px;font-size:14px;color:var(--light);font-weight:500}
+on></div>
+    </div>
+  </details>
+</section>
+
+<section class="view" id="v-gex">
+<style>
+#v-gex{padding:8px max(4vw,16px) 64px;max-width:1320px;margin:0 auto}
+.gxbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,320px));gap:14px;align-items:end;margin:0 0 14px}
+.gxbar label{display:grid;gap:6px;font-size:14px;color:var(--light);font-weight:500}
 .gxbar select,.gxbar input{background:#07040F;border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:46px;font-size:15px;width:100%}
 .gxbar small{color:var(--mute);font-weight:400;font-size:12.5px}
 .gxnote{color:var(--mute);font-size:13.5px;margin:0 0 16px;max-width:90ch}
@@ -678,11 +687,4 @@ aside h2{font-size:13px;color:var(--mute);font-weight:600;margin:0}
 .btn{min-height:46px;border-radius:9px;border:1px solid var(--main);background:var(--main);color:#fff;font-weight:600;cursor:pointer;padding:0 14px}
 .btn.ghost{background:transparent;color:var(--light)}
 .btn:disabled{opacity:.5;cursor:default}
-.btn.upd{background:#1A1030;color:var(--light)}
-.btn.upd.dirty{background:var(--main);color:#fff;box-shadow:0 0 0 3px rgba(148,80,220,.25)}
-
-.note{font-size:13px;color:var(--mute);margin:0}
-@media(max-width:900px){#work{grid-template-columns:1fr}}
-</style>
-  <section id="work">
-    <div class="pv"><canvas id="out" width="384
+.btn.upd{background:#1
