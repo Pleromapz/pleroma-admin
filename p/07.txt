@@ -1,0 +1,688 @@
+
+      e && (e.code === 'not_granted' || e.code === 'declined') ? 'Autorise Claude à lire le document pour continuer.' :
+      e && e.code === 'rate_limited' ? 'Trop de demandes à Claude, réessaie dans un instant.' :
+      e && e.code === 'scan' ? 'Ce PDF ne contient pas de texte lisible (c’est sans doute un scan). Dépose la version texte du document.' :
+      'Je n’ai pas réussi à lire ce document. Réessaie, ou vérifie que c’est bien le bon fichier.', 'err');
+  }
+  function info() {
+    if (!B.data) return;
+    const p = B.posted[bank()], def = TYPES[bank()].find(x => x[0] === type());
+    $('bInfo').textContent = NAMES[bank()] + ' · ' + (def ? def[1].replace(/ \(.*\)$/, '') : '') + (p ? ' · remplacera la carte postée le ' + fmtD(p.posted_at) : ' · première carte pour cette banque');
+  }
+  function show() {
+    PleromaMacro.renderBank($('bPrev'), bank(), B.data, B.lang, {edit: true, onChange: info});
+    $('bPrev').classList.add('on'); $('bAct').classList.add('on'); info();
+    const c = $('bChg'); c.textContent = '';
+    const list = B.chg ? (B.chg[B.lang] && B.chg[B.lang].length ? B.chg[B.lang] : B.chg.fr) : [];
+    if (B.chg) { const h = document.createElement('b'); h.textContent = list.length ? 'Ce que les minutes ont changé :' : 'Les minutes n’apportent pas de changement important : la base est conservée telle quelle.'; c.appendChild(h);
+      if (list.length) { const ul = document.createElement('ul'); list.forEach(x => { const li = document.createElement('li'); li.textContent = x; ul.appendChild(li); }); c.appendChild(ul); } }
+    c.classList.toggle('on', !!B.chg);
+    $('bPost').disabled = false; $('bPost').textContent = 'Poster';
+  }
+  $('bLang').addEventListener('click', e => { const x = e.target.closest('button'); if (!x || !B.data) return; if (document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); B.lang = x.dataset.l; $('bLang').querySelectorAll('button').forEach(y => y.classList.toggle('on', y === x)); show(); });
+  function reset() {
+    B.run++; stop(); B.data = null; B.chg = null; B.imgs.forEach(x => URL.revokeObjectURL(x.url)); B.imgs = []; B.docs = []; $('bDup').textContent = ''; drawDocs();
+    ['bPrev', 'bChg', 'bFiles'].forEach(id => { $(id).textContent = ''; $(id).classList.remove('on'); }); $('bAct').classList.remove('on');
+    $('bDrop').classList.remove('hide'); $('bVal').style.display = 'none'; msg('');
+  }
+  $('bNew').addEventListener('click', () => { reset(); ready(); window.scrollTo(0, 0); });
+  function drawLive() {
+    const el = $('bLive'); el.textContent = '';
+    const h = document.createElement('span'); h.style.border = '0'; h.textContent = 'En ligne :'; el.appendChild(h);
+    ['ecb', 'fed', 'boe'].forEach(k => { const s = document.createElement('span'); const b = document.createElement('b'); b.textContent = {ecb: 'BCE', fed: 'Fed', boe: 'BoE'}[k]; s.appendChild(b);
+      s.appendChild(document.createTextNode(B.posted[k] ? 'mise à jour le ' + fmtD(B.posted[k].posted_at) : 'rien pour le moment')); el.appendChild(s); });
+  }
+  async function loadLive() {
+    try { const r = await sql("select kind, data, posted_at from public.macro_posts where kind like 'bc_%'"); B.posted = {}; r.forEach(x => { B.posted[x.kind.slice(3)] = {data: typeof x.data === 'string' ? JSON.parse(x.data) : x.data, posted_at: x.posted_at}; }); drawLive(); info(); }
+    catch (e) { msg(errText(e, false), 'err'); }
+  }
+  $('bPost').addEventListener('click', async () => {
+    if (!B.data || !bank()) return;
+    if (document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur();
+    const d = JSON.parse(JSON.stringify(B.data));
+    if (d.tone) { d.tone.fr = arr(d.tone.fr); d.tone.en = arr(d.tone.en); }
+    if (d.now) { d.now.fr = arr(d.now.fr); d.now.en = arr(d.now.en); }
+    if (d.ind) d.ind = d.ind.filter(x => x.fr || x.en);
+    const btn = $('bPost'); btn.disabled = true; btn.textContent = 'Publication…';
+    try {
+      const r = await sql(`insert into public.macro_posts (kind, data, posted_at) values (${q('bc_' + bank())}, ${q(JSON.stringify(d))}::jsonb, now())
+        on conflict (kind) do update set data = excluded.data, posted_at = excluded.posted_at returning posted_at`);
+      B.posted[bank()] = {data: d, posted_at: (r[0] || {}).posted_at || new Date().toISOString()}; drawLive(); info(); btn.textContent = 'Posté ✓';
+      try {
+        const t = type(), dt = d.src && d.src[t] || null, files = isImg() ? B.imgs.map(x => x.doc || {name: x.file.name, size: x.file.size}) : (B.docs.length ? B.docs : [{}]);
+        await MacroDocs.record(files.map(f => Object.assign({kind: 'bc_' + bank(), doc_type: t, date: dt}, f)));
+      } catch (e) {}
+      drawDocs();
+      msg('La carte « ' + NAMES[bank()] + ' » est à jour sur le site (Analyse macroéconomique → Banques centrales).');
+    } catch (e) { btn.disabled = false; btn.textContent = 'Poster'; msg(errText(e, true), 'err'); }
+  });
+  function drawDocs() { const b = bank(); MacroDocs.render($('bDocs'), ['bc_fed', 'bc_ecb', 'bc_boe'], {sub: 'Les documents déjà postés pour les 3 banques, du plus récent au plus ancien' + (b ? ' (la banque choisie est surlignée)' : '') + '. Un nouveau document n’apparaît ici qu’après « Poster ».', hl: r => b && r.kind === 'bc_' + b}); }
+  window.loadBc = () => { loadLive(); drawDocs(); pdfLib().catch(() => {}); };
+  setType();
+})();
+
+
+/* ---------- Détection diffusion : lecture du marquage invisible sur une capture ---------- */
+/* Pleroma : marquage invisible de l'espace membre (motif répété, imperceptible) et détection sur une capture.
+   Tuile de N×N cases ; chaque case porte un bit (+/-) sous forme d'une bosse douce de très faible intensité.
+   16 cases de synchronisation + 48 cases de données (numéro de membre sur 24 bits + contrôle CRC-24). */
+var PleromaWM = (function () {
+  var N = 8, CELL = 20, A0 = 1.25, A1 = 1.25, MAN = 1;  /* 8×8 cases ; MAN : chaque case = deux demi-bosses de signes opposés */
+  var SYNC_POS = [], DATA_POS = [];
+  for (var i = 0; i < N; i++) SYNC_POS.push([0, i]);          /* première ligne */
+  for (var j = 1; j < N; j++) SYNC_POS.push([j, 0]);          /* première colonne */
+  SYNC_POS.push([1, 1]);
+  var isSync = {}; SYNC_POS.forEach(function (p) { isSync[p[0] * N + p[1]] = 1; });
+  for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) if (!isSync[r * N + c]) DATA_POS.push([r, c]);
+  var SYNC_BITS = [1,0,1,1,0,0,1,0, 1,1,0,1,0,0,0, 1];
+  /* blanchiment fixe des données (évite les motifs réguliers) */
+  var PN = []; (function () { var s = 0x5EED1; for (var k = 0; k < 48; k++) { s = (s * 1103515245 + 12345) & 0x7fffffff; PN.push((s >> 16) & 1); } })();
+
+  function crc24(bits) {           /* CRC-24 (OpenPGP) sur une liste de bits */
+    var crc = 0xB704CE;
+    for (var k = 0; k < bits.length; k++) {
+      var b = bits[k] ^ ((crc >> 23) & 1);
+      crc = (crc << 1) & 0xFFFFFF;
+      if (b) crc ^= 0x864CFB;
+    }
+    return crc;
+  }
+  function toBits(v, n) { var a = []; for (var k = n - 1; k >= 0; k--) a.push((v >> k) & 1); return a; }
+  function fromBits(a) { var v = 0; for (var k = 0; k < a.length; k++) v = v * 2 + a[k]; return v; }
+  function payload(code) {
+    var idb = toBits(code & 0xFFFFFF, 24), cb = toBits(crc24(idb), 24), all = idb.concat(cb);
+    return all.map(function (b, k) { return b ^ PN[k]; });
+  }
+  /* bits de la tuile (N×N), 1 ou -1 */
+  function tileBits(code) {
+    var g = []; for (var k = 0; k < N * N; k++) g.push(0);
+    SYNC_POS.forEach(function (p, k) { g[p[0] * N + p[1]] = SYNC_BITS[k] ? 1 : -1; });
+    var pl = payload(code);
+    DATA_POS.forEach(function (p, k) { g[p[0] * N + p[1]] = pl[k] ? 1 : -1; });
+    return g;
+  }
+  /* image RGBA de la tuile : blanc avec une opacité très faible (de 0 à ~4/255) */
+  function makeTile(code, scale, cell) {
+    scale = scale || 2; cell = cell || CELL; var a0 = A0, a1 = A1;
+    var cs = cell * scale, S = N * cs, data = new Uint8ClampedArray(S * S * 4), g = tileBits(code);
+    var bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    for (var y = 0; y < S; y++) for (var x = 0; x < S; x++) {
+      var r = Math.floor(y / cs), c = Math.floor(x / cs);
+      var w = MAN ? Math.sin(2 * Math.PI * ((x % cs) + .5) / cs) * Math.sin(Math.PI * ((y % cs) + .5) / cs)
+                  : Math.sin(Math.PI * ((x % cs) + .5) / cs) * Math.sin(Math.PI * ((y % cs) + .5) / cs);
+      var a = a0 + a1 * g[r * N + c] * w;
+      var d = (bayer[(y & 3) * 4 + (x & 3)] + .5) / 16;            /* tramage pour garder la moyenne */
+      var ai = Math.max(0, Math.floor(a + d));
+      var o = (y * S + x) * 4; data[o] = data[o + 1] = data[o + 2] = 255; data[o + 3] = ai;
+    }
+    return {width: S, height: S, data: data, css: N * cell};
+  }
+  function tileDataURL(code, scale, cell) {
+    var t = makeTile(code, scale, cell), cv = document.createElement('canvas'); cv.width = t.width; cv.height = t.height;
+    var cx = cv.getContext('2d'), im = cx.createImageData(t.width, t.height); im.data.set(t.data); cx.putImageData(im, 0, 0);
+    return {url: cv.toDataURL('image/png'), css: t.css};
+  }
+  /* pose le marquage sur un élément (couvre tout l'élément, défile avec lui) */
+  function apply(el, code) {
+    if (!el) return null;
+    var old = el.querySelector(':scope > .pwm'); if (old) old.remove();
+    if (code == null) return null;
+    /* taille des cases : environ 30 pixels réels, quel que soit l'écran (ordinateur ou téléphone) */
+    var dpr = window.devicePixelRatio || 1, cell = Math.max(10, Math.min(20, Math.round(30 / dpr)));
+    var t = tileDataURL(code, Math.max(2, Math.ceil(dpr)), cell);
+    var ov = document.createElement('div'); ov.className = 'pwm'; ov.setAttribute('aria-hidden', 'true');
+    ov.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:40;background-image:url(' + t.url + ');background-size:' + t.css + 'px ' + t.css + 'px;background-repeat:repeat';
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    el.appendChild(ov);
+    return ov;
+  }
+
+  /* ---------------- détection ---------------- */
+  function luma(rgba, w, h) {
+    var Y = new Float32Array(w * h);
+    for (var k = 0, o = 0; k < w * h; k++, o += 4) Y[k] = .299 * rgba[o] + .587 * rgba[o + 1] + .114 * rgba[o + 2];
+    return Y;
+  }
+  function boxBlur(src, w, h, r) {
+    var tmp = new Float32Array(w * h), out = new Float32Array(w * h), x, y, s, n;
+    for (y = 0; y < h; y++) { s = 0; n = 0; var row = y * w;
+      for (x = -r; x < w; x++) { if (x + r < w) { s += src[row + x + r]; n++; } if (x - r - 1 >= 0) { s -= src[row + x - r - 1]; n--; } if (x >= 0) tmp[row + x] = s / n; } }
+    for (x = 0; x < w; x++) { s = 0; n = 0;
+      for (y = -r; y < h; y++) { if (y + r < h) { s += tmp[(y + r) * w + x]; n++; } if (y - r - 1 >= 0) { s -= tmp[(y - r - 1) * w + x]; n--; } if (y >= 0) out[y * w + x] = s / n; } }
+    return out;
+  }
+  /* résidu : image moins son flou, écrêté (les bords du contenu ne doivent pas dominer) */
+  function residual(Y, w, h, r, clip) {
+    var b = boxBlur(Y, w, h, r), R = new Float32Array(w * h);
+    for (var k = 0; k < w * h; k++) { var v = Y[k] - b[k]; R[k] = (v > clip || v < -clip) ? NaN : v; }
+    return R;
+  }
+  /* résidu pour la lecture : fond retiré à l'échelle d'une case, pixels « chargés » (texte, bougies, bords) ignorés */
+  function residualDec(Y, w, h, cellPx, fine) {
+    var rb = Math.max(3, Math.round(cellPx * .9)), b = boxBlur(Y, w, h, rb), R = new Float32Array(w * h);
+    for (var k = 0; k < w * h; k++) {
+      var v = Y[k] - b[k];
+      R[k] = (Math.abs(Y[k] - fine[k]) > 1.6 || v > 4 || v < -4) ? NaN : v;
+    }
+    return R;
+  }
+  function autocorr(R0, w, h, Lmin, Lmax, axis) {
+    var R = new Float32Array(R0.length); for (var z = 0; z < R0.length; z++) R[z] = R0[z] === R0[z] ? R0[z] : 0;
+    var out = new Float64Array(Lmax + 2), step = 2;
+    for (var L = Lmin - 1; L <= Lmax + 1; L++) {
+      var s = 0;
+      if (axis === 0) { for (var y = 0; y < h; y += step) { var row = y * w; for (var x = 0; x + L < w; x += 1) s += R[row + x] * R[row + x + L]; } s /= (w - L); }
+      else { for (var y2 = 0; y2 + L < h; y2 += 1) { var r1 = y2 * w, r2 = (y2 + L) * w; for (var x2 = 0; x2 < w; x2 += step) s += R[r1 + x2] * R[r2 + x2]; } s /= (h - L); }
+      out[L] = s;
+    }
+    return out;
+  }
+  function peaks(ac, Lmin, Lmax, k) {
+    var c = [];
+    for (var L = Lmin; L <= Lmax; L++) if (ac[L] > ac[L - 1] && ac[L] >= ac[L + 1]) c.push(L);
+    /* force relative : comparée au voisinage */
+    c = c.map(function (L) {
+      var a = ac[L - 1], b = ac[L], d = ac[L + 1], den = a - 2 * b + d, off = den ? .5 * (a - d) / den : 0;
+      var lo = Math.max(Lmin, L - 12), hi = Math.min(Lmax, L + 12), m = 0, n = 0;
+      for (var q = lo; q <= hi; q++) if (Math.abs(q - L) > 3) { m += ac[q]; n++; }
+      return {P: L + Math.max(-.5, Math.min(.5, off)), s: b - (n ? m / n : 0)};
+    });
+    c.sort(function (u, v) { return v.s - u.s; });
+    return c.slice(0, k);
+  }
+  /* repliement : moyenne de toutes les tuiles visibles, en B×B cases */
+  function fold(R, w, h, P, B) {
+    var acc = new Float64Array(B * B), cnt = new Float64Array(B * B), f = B / P;
+    for (var y = 0; y < h; y++) {
+      var by = Math.floor(((y % P) * f)) % B, row = y * w;
+      for (var x = 0; x < w; x++) { var v = R[row + x]; if (v !== v) continue; var bx = Math.floor(((x % P) * f)) % B, q = by * B + bx; acc[q] += v; cnt[q]++; }
+    }
+    for (var q2 = 0; q2 < B * B; q2++) acc[q2] = cnt[q2] ? acc[q2] / cnt[q2] : 0;
+    return acc;
+  }
+  function readCells(F, B, sx, sy) {
+    var s = B / N, cells = new Float64Array(N * N), wts = [];
+    var wy = [], wx = [];
+    for (var q = 0; q < s; q++) { wy.push(Math.sin(Math.PI * (q + .5) / s)); wx.push(MAN ? Math.sin(2 * Math.PI * (q + .5) / s) : wy[q]); }
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+      var v = 0, n = 0;
+      for (var dy = 0; dy < s; dy++) for (var dx = 0; dx < s; dx++) {
+        var wgt = wy[dy] * wx[dx], yy = (sy + r * s + dy) % B, xx = (sx + c * s + dx) % B; v += wgt * F[yy * B + xx]; n += Math.abs(wgt);
+      }
+      cells[r * N + c] = v / n;
+    }
+    if (!MAN) { var m = 0; for (var k = 0; k < N * N; k++) m += cells[k]; m /= N * N; for (var k2 = 0; k2 < N * N; k2++) cells[k2] -= m; }
+    return cells;
+  }
+  function tryDecode(F, B) {
+    var best = null;
+    for (var sy = 0; sy < B; sy++) for (var sx = 0; sx < B; sx++) {
+      var cells = readCells(F, B, sx, sy), sc = 0, en = 0;
+      SYNC_POS.forEach(function (p, k) { var v = cells[p[0] * N + p[1]]; sc += (SYNC_BITS[k] ? 1 : -1) * v; });
+      for (var k = 0; k < N * N; k++) en += Math.abs(cells[k]);
+      var score = en ? sc / en * (N * N) / SYNC_POS.length : 0;
+      if (!best || score > best.score) best = {score: score, cells: cells, sx: sx, sy: sy};
+    }
+    if (!best) return null;
+    var soft = DATA_POS.map(function (p) { return best.cells[p[0] * N + p[1]]; });
+    var hard = soft.map(function (v, k) { return (v > 0 ? 1 : 0) ^ PN[k]; });
+    var order = soft.map(function (v, k) { return k; }).sort(function (x, y) { return Math.abs(soft[x]) - Math.abs(soft[y]); });
+    var K = 8, ok = false, idb = null, flips = 0;
+    for (var mask = 0; mask < (1 << K) && !ok; mask++) {
+      var bits = hard.slice(), nf = 0;
+      for (var t = 0; t < K; t++) if (mask >> t & 1) { bits[order[t]] ^= 1; nf++; }
+      var ib = bits.slice(0, 24);
+      if (crc24(ib) === fromBits(bits.slice(24))) { ok = true; idb = ib; flips = nf; }
+    }
+    if (!idb) idb = hard.slice(0, 24);
+    var conf = 0; soft.forEach(function (v) { conf += Math.abs(v); });
+    return {ok: ok, code: fromBits(idb), sync: best.score, margin: conf / DATA_POS.length, flips: flips};
+  }
+  function down(Y, w, h, k) {
+    if (k === 1) return {Y: Y, w: w, h: h};
+    var W = Math.floor(w / k), H = Math.floor(h / k), o = new Float32Array(W * H);
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+      var s = 0; for (var dy = 0; dy < k; dy++) for (var dx = 0; dx < k; dx++) s += Y[(y * k + dy) * w + x * k + dx];
+      o[y * W + x] = s / (k * k);
+    }
+    return {Y: o, w: W, h: H};
+  }
+  /* rgba : Uint8ClampedArray de l'image ; renvoie {ok, code, …} */
+  function detect(rgba, w0, h0) {
+    var Y0 = luma(rgba, w0, h0), tried = {};
+    var scales = [1, 2, 3];
+    for (var si = 0; si < scales.length; si++) {
+      var d = down(Y0, w0, h0, scales[si]), Y = d.Y, w = d.w, h = d.h;
+      if (Math.min(w, h) < 160) continue;
+      var Lmin = 36;
+      var R = residual(Y, w, h, 5, 2.5);
+      var Lx = Math.min(420, Math.floor(w / 2)), Ly = Math.min(420, Math.floor(h / 2)), cand = [];
+      if (Lx > Lmin + 4) cand = cand.concat(peaks(autocorr(R, w, h, Lmin, Lx, 0), Lmin, Lx, 5));
+      if (Ly > Lmin + 4) cand = cand.concat(peaks(autocorr(R, w, h, Lmin, Ly, 1), Lmin, Ly, 5));
+      cand.sort(function (u, v) { return v.s - u.s; });
+      for (var ci = 0; ci < cand.length; ci++) {
+        var bases = [cand[ci].P, cand[ci].P / 2];
+        for (var bi = 0; bi < bases.length; bi++) {
+          var P0 = bases[bi]; if (P0 < 40) continue;
+          for (var k = -4; k <= 4; k++) {
+            var P = P0 * (1 + k * .0015), key = scales[si] + ':' + Math.round(P * 30);
+            if (tried[key]) continue; tried[key] = 1;
+            var res = tryDecode(fold(R, w, h, P, N * 6), N * 6);
+            if (res && res.ok) { res.period = P * scales[si]; res.scale = scales[si]; return res; }
+          }
+        }
+      }
+    }
+    return {ok: false, reason: 'notfound'};
+  }
+  function cfg(o) { if (o.N) N = o.N; if (o.CELL) CELL = o.CELL; if (o.A0 != null) A0 = o.A0; if (o.A1 != null) A1 = o.A1; if (o.MAN != null) MAN = o.MAN; }
+  return {cfg: cfg, apply: apply, makeTile: makeTile, tileDataURL: tileDataURL, detect: detect, tileBits: tileBits, N: N, CELL: CELL};
+})();
+
+(function () {
+  const drop = $('detDrop'), inp = $('detFile'), out = $('detRes');
+  if (!drop) return;
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const show = (html, hit) => { out.innerHTML = html; out.className = 'res on' + (hit ? ' hit' : ''); };
+  async function analyse(file) {
+    if (!file || !/^image\//.test(file.type)) { show('<h2>Ce fichier n’est pas une image</h2>'); return; }
+    const url = URL.createObjectURL(file);
+    show('<h2>Analyse en cours…</h2><p>Quelques secondes, selon la taille de l’image.</p><img class="prev" alt="" src="' + url + '">');
+    const img = new Image(); img.src = url;
+    try { await img.decode(); } catch (e) { show('<h2>Image illisible</h2>'); return; }
+    await new Promise(r => setTimeout(r, 60));
+    const k = Math.min(1, 3200 / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    const cx = cv.getContext('2d', {willReadFrequently: true}); cx.drawImage(img, 0, 0, cv.width, cv.height);
+    const t0 = performance.now();
+    const r = PleromaWM.detect(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height);
+    const sec = ((performance.now() - t0) / 1000).toFixed(1);
+    const prev = '<img class="prev" alt="" src="' + url + '">';
+    if (!r.ok) {
+      show('<h2>Aucun marquage trouvé</h2><p>L’image ne vient peut-être pas de l’espace membre, ou elle a été trop réduite, trop compressée, ou photographiée sur un écran. Si tu as l’original ou une version plus grande, réessaie avec.</p>' + prev);
+      return;
+    }
+    if (r.code === 1) { show('<h2>Capture d’une page publique</h2><p>Le marquage lu est celui du site public : la capture a été faite par un visiteur non connecté. Ce contenu est visible sans compte, aucun membre n’est en cause.</p>' + prev); return; }
+    let row = null;
+    try {
+      const rows = await sql("select m.code, u.email, coalesce(u.raw_user_meta_data->>'full_name', u.raw_user_meta_data->>'name', '') as name, u.created_at, s.plan, s.source, s.paid_until, " +
+        "(select max(c.created_at) from public.consents c where c.user_id = u.id) as last_consent " +
+        "from private.member_codes m join auth.users u on u.id = m.user_id left join public.subscriptions s on s.user_id = u.id where m.code = " + (r.code | 0));
+      row = rows && rows[0];
+    } catch (e) { show('<h2>Marquage trouvé : n° ' + r.code + '</h2><p>' + esc(errText(e)) + '</p>' + prev); return; }
+    const fiab = r.flips <= 2 ? 'élevée' : r.flips <= 5 ? 'bonne' : 'moyenne';
+    if (!row) { show('<h2>Marquage lu : n° ' + r.code + '</h2><p>Ce numéro ne correspond à aucun compte (compte supprimé, ou lecture erronée). Fiabilité de la lecture : ' + fiab + '.</p>' + prev); return; }
+    const fd = d => d ? new Date(d).toLocaleString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris'}) : '—';
+    const plan = row.plan ? ({essential: 'Essential', elite: 'Elite', private: 'Accès privé'}[row.plan] || row.plan) + (row.source === 'trial' ? ' (essai)' : '') : 'Aucun abonnement en cours';
+    show('<h2>Capture issue de ce compte</h2><div class="kv">' +
+      '<span>N° de membre</span><b>' + esc(row.code) + '</b>' +
+      '<span>Nom</span><b>' + esc(row.name || '—') + '</b>' +
+      '<span>E-mail</span><b>' + esc(row.email) + '</b>' +
+      '<span>Formule</span><b>' + esc(plan) + '</b>' +
+      '<span>Inscrit le</span><b>' + esc(fd(row.created_at)) + '</b>' +
+      '<span>Dernière acceptation</span><b>' + esc(fd(row.last_consent)) + '</b>' +
+      '<span>Fiabilité de la lecture</span><b>' + fiab + '</b></div>' +
+      '<p>Analyse faite en ' + sec + ' s. Avant toute sanction, vérifie avec une deuxième capture si possible.</p>' + prev, true);
+  }
+  inp.addEventListener('change', () => { if (inp.files[0]) analyse(inp.files[0]); inp.value = ''; });
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('ov'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('ov'); }));
+  drop.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) analyse(f); });
+  document.addEventListener('paste', e => {
+    if (location.hash !== '#detection') return;
+    const it = [...(e.clipboardData ? e.clipboardData.items : [])].find(x => x.type && x.type.startsWith('image/'));
+    if (it) { e.preventDefault(); analyse(it.getAsFile()); }
+  });
+})();
+
+/* ---- Notifications : annonces manuelles et historique des envois ---- */
+(() => {
+  const h = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const lit = o => "'" + JSON.stringify(o).replace(/'/g, "''") + "'";
+  const fdt = t => t ? new Date(t).toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '—';
+  const KIND = {ta: 'Analyse technique', tares: 'Résultat d’analyse', gx: 'Gamma exposure', bc_dec: 'Banque centrale · décision', bc_inf: 'Banque centrale · inflation',
+    bc_press: 'Banque centrale · presse', bc_tone: 'Banque centrale · ton', bc_next: 'Banque centrale · prochaine réunion', bc_rem: 'Banque centrale · rappel 1 h',
+    mc_ess: 'Essentiel de la semaine', mc_dec: 'Décryptage macro', cal_1: 'Calendrier · 1 min avant', cal_10: 'Calendrier · 10 min avant', cal_60: 'Calendrier · 1 h avant',
+    ro_eup: 'RORO · euphorie excessive', ro_pan: 'RORO · panique', ann: 'Annonce', test: 'Test d’un membre'};
+  let aud = 'all', cnt = null, busy = false;
+  const AUD = {all: 'Tous', elite: 'Elite', essential: 'Essential'}, PLAN = {essential: 'Essential', elite: 'Elite', private: 'Accès privé'};
+  const v = id => $(id).value.trim();
+  function prev(){ $('nPt').textContent = v('nTf') || 'Titre'; $('nPb').textContent = v('nBf') || 'Message';
+    [['nTf', 'nTfC'], ['nTe', 'nTeC'], ['nBf', 'nBfC'], ['nBe', 'nBeC']].forEach(([a, b]) => { $(b).textContent = $(a).value.length; }); }
+  function msg(t, c){ const m = $('nMsg'); m.textContent = t || ''; m.className = 'nmsg' + (c ? ' ' + c : ''); }
+  async function loadCount(){
+    const r = (await sql(`select count(distinct s.user_id) u, count(x.endpoint) d,
+      count(distinct s.user_id) filter (where s.plan in ('elite','private')) ue, count(x.endpoint) filter (where s.plan in ('elite','private')) de,
+      count(distinct s.user_id) filter (where s.plan = 'essential') us, count(x.endpoint) filter (where s.plan = 'essential') ds,
+      (select count(*) from public.subscriptions where paid_until > now()) ua, (select count(*) from public.subscriptions where paid_until > now() and plan in ('elite','private')) uae, (select count(*) from public.subscriptions where paid_until > now() and plan = 'essential') uas,
+      (select count(*) from public.push_subs) t
+      from public.subscriptions s join public.push_subs x on x.user_id = s.user_id where s.paid_until > now()`))[0] || {};
+    cnt = r;
+    $('nStat').innerHTML = `<div><b>${+r.u || 0}</b><span>Membres</span></div><div><b>${+r.d || 0}</b><span>Appareils</span></div><div><b>${+r.ue || 0}</b><span>Dont Elite</span></div><div><b>${+r.us || 0}</b><span>Dont Essential</span></div>`;
+  }
+  async function loadHist(){
+    const rows = await sql(`select id, kind, key, info, created_at, sent_at, result from private.push_queue order by id desc limit 40`);
+    $('nHist').innerHTML = rows.length ? rows.map(r => {
+      const i = typeof r.info === 'string' ? JSON.parse(r.info || 'null') : r.info;
+      const det = r.kind === 'ann' ? (i && i.title_fr || '') + ' · ' + AUD[i && i.aud || 'all'] + (i && i.imp ? ' · important' : '') : r.kind.startsWith('cal_') ? (r.key || '') + ' ' + (i && i.fr || '') : r.kind === 'test' ? '' : (r.key || '');
+      const res = r.result || (r.sent_at ? 'Envoyé' : 'En attente');
+      return `<tr><td>${h(fdt(r.created_at))}</td><td>${h(KIND[r.kind] || r.kind)}</td><td>${h(det)}</td><td class="${/échec/.test(res) ? 'ko' : 'r'}">${h(res)}</td></tr>`;
+    }).join('') : '<tr><td colspan="4" class="r">Aucun envoi pour le moment.</td></tr>';
+  }
+  const fd = t => t ? new Date(t).toLocaleDateString('fr-FR', {day: '2-digit', month: '2-digit', year: 'numeric'}) : '—';
+  async function loadMem(){
+    const rows = await sql(`select u.email, coalesce(u.raw_user_meta_data->>'full_name', u.raw_user_meta_data->>'name', '') nm, s.plan, p.lang,
+        count(x.endpoint) dev, min(x.created_at) since, max(x.last_ok) last_ok
+      from public.push_subs x join auth.users u on u.id = x.user_id
+      left join public.subscriptions s on s.user_id = x.user_id and s.paid_until > now()
+      left join public.notif_prefs p on p.user_id = x.user_id
+      group by u.email, nm, s.plan, p.lang order by since desc`);
+    $('nMem').innerHTML = rows.length ? rows.map(r => `<tr><td>${h(r.nm || '—')}<br><span class="r" style="color:var(--mute)">${h(r.email)}</span></td><td>${h(r.plan ? PLAN[r.plan] || r.plan : 'Sans abonnement')}</td><td>${r.lang === 'en' ? 'Anglais' : 'Français'}</td><td>${+r.dev}</td><td>${h(fd(r.since))}</td><td class="r">${h(r.last_ok ? fdt(r.last_ok) : '—')}</td></tr>`).join('')
+      : '<tr><td colspan="6" class="r">Aucun membre n’a encore activé les notifications.</td></tr>';
+  }
+  async function loadImp(){
+    const rows = await sql(`select id, created_at, aud, title_fr, body_fr from public.announcements where removed_at is null order by id desc limit 50`);
+    $('nImpL').innerHTML = rows.length ? rows.map(r => `<tr><td>${h(fdt(r.created_at))}</td><td>${h(AUD[r.aud] || r.aud)}</td><td><b style="color:#fff">${h(r.title_fr)}</b><br><span style="color:var(--mute)">${h(r.body_fr)}</span></td><td><button class="rm" type="button" data-rm="${+r.id}">Retirer</button></td></tr>`).join('')
+      : '<tr><td colspan="4" class="r">Aucun message important affiché.</td></tr>';
+    $('nImpL').querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', async () => {
+      if(b.dataset.ok !== '1'){ b.dataset.ok = '1'; b.textContent = 'Confirmer ?'; setTimeout(() => { if(b.isConnected){ b.dataset.ok = ''; b.textContent = 'Retirer'; } }, 4000); return; }
+      b.disabled = true; try{ await sql(`update public.announcements set removed_at = now() where id = ${+b.dataset.rm}`); await loadImp(); }catch(e){ b.disabled = false; b.textContent = 'Échec, réessaie'; }
+    }));
+  }
+  async function load(){
+    loadMem().catch(() => { $('nMem').innerHTML = '<tr><td colspan="6" class="ko">Lecture impossible.</td></tr>'; });
+    loadImp().catch(() => { $('nImpL').innerHTML = '<tr><td colspan="4" class="ko">Lecture impossible.</td></tr>'; });
+    try{ await Promise.all([loadCount(), loadHist()]); }
+    catch(e){ $('nHist').innerHTML = '<tr><td colspan="4" class="ko">Impossible de lire la base. Vérifie que le connecteur Supabase est actif.</td></tr>'; }
+  }
+  async function translate(){
+    const tf = v('nTf'), bf = v('nBf');
+    if(!tf || !bf) throw {m: 'Écris d’abord le titre et le message en français.'};
+    const sm = await claude.use('sample'); if(!sm) throw {m: 'La traduction automatique n’est pas disponible ici : écris la version anglaise toi-même.'};
+    const res = await sm(`Translate this short push notification from French to natural, concise English for traders. Keep the meaning exactly, no additions, no emojis. Title max 60 characters, message max 180 characters. Reply with compact JSON only: {"t":"...","b":"..."}\nTitle: ${tf}\nMessage: ${bf}`, {modelTier: 'default', cache: false});
+    const m = (res.text || '').match(/\{[\s\S]*\}/); if(!m) throw {m: 'La traduction n’a pas abouti. Réessaie ou écris-la toi-même.'};
+    const d = JSON.parse(m[0]);
+    if(!v('nTe')) $('nTe').value = String(d.t || '').slice(0, 60);
+    if(!v('nBe')) $('nBe').value = String(d.b || '').slice(0, 180);
+    prev();
+  }
+  async function ask(){
+    if(busy) return;
+    const tf = v('nTf'), bf = v('nBf');
+    if(!tf || !bf){ msg('Il faut au moins un titre et un message en français.', 'err'); return; }
+    busy = true; msg('Préparation…');
+    try{
+      if(!v('nTe') || !v('nBe')){ msg('Traduction en anglais…'); await translate(); }
+      await loadCount();
+    }catch(e){ busy = false; msg(e && e.m || 'Impossible de préparer l’envoi. Réessaie.', 'err'); return; }
+    busy = false; msg('');
+    const u = +cnt[{all: 'u', elite: 'ue', essential: 'us'}[aud]] || 0, d = +cnt[{all: 'd', elite: 'de', essential: 'ds'}[aud]] || 0, tot = +cnt[{all: 'ua', elite: 'uae', essential: 'uas'}[aud]] || 0, imp = $('nImp').checked;
+    const c = $('nConf'); c.hidden = false;
+    c.innerHTML = `<p><b>Confirmer l’envoi ?</b><br>Cette annonce partira maintenant à <b>${u} membre${u > 1 ? 's' : ''}</b> (${{all: 'tous les membres', elite: 'Elite uniquement', essential: 'Essential uniquement'}[aud]}), soit ${d} appareil${d > 1 ? 's' : ''}. Une notification envoyée ne peut pas être retirée.${imp ? `<br><b>Message important</b> : il sera aussi affiché sur le site pour ${tot} membre${tot > 1 ? 's' : ''} ${aud === 'all' ? '' : aud === 'elite' ? 'Elite ' : 'Essential '}(avec ou sans notifications).` : ''}</p>
+      <div class="nprev" style="margin-bottom:12px"><i>P</i><div><small>Version anglaise</small><b>${h(v('nTe'))}</b><span>${h(v('nBe'))}</span></div></div>
+      <div class="nact" style="margin-top:0"><button class="btn" type="button" id="nOk">Oui, envoyer</button><button class="btn ghost" type="button" id="nNo">Annuler</button></div>`;
+    $('nNo').onclick = () => { c.hidden = true; };
+    $('nOk').onclick = send;
+    $('nOk').focus();
+  }
+  async function send(){
+    if(busy) return; busy = true; $('nOk').disabled = true; msg('Envoi…');
+    const imp = $('nImp').checked, info = {aud, imp, title_fr: v('nTf'), body_fr: v('nBf'), title_en: v('nTe'), body_en: v('nBe'), url: $('nUrl').value};
+    const q = x => "'" + String(x).replace(/'/g, "''") + "'";
+    try{
+      await sql((imp ? `insert into public.announcements(aud, title_fr, body_fr, title_en, body_en, url) values (${q(aud)}, ${q(info.title_fr)}, ${q(info.body_fr)}, ${q(info.title_en)}, ${q(info.body_en)}, ${q(info.url)}); ` : '') + `select private.push_enqueue('ann', null, ${lit(info)}::jsonb)`);
+      $('nImp').checked = false; if(imp) loadImp();
+      $('nConf').hidden = true; ['nTf', 'nTe', 'nBf', 'nBe'].forEach(id => { $(id).value = ''; }); prev();
+      msg('Annonce envoyée. Le résultat s’affiche dans « Derniers envois » d’ici quelques secondes.', 'ok');
+      setTimeout(loadHist, 1500); setTimeout(loadHist, 8000);
+    }catch(e){ msg('L’envoi a échoué : rien n’est parti. Réessaie dans un instant.', 'err'); $('nOk').disabled = false; }
+    busy = false;
+  }
+  ['nTf', 'nTe', 'nBf', 'nBe'].forEach(id => $(id).addEventListener('input', prev));
+  document.querySelectorAll('#v-notif [data-aud]').forEach(b => b.addEventListener('click', () => { aud = b.dataset.aud; document.querySelectorAll('#v-notif [data-aud]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('nConf').hidden = true; }));
+  $('nTr').addEventListener('click', async () => { if(busy) return; busy = true; msg('Traduction…'); $('nTe').value = ''; $('nBe').value = ''; try{ await translate(); msg('Version anglaise prête, tu peux la modifier.', 'ok'); }catch(e){ msg(e && e.m || 'La traduction n’a pas abouti.', 'err'); } busy = false; });
+  $('nGo').addEventListener('click', ask);
+  $('nRef').addEventListener('click', load);
+  window.loadNotifAdmin = load;
+  prev();
+})();
+
+/* ---- État des systèmes ---- */
+(() => {
+  const h = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const ago = (t, now) => { if(!t) return 'jamais'; const m = Math.max(0, Math.round((now - Date.parse(t)) / 60000));
+    return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 2880 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} jours`; };
+  const age = (t, now) => t ? (now - Date.parse(t)) / 60000 : Infinity;
+  /* marché des futures fermé : du vendredi 22 h au dimanche 23 h (UTC) */
+  const closed = d => { const w = d.getUTCDay(), hh = d.getUTCHours(); return (w === 5 && hh >= 22) || w === 6 || (w === 0 && hh < 23); };
+  const JOB = {'pleroma-push-tick': ['Notifications automatiques', 'Rappels du calendrier et des banques centrales, chaque minute.', 3],
+    'pleroma-push-cleanup': ['Nettoyage de l’historique des notifications', 'Supprime les envois de plus de 30 jours, chaque nuit.', 1500],
+    'pleroma-trial-tick': ['Fin des essais gratuits', 'Vérifie les essais arrivés à échéance, toutes les 15 minutes.', 35],
+    'pleroma-session-beats-cleanup': ['Nettoyage des sessions', 'Supprime les traces de connexion anciennes, chaque nuit.', 1500]};
+  async function load(){
+    $('sySum').textContent = 'Vérification…';
+    let d;
+    try{
+      d = (await sql(`select json_build_object('now', now(),
+        'cb', (select json_build_object('chk', max(checked_at), 'n', count(*)) from public.cb_live),
+        'ro', (select json_build_object('at', received_at, 's', score) from public.roro_points order by ts desc limit 1),
+        'st', (select max(received_at) from private.stripe_events),
+        'cal', (select coalesce(json_agg(month order by month), '[]') from public.econ_calendar where month >= to_char(now(), 'YYYY-MM')),
+        'q', (select json_build_object('last', max(sent_at), 'stuck', count(*) filter (where sent_at is null and created_at < now() - interval '5 minutes'), 'ko', count(*) filter (where created_at > now() - interval '1 day' and result like '%échec%')) from private.push_queue),
+        'dev', (select count(*) from public.push_subs),
+        'jobs', (select json_agg(json_build_object('n', j.jobname, 'a', j.active,
+            'l', (select json_build_object('st', x.status, 't', x.end_time) from cron.job_run_details x where x.jobid = j.jobid order by x.start_time desc limit 1),
+            'ko', (select count(*) from cron.job_run_details x where x.jobid = j.jobid and x.status = 'failed' and x.start_time > now() - interval '1 day'))) from cron.job j),
+        'net', (select count(*) filter (where status_code >= 400 or error_msg is not null) from net._http_response)) r`))[0].r;
+      if(typeof d === 'string') d = JSON.parse(d);
+    }catch(e){ $('sySum').textContent = 'Impossible de lire la base. Vérifie que le connecteur Supabase est actif.'; return; }
+    const now = Date.parse(d.now), L = [];
+    const add = (lvl, t, s, at) => L.push({lvl, t, s, at});
+    { const a = age(d.cb && d.cb.chk, now);
+      add(a < 180 ? '' : a < 720 ? 'w' : 'k', 'Banques centrales', a < 180 ? `Les ${d.cb.n} banques sont vérifiées automatiquement sur leurs sites officiels.` : 'La vérification automatique semble en retard. Regarde la tâche planifiée des banques centrales.', ago(d.cb && d.cb.chk, now)); }
+    { const a = age(d.ro && d.ro.at, now), off = closed(new Date(now));
+      add(a < 45 ? '' : off ? 'n' : a < 180 ? 'w' : 'k', 'RORO Index', a < 45 ? `Dernier score reçu : ${d.ro.s > 0 ? '+' : ''}${Number(d.ro.s).toFixed(2).replace('.', ',')}.` : off ? 'Marché fermé : pas de nouveau point avant la réouverture.' : 'Aucun point reçu récemment. Vérifie l’alerte qui envoie le score.', ago(d.ro && d.ro.at, now)); }
+    { const cur = new Date(now).toISOString().slice(0, 7), nx = new Date(Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth() + 1, 1)).toISOString().slice(0, 7), has = m => (d.cal || []).includes(m), late = new Date(now).getUTCDate() >= 25;
+      add(!has(cur) ? 'k' : late && !has(nx) ? 'w' : '', 'Calendrier économique', !has(cur) ? 'Le calendrier du mois en cours n’est pas publié : les rappels du calendrier ne partent pas.' : late && !has(nx) ? 'Le calendrier du mois prochain n’est pas encore publié.' : 'Le calendrier du mois est publié, les rappels partent automatiquement.', ''); }
+    { const q = d.q || {};
+      add(q.stuck ? 'k' : q.ko || d.net ? 'w' : '', 'Envoi des notifications', q.stuck ? `${q.stuck} notification${q.stuck > 1 ? 's' : ''} bloquée${q.stuck > 1 ? 's' : ''} depuis plus de 5 minutes.` : q.ko ? `${q.ko} envoi${q.ko > 1 ? 's' : ''} avec des échecs sur 24 h (souvent un appareil désinstallé, retiré automatiquement).` : d.net ? 'Un appel au service d’envoi a échoué récemment.' : `${d.dev} appareil${d.dev > 1 ? 's' : ''} inscrit${d.dev > 1 ? 's' : ''}. Tout part normalement.`, 'dernier envoi ' + ago(q.last, now)); }
+    (d.jobs || []).forEach(j => { const m = JOB[j.n] || [j.n, '', 1500], l = j.l || {}, a = age(l.t, now);
+      add(!j.a ? 'k' : !l.t ? 'n' : l.st === 'failed' ? 'k' : a > m[2] ? 'w' : j.ko ? 'w' : '', m[0], !j.a ? 'Tâche désactivée.' : !l.t ? 'Pas encore passée : premier passage à la prochaine échéance. ' + m[1] : l.st === 'failed' ? 'Le dernier passage a échoué.' : a > m[2] ? 'Pas de passage récent.' : j.ko ? `${j.ko} échec${j.ko > 1 ? 's' : ''} sur 24 h, le dernier passage est bon.` : m[1], ago(l.t, now)); });
+    add('n', 'Paiements Stripe', d.st ? 'Dernier événement reçu de Stripe.' : 'Aucun événement reçu pour le moment.', ago(d.st, now));
+    const bad = L.filter(x => x.lvl === 'k').length, warn = L.filter(x => x.lvl === 'w').length;
+    $('sySum').innerHTML = `<span class="d" style="width:12px;height:12px;border-radius:50%;background:${bad ? '#ff6b60' : warn ? '#e0a040' : '#5fd39a'}"></span>${bad ? `${bad} problème${bad > 1 ? 's' : ''} à regarder` : warn ? `${warn} point${warn > 1 ? 's' : ''} à surveiller` : 'Tout fonctionne normalement'}`;
+    $('syList').innerHTML = L.sort((a, b) => 'kw n'.indexOf(a.lvl || ' ') - 'kw n'.indexOf(b.lvl || ' ')).map(x => `<div class="sy ${x.lvl}"><i class="d" aria-hidden="true"></i><b>${h(x.t)}</b><em>${h(x.at)}</em><span>${h(x.s)}</span></div>`).join('');
+    $('syAt').textContent = 'Vérifié à ' + new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+    const hs = $('homeSys'); if(hs){ hs.hidden = !bad; hs.querySelector('span').textContent = bad ? `État des systèmes : ${bad} problème${bad > 1 ? 's' : ''} à regarder` : ''; }
+  }
+  $('syRef').addEventListener('click', load);
+  window.loadSys = load;
+})();
+
+window.addEventListener('hashchange', route); route();
+/*ROROVIEW*/
+/* Pleroma : affichage du RORO Index (score actuel + courbe).
+   PleromaRoro.render(conteneur, points, 'fr' | 'en', {range, onRange})
+   points = [{ts, score, score_w}] triés par date. */
+window.PleromaRoro = (() => {
+  const T = {
+    fr: {now: 'RORO Index actuel', upd: 'Mis à jour le {d}', curve: 'Historique', dyn: 'Score dynamique', wk: 'RORO Index', live: 'En direct · actualisé toutes les 15 minutes',
+      eu: 'Euphorie excessive', onx: 'Risk-on extrême', on: 'Risk-on', lon: 'Léger risk-on', neu: 'Neutre', loff: 'Léger risk-off', off: 'Risk-off', offx: 'Risk-off extrême', pa: 'Panique',
+      onD: 'Favorable aux actions', offD: 'Rotation vers les actifs défensifs', empty: 'Les premières données arriveront dès la prochaine mise à jour.',
+      r: {m: '1 mois', q: '3 mois', h: '6 mois', y: '1 an', a: 'Tout'},
+      why: ['Pourquoi l’euphorie excessive est à +1,75 et la panique à −2 ?', 'En général, les marchés baissent plus fort et plus vite qu’ils ne montent : l’indice descend donc plus souvent et plus loin dans le négatif qu’il ne grimpe dans le positif. Les deux seuils extrêmes ne sont pas symétriques pour en tenir compte : la panique est placée plus loin que l’euphorie, afin que chacun de ces niveaux ne soit atteint que dans des situations exceptionnelles.'],
+      lkT: 'Courbe réservée à l’offre Elite', lkB: 'Débloquer avec Elite',
+      st: {t: 'Statistiques', s: 'Fréquence de chaque niveau sur les clôtures journalières depuis {y}, et temps de retour en zone neutre (entre −1 et +1) après l’avoir atteint.', d: 'des jours', ep: '{n} fois', ep1: '1 fois', back: 'retour en zone neutre en {d} j en moyenne', back1: 'retour en zone neutre en 1 j en moyenne', none: 'jamais atteint', mk: 'Extrême atteint'}},
+    en: {now: 'Current RORO Index', upd: 'Updated {d}', curve: 'History', dyn: 'Live score', wk: 'RORO Index', live: 'Live · updated every 15 minutes',
+      eu: 'Excessive euphoria', onx: 'Extreme risk-on', on: 'Risk-on', lon: 'Mild risk-on', neu: 'Neutral', loff: 'Mild risk-off', off: 'Risk-off', offx: 'Extreme risk-off', pa: 'Panic',
+      onD: 'Supportive for equities', offD: 'Rotation into defensive assets', empty: 'The first data will arrive with the next update.',
+      r: {m: '1 mo', q: '3 mo', h: '6 mo', y: '1 yr', a: 'All'},
+      why: ['Why is excessive euphoria at +1.75 and panic at −2?', 'Markets usually fall harder and faster than they rise, so the index drops more often and further into negative territory than it climbs into positive territory. The two extreme thresholds are not symmetrical to reflect this: panic sits further out than euphoria, so that each level is only reached in exceptional situations.'],
+      lkT: 'Chart reserved for the Elite plan', lkB: 'Unlock with Elite',
+      st: {t: 'Statistics', s: 'How often each level was reached on daily closes since {y}, and how long the index took to return to the neutral zone (between −1 and +1) afterwards.', d: 'of days', ep: '{n} times', ep1: 'once', back: 'back to neutral in {d} days on average', back1: 'back to neutral in 1 day on average', none: 'never reached', mk: 'Extreme reached'}}
+  };
+  const C = {panel: '#12141c', line2: '#2a2e3e', text: '#e8e8ec', mute: '#8a8d99', vio: '#9446e0', vio2: '#b07cf0', on: '#5b8cff', off: '#f0566c', neu: '#8a8d99'};
+  const css = `
+.pro{color:${C.text};font-family:Inter,system-ui,sans-serif;display:grid;gap:18px}
+.pro .prc{border:1px solid rgba(148,70,224,.55);border-radius:16px;background:${C.panel};box-shadow:0 0 0 1px rgba(148,70,224,.14),0 14px 40px -20px rgba(148,70,224,.6);padding:clamp(18px,2.6vw,28px)}
+.pro .prh{display:grid;grid-template-columns:auto 1fr;gap:18px 34px;align-items:center}
+@media(max-width:700px){.pro .prh{grid-template-columns:1fr}}
+.pro .prl{font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${C.vio2};margin:0 0 8px}
+.pro .prv{font:300 clamp(54px,7vw,76px)/1 Jost,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.pro .prt{display:inline-block;margin-top:10px;font:600 15px Inter,sans-serif;border-radius:999px;padding:6px 14px}
+.pro .prt small{display:block;font:400 12.5px Inter,sans-serif;opacity:.8;margin-top:2px}
+.pro .prg{position:relative;height:12px;border-radius:999px;background:linear-gradient(90deg,${C.off},#3a2d3e 33%,#2a2e3e 50%,#2d3550 67%,${C.on})}
+.pro .prg i{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid ${C.vio};transform:translate(-50%,-50%);box-shadow:0 0 0 5px rgba(148,70,224,.25);transition:left .6s}
+.pro .prs{display:flex;justify-content:space-between;font-size:12px;color:${C.mute};margin-top:8px}
+.pro .pru{color:${C.mute};font-size:12.5px;margin-top:14px}
+.pro .prk{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:12px}
+.pro .prk h3{font:600 18px Inter,sans-serif;margin:0}
+.pro .prb{display:flex;gap:6px;flex-wrap:wrap}
+.pro .prb button{border:1px solid ${C.line2};background:none;color:${C.mute};border-radius:999px;padding:5px 12px;font:500 13px Inter,sans-serif;cursor:pointer}
+.pro .prb button.on{border-color:${C.vio};color:${C.text};background:rgba(148,70,224,.16)}
+.pro .prlg{display:flex;gap:16px;font-size:12.5px;color:${C.mute};margin-bottom:8px}
+.pro .prlg span{display:inline-flex;align-items:center;gap:6px}
+.pro .prlg i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.pro .prw{position:relative}
+.pro svg{display:block;width:100%;height:auto;overflow:visible}
+.pro .prtip{position:absolute;pointer-events:none;background:#0d0f15;border:1px solid ${C.line2};border-radius:8px;padding:6px 9px;font-size:12px;white-space:nowrap;transform:translate(-50%,-110%);display:none}
+.pro .prlv{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-top:8px}
+.pro .prlv:empty{display:none}
+.pro .prwhy{margin-top:16px;padding-top:14px;border-top:1px solid ${C.line2}}
+.pro .prwhy b{display:block;font:600 14px Inter,sans-serif;margin-bottom:6px;color:${C.vio2}}
+.pro .prwhy p{margin:0;color:#c4c7d2;font-size:14px;line-height:1.6;max-width:90ch}
+.pro .prsh{font:600 18px Inter,sans-serif;margin:0 0 6px}
+.pro .prss{color:${C.mute};font-size:13.5px;margin:0 0 16px;line-height:1.5}
+.pro .prst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.pro .prst{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column}}
+.pro .prsb{border:1px solid ${C.line2};border-radius:12px;padding:14px 16px;background:#0d0f15}
+.pro .prsl{font:600 13px Inter,sans-serif;margin-bottom:8px}
+.pro .prsv{font:300 32px/1 Jost,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.pro .prsd{color:${C.mute};font-size:12px;margin:4px 0 8px}
+.pro .prse{color:#c4c7d2;font-size:12.5px;line-height:1.45}
+.pro .prlive{display:inline-flex;align-items:center;gap:8px;font:600 12.5px Inter,sans-serif;color:#7CFFA0;border:1px solid rgba(124,255,160,.35);background:rgba(124,255,160,.07);border-radius:999px;padding:5px 12px;margin-bottom:16px}
+.pro .prlive i{width:8px;height:8px;border-radius:50%;background:#7CFFA0;animation:prp 1.8s infinite}
+@keyframes prp{0%{box-shadow:0 0 0 0 rgba(124,255,160,.55)}70%{box-shadow:0 0 0 8px rgba(124,255,160,0)}100%{box-shadow:0 0 0 0 rgba(124,255,160,0)}}
+.pro .bl{display:inline-block}
+.pro.lock .prv,.pro.lock .prt,.pro.lock .prg i,.pro.lock .prwhy p,.pro.lock .prsv,.pro.lock .bl{filter:blur(9px);user-select:none;pointer-events:none}
+.pro .prlk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.pro .prlk>div{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:18px 22px;border-radius:14px;background:rgba(13,15,21,.78);border:1px solid rgba(148,70,224,.5);pointer-events:auto}
+.pro .prlk b{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.pro .prlk b svg{width:16px;height:16px;color:${C.vio2}}
+.pro .prlk a{display:inline-flex;align-items:center;gap:8px;background:${C.vio};color:#fff;font-weight:600;font-size:14px;padding:11px 18px;border-radius:10px;text-decoration:none;box-shadow:0 6px 22px rgba(148,70,224,.45)}
+.pro .prlk a:hover{background:#a35bf0}
+.pro .pre{color:${C.mute};padding:18px;border:1px solid ${C.line2};border-radius:12px;background:${C.panel}}`;
+  const E = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const NS = 'http://www.w3.org/2000/svg';
+  const S = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+  /* mêmes paliers que l'indicateur */
+  const zone = s => s >= 1.75 ? 'eu' : s >= 1.5 ? 'onx' : s >= 1 ? 'on' : s >= 0.5 ? 'lon' : s >= -0.5 ? 'neu' : s > -1 ? 'loff' : s > -1.5 ? 'off' : s > -2 ? 'offx' : 'pa';
+  const LV = [[1.75, 'eu'], [1.5, 'onx'], [1, 'on'], [-1, 'off'], [-1.5, 'offx'], [-2, 'pa']];
+  const col = s => s > 0 ? C.on : s < 0 ? C.off : C.neu;
+  const fmtN = (v, L) => (v > 0 ? '+' : '') + v.toLocaleString(L === 'en' ? 'en-US' : 'fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+  /* données fictives pour l'aperçu flouté (aucune vraie valeur n'est envoyée aux non-abonnés) */
+  function demo() {
+    const daily = [], pts = [], start = Date.UTC(2022, 2, 7), end = Date.now();
+    let i = 0;
+    for (let t = start; t <= end; t += 864e5) {
+      const dw = new Date(t).getUTCDay(); if (dw === 0 || dw === 6) continue;
+      const v = Math.round((1.15 * Math.sin(i / 23) + 0.75 * Math.sin(i / 7.3) + 0.45 * Math.sin(i / 2.1) - 0.25) * 100) / 100;
+      const k = new Date(t).toISOString().slice(0, 10);
+      daily.push([k, v, v]);
+      if (end - t < 400 * 864e5) pts.push({ts: k + 'T22:00:00Z', score: v, score_w: v});
+      i++;
+    }
+    return {pts, daily};
+  }
+  function render(root, pts, lang, opts) {
+    opts = opts || {};
+    const locked = !!opts.locked;
+    if (locked) { const dm = demo(); pts = dm.pts; opts = Object.assign({}, opts, {daily: dm.daily}); }
+    const L = lang === 'en' ? 'en' : 'fr', t = T[L], loc = L === 'en' ? 'en-US' : 'fr-FR';
+    if (!document.getElementById('pro-css')) { const x = E('style'); x.id = 'pro-css'; x.textContent = css; document.head.appendChild(x); }
+    root.textContent = '';
+    const w = E('div', 'pro' + (locked ? ' lock' : '')); root.appendChild(w);
+    if (!pts || !pts.length) { w.appendChild(E('div', 'pre', t.empty)); return; }
+    const last = pts[pts.length - 1], s = +last.score, z = zone(s);
+    /* 1) valeur actuelle */
+    const c1 = E('div', 'prc'); w.appendChild(c1);
+    const h = E('div', 'prh'); c1.appendChild(h);
+    const a = E('div'); h.appendChild(a);
+    const lb = E('div', 'prlive'); lb.appendChild(E('i')); lb.appendChild(document.createTextNode(t.live)); c1.insertBefore(lb, h);
+    a.appendChild(E('div', 'prl', t.now));
+    const v = E('div', 'prv', fmtN(s, L)); v.style.color = col(s); a.appendChild(v);
+    const tag = E('div', 'prt', t[z]); tag.style.background = col(s) + '22'; tag.style.color = col(s); tag.style.border = '1px solid ' + col(s) + '66';
+    if (s >= 1 || s <= -1) tag.appendChild(E('small', '', s > 0 ? t.onD : t.offD));
+    a.appendChild(tag);
+    const b = E('div'); h.appendChild(b);
+    const g = E('div', 'prg'); const dot = E('i'); dot.style.left = (Math.max(-3, Math.min(3, s)) + 3) / 6 * 100 + '%'; g.appendChild(dot); b.appendChild(g);
+    const sc = E('div', 'prs'); ['-3', t.off, '0', t.on, '+3'].forEach(x => sc.appendChild(E('span', '', x))); b.appendChild(sc);
+    if (!locked) c1.appendChild(E('div', 'pru', t.upd.replace('{d}', new Date(last.ts).toLocaleString(loc, {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}))));
+    /* 2) courbe */
+    const c2 = E('div', 'prc'); w.appendChild(c2);
+    const k = E('div', 'prk'); k.appendChild(E('h3', '', t.curve)); c2.appendChild(k);
+    const rb = E('div', 'prb'); k.appendChild(rb);
+    const range = t.r[opts.range] ? opts.range : 'y';
+    ['m', 'q', 'h', 'y', 'a'].forEach(r => { const x = E('button', r === range ? 'on' : '', t.r[r]); x.type = 'button'; x.addEventListener('click', () => opts.onRange && opts.onRange(r)); rb.appendChild(x); });
+    const lg = E('div', 'prlg'); [[t.wk, C.vio2]].forEach(([n, cc]) => { const sp = E('span'); const i = E('i'); i.style.background = cc; sp.append(i, document.createTextNode(n)); lg.appendChild(sp); }); c2.appendChild(lg);
+    const from = range === 'a' ? 0 : Date.parse(last.ts) - ({m: 31, q: 92, h: 183, y: 366})[range] * 864e5;
+    const P = pts.filter(p => Date.parse(p.ts) >= from);
+    const wr = E('div', 'prw'); c2.appendChild(wr);
+    const lvTxt = E('div', 'prlv'); c2.appendChild(lvTxt);
+    const W = Math.max(300, Math.round(wr.clientWidth || 900)), H = W < 600 ? 340 : 460, pl = 34, pr = W < 600 ? 8 : 132, pt = 12, pb = 26;
+    const svg = S('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': t.curve}); wr.appendChild(svg);
+    const t0 = Date.parse(P[0].ts), tL = Math.max(Date.parse(P[P.length - 1].ts), t0 + 1);
+    /* petit espace libre après le dernier point, pour bien voir la valeur en cours */
+    const gap = W < 600 ? 36 : 90, t1 = tL + (tL - t0) * gap / Math.max(1, W - pl - pr - gap);
+    const X = ts => pl + (Date.parse(ts) - t0) / (t1 - t0) * (W - pl - pr);
+    /* échelle resserrée (±2,5) pour bien lire les niveaux, élargie seulement si une valeur dépasse */
+    const YM = Math.max(2.5, Math.ceil(Math.max(...P.map(p => Math.max(Math.abs(+p.score || 0), Math.abs(+p.score_w || 0)))) * 2) / 2);
+    const Y = val => pt + (YM - Math.max(-YM, Math.min(YM, val))) / (2 * YM) * (H - pt - pb);
+    /* bandes de plus en plus marquées vers les extrêmes */
+    [[1, 1.5, .05], [1.5, 1.75, .09], [1.75, YM, .15]].forEach(([lo, hi, op]) => svg.appendChild(S('rect', {x: pl, y: Y(hi), width: W - pl - pr, height: Y(lo) - Y(hi), fill: C.on, opacity: op})));
+    [[1, 1.5, .05], [1.5, 2, .09], [2, YM, .15]].forEach(([lo, hi, op]) => svg.appendChild(S('rect', {x: pl, y: Y(-lo), width: W - pl - pr, height: Y(-hi) - Y(-lo), fill: C.off, opacity: op})));
+    [-YM, -2, -1.5, -1, 0, 1, 1.5, 1.75, YM].filter((y, i, a) => a.indexOf(y) === i).forEach(y => {
+      const lvl = LV.find(l => l[0] === y);
+      svg.appendChild(S('line', {x1: pl, x2: W - pr, y1: Y(y), y2: Y(y), stroke: y === 0 ? '#555a6c' : lvl ? (y > 0 ? C.on : C.off) : '#1f2230', 'stroke-opacity': lvl ? .55 : 1, 'stroke-dasharray': y === 0 || lvl ? '5 5' : ''}));
+      const tx = S('text', {x: pl - 8, y: Y(y) + 4, 'text-anchor': 'end', fill: lvl ? (y > 0 ? C.on : C.off) : C.mute, 'font-size': 11}); tx.textContent = (y > 0 ? '+' : '') + String(y).replace('.', L === 'en' ? '.' : ','); svg.appendChild(tx);
+      if (lvl && pr > 40) { const nm = S('text', {x: W - pr + 10, y: Y(y) + 4, fill: y > 0 ? C.on : C.off, 'font-size': 12, 'font-weight': 600}); nm.textContent = t[lvl[1]]; svg.appendChild(nm); } });
+    const nT = W < 600 ? 3 : 5; for (let i = 0; i < nT; i++) { const tt = t0 + (t1 - t0) * i / (nT - 1); const tx = S('text', {x: pl + (W - pl - pr) * i / (nT - 1), y: H - 6, 'text-anchor': i === 0 ? 'start' : i === nT - 1 ? 'end' : 'middle', fill: C.mute, 'font-size': 11});
+      tx.textContent = new Date(tt).toLocaleDateString(loc, t1 - t0 > 200 * 864e5 ? {month: 'short', year: 'numeric'} : {day: 'numeric', month: 'short'}); svg.appendChild(tx); }
+    const path = (key, step) => { let d = ''; P.forEach((p, i) => { if (p[key] == null) return; const x = X(p.ts).toFixed(1), y = Y(+p[key]).toFixed(1); d += d ? (step ? `H${x}V${y}` : `L${x},${y}`) : `M${x},${y}`; }); return d; };
+    /* aperçu verrouillé : la courbe est floutée, les niveaux restent lisibles */
+    let gC = svg;
+    if (locked) {
+      const fid = 'prbl' + Math.random().toString(36).slice(2, 8);
+      const df = S('defs', {}), fl = S('filter', {id: fid, x: '-10%', y: '-40%', width: '120%', height: '180%'}); fl.appendChild(S('feGaussianBlur', {stdDeviation: 22})); df.appendChild(fl); svg.appendChild(df);
+      gC = S('g', {filter: 'url(#' + fid + ')', opacity: .7}); svg.appendChild(gC);
+      const ov = E('div', 'prlk'), bx = E('div'), bb = E('b'); bb.innerHTML = LOCK; bb.appendChild(document.createTextNode(t.lkT)); bx.appendChild(bb);
+      const ca = E('a', '', t.lkB); ca.href = opts.href || '#offres'; bx.appendChild(ca); ov.appendChild(bx); wr.appendChild(ov);
+    }
+    gC.appendChild(S('path', {d: path('score', true), fill: 'none', stroke: C.vio2, 'stroke-width': 2.2}));
+    /* repère à chaque entrée dans un extrême (Euphorie excessive / Panique) */
+    let inX = 0; P.forEach(p => { const val = +p.score, xz = val >= 1.75 ? 1 : val <= -2 ? -1 : 0;
+      if (xz && xz !== inX) { const m = S('circle', {cx: X(p.ts), cy: Y(val), r: 5.5, fill: xz > 0 ? C.on : C.off, stroke: '#fff', 'stroke-width': 1.5}); const ti = S('title', {}); ti.textContent = t.st.mk + ' : ' + t[xz > 0 ? 'eu' : 'pa']; m.appendChild(ti); gC.appendChild(m); }
+      inX = xz; });
+    if (pr <= 40) LV.forEach(([v, k]) => { const sp = E('span', '', (v > 0 ? '+' : '') + String(v).replace('.', L === 'en' ? '.' : ',') + ' ' + t[k]); sp.style.color = v > 0 ? C.on : C.off; lvTxt.appendChild(sp); });
+    const wy = E('div', 'prwhy'); wy.appendChild(E('b', '', t.why[0])); wy.appendChild(E('p', '', t.why[1])); c2.appendChild(wy);
+    /* statistiques sur l'historique journalier : fréquence de chaque niveau et retour en zone neutre */
+    const D = (opts.daily || []).map(r => [r[0], r[2] != null ? +r[2] : +r[1]]).filter(r => isFinite(r[1]));
+    if (D.length > 20) {
+      const c3 = E('div', 'prc'); w.appendChild(c3);
+      c3.appendChild(E('h3', 'prsh', t.st.t)); c3.appendChild(E('p', 'prss', t.st.s.replace('{y}', D[0][0].slice(0, 4))));
+      const grid = E('div', 'prst'); c3.appendChild(grid);
+      const pct = x => x.toLocaleString(loc, {maximumFractionDigits: 1}) + ' %';
+      /* phrase avec le chiffre isolé (flouté dans l'aperçu verrouillé) */
+      const sent = (tpl, key, val) => { const d = E('div', 'prse'), [a, b] = tpl.split(key); d.appendChild(document.createTextNode(a)); d.appendChild(E('span', 'bl', val)); d.appendChild(document.createTextNode(b || '')); return d; };
+      /* même ordre en haut et en bas : +1 face à −1, +1,5 face à −1,5, +1,75 face à −2 */
+      [[1, 'on'], [1.5, 'onx'], [1.75, 'eu'], [-1, 'off'], [-1.5, 'offx'], [-2, 'pa']].forEach(([lv, key]) => {
+        const beyond = x => lv > 0 ? x >= lv : x <= lv, out = x => lv > 0 ? x > 1 : x < -1;
+        const n = D.filter(r => beyond(r[1])).length;
+        let eps = 0, waits = [];
+        for (let i = 0; i < D.length; i++) if (beyond(D[i][1]) && !(i && beyond(D[i - 1][1]))) { eps++; let j = i; while (j < D.length && out(D[j][1])) j++; if (j < D.length) waits.push(j - i); }
+        const box = E('div', 'prsb'); box.style.borderColor = (lv > 0 ? C.on : C.off) + '66';
+        const hd = E('div', 'prsl'); hd.textContent = (lv > 0 ? '+' : '') + String(lv).replace('.', L === 'en' ? '.' : ',') + ' · ' + t[key]; hd.style.color = lv > 0 ? C.on : C.off; box.appendChild(hd);
+        const big = E('div', 'prsv', pct(100 * n / D.length)); box.appendChild(big); box.appendChild(E('div', 'prsd', t.st.d));
+        if (!eps) box.appendChild(E('div', 'prse', t.st.none));
+        else { box.appendChild(eps === 1 && !lock
