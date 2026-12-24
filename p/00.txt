@@ -28,6 +28,8 @@ body:not(.locked) #gate{display:none}
 .admbar{position:fixed;right:14px;bottom:14px;z-index:50;display:flex;gap:8px}
 .admbar button{min-height:40px;border:1px solid rgba(148,80,220,.55);background:#120d1b;color:#D4BCF4;border-radius:10px;padding:0 14px;font:500 13px Inter,sans-serif;cursor:pointer}
 .admbar button:hover{color:#fff;border-color:#B387EC}
+/* le zoom agrandit aussi les hauteurs « écran » : on les ramène à la vraie hauteur de la fenêtre pour que l'accueil reste centré */
+#v-home{min-height:calc(100vh / var(--z,1))!important;min-height:calc(100dvh / var(--z,1))!important}
 </style>
 
 <meta name="claude:search" content="Tour de contrôle privée d’un site d’analyses de trading : gestion des clients et abonnements, publication d’analyses techniques et macroéconomiques, détection de captures diffusées et accès direct aux services utilisés. Interface sombre à tuiles violettes, façon tableau de bord d’administration.">
@@ -165,7 +167,7 @@ button,input,select{font:inherit;color:inherit}
     let z = null; try { z = parseFloat(localStorage.getItem(ZK)); } catch (e) {}
     if (!z || isNaN(z)) z = Math.min(3, Math.max(.85, Math.floor(Math.min(innerWidth / 1320, innerHeight / 1180) * 100) / 100));
     z = Math.min(3, Math.max(.6, z));
-    document.documentElement.style.zoom = z === 1 ? '' : String(z);
+    document.documentElement.style.zoom = z === 1 ? '' : String(z); document.documentElement.style.setProperty('--z', String(z));
     const a = document.getElementById('aAuto'); if (a) { let m = null; try { m = localStorage.getItem(ZK); } catch (e) {} a.textContent = m ? 'Taille ' + Math.round(z * 100) + ' %' : 'Taille auto'; a.title = m ? 'Revenir à la taille automatique' : ''; }
   }
   applyZoom(); addEventListener('resize', applyZoom);
@@ -587,13 +589,4 @@ body.v-home .top{display:none}
     <label class="drop" id="roDrop"><input type="file" id="roFile" accept=".csv,text/csv" hidden><b>Dépose le fichier CSV ici</b>ou clique pour le choisir</label>
     <div class="msg" id="roImpMsg" role="status"></div>
     <div id="roPrev"></div>
-    <div class="row" style="margin-top:14px"><button class="btn primary" id="roImp" type="button" hidden>Importer dans le site</button></div>
-    </div>
-  </details>
-</section>
-
-<section class="view" id="v-gex">
-<style>
-#v-gex{padding:8px max(4vw,16px) 64px;max-width:1320px;margin:0 auto}
-.gxbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,320px));gap:14px;align-items:end;margin:0 0 14px}
-.gxbar label{display:grid
+    <div class="row" style="margin-top:14px"><button class="btn primary" id="roImp" type="button" hidden>Importer dans le site</butt
