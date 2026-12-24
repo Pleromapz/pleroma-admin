@@ -1,4 +1,10 @@
-st m = $('vMsg'); m.textContent = ''; if (!t) return;
+ en anglais : « ' + (t || 'l’analyse') + ' » est passée dans l’historique du site.', 'done');
+  } catch (e) { status(errText(e, true), 'err'); }
+  posting = false; $('post').disabled = false;
+}
+let vRows = null, vF = 'en_cours', vBusy = false, writing = false;
+function vMsg(t, err, retry) {
+  const m = $('vMsg'); m.textContent = ''; if (!t) return;
   const d = document.createElement('div'); d.className = 'vmsg' + (err ? ' err' : ''); d.textContent = t;
   if (retry) { const b = document.createElement('button'); b.className = 'btn ghost'; b.type = 'button'; b.textContent = 'Réessayer'; b.addEventListener('click', retry); d.appendChild(b); }
   m.appendChild(d);
@@ -220,11 +226,4 @@ async function fix2Draw(dataUrl, j) {
   x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.strokeStyle = LIGHT; x.lineWidth = 2; x.stroke();
   x.strokeStyle = 'rgba(138,130,153,.6)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(cx0, yc - 3 * sg); x.lineTo(cx0, yc + 3 * sg); x.stroke();
   x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.font = '600 13px Inter'; x.fillText('68%', cx0 + 8, yc);
-  [[yc - 2 * sg, t0, eTop, 'ext'], [yc - sg, t1, zTop, 'core'], [yc + sg, t2, zBot, 'core'], [yc + 2 * sg, t3, eBot, 'ext']].forEach(a => pill(...a));
-  x.restore();
-  // 2) limites 99,7 %
-  pill(yT, lt, pTop, 'lim'); pill(yB, lb, pBot, 'lim');
-  // 3) titre et timeframe, centrés en haut
-  x.textAlign = 'center'; x.textBaseline = 'middle';
-  const ls = 'letterSpacing' in x;
-  x.
+  [[yc - 2 * sg, t0, eTop, 'ext'], [yc - sg, t1, zTop, 'core'], [yc + sg, t2, 
