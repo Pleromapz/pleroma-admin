@@ -1,0 +1,728 @@
+ach(j => (byId[j[0]] = byId[j[0]] || []).push(j));
+    const ids = Object.keys(byId); let nOk = 0, nSkip = 0, nErr = 0, i = 0;
+    for (const id of ids) {
+      i++; say(`Mise à jour des visuels… analyse ${i} / ${ids.length} (${nOk} visuels refaits). Garde cette page ouverte.`);
+      try {
+        const js = byId[id], cols = js.map(j => j[1]);
+        const r = (await retry(() => sql(`select ${cols.map(c => `${c}, length(${c}) as n_${c}`).join(', ')} from private.analyses_img_backup_20261220 where id = ${q(id)};`)))[0];
+        if (!r) { nSkip += js.length; continue; }
+        const sets = [];
+        for (const j of js) {
+          const c = j[1];
+          if (!r[c] || +r['n_' + c] !== j[2]) { nSkip++; continue; }
+          sets.push(`${c} = ${q(await fix2Draw(r[c], j))}`);
+        }
+        if (sets.length) { await retry(() => sql(`update public.analyses set ${sets.join(', ')} where id = ${q(id)};`)); nOk += sets.length; }
+      } catch (e) { nErr++; console.error(e); }
+    }
+    if (!nErr) { try { localStorage.setItem(KEY, 'ok'); } catch (e) {} btn.hidden = true; }
+    else { btn.disabled = false; btn.classList.remove('go'); btn.textContent = 'Reprendre la mise à jour'; }
+    say(nErr ? `Terminé avec ${nErr} analyse(s) en erreur : clique sur « Reprendre » pour finir. ${nOk} visuels refaits.`
+             : `C’est fait : ${nOk} visuels refaits${nSkip ? ` (${nSkip} laissés tels quels)` : ''}. Titre et timeframe sont centrés en haut, et les limites 99,7 % sont affichées.`);
+    loadVip(true);
+  });
+})();
+
+
+/* ---------- Clients : comptes Google créés sur pleroma.trade (table auth.users de Supabase) ---------- */
+let cRows = null, cBusy = false, cF = 'all', cEdit = null;
+const PLANS = {essential:'Essential', elite:'Elite'}, PLAN_OLD = {premium:'Premium'};
+/* Tarifs en vigueur : tarif de lancement jusqu'au 30/01/2027, puis nouveaux tarifs. Le prix de chaque client est enregistré à la souscription et ne bouge plus. */
+const PRICE_UP = Date.parse('2027-01-30T00:00:00+01:00');
+const priceNow = p => (Date.now() < PRICE_UP ? {essential:30, elite:100} : {essential:50, elite:150})[p] || 0;
+const PRIV_END = '9999-12-31 23:59:59+00';
+const cts = v => { const t = Date.parse(String(v || '').replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')); return isNaN(t) ? 0 : t; };
+/* Statut : sans abonnement, accès privé, abonné à jour, ou paiement en retard (accès coupé automatiquement par la base) */
+const cStat = r => !r.plan ? 'none' : (r.source === 'private' || r.plan === 'private') ? 'private' : cts(r.paid_until) > Date.now() ? 'active' : 'late';
+const cPrice = r => r.price != null && r.price !== '' ? +r.price : priceNow(r.plan);
+const dOnly = v => { try { return new Date(cts(v)).toLocaleDateString('fr-FR', {day:'2-digit', month:'short', year:'numeric', timeZone:'Europe/Paris'}); } catch (e) { return '—'; } };
+const ymd = t => new Date(t).toLocaleDateString('sv-SE', {timeZone:'Europe/Paris'});
+const eur = n => (Math.round(n * 100) / 100).toLocaleString('fr-FR') + ' €';
+(() => {
+  const s = document.createElement('style');
+  s.textContent = `
+.ck{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.ck div:nth-child(4) b{color:#4CC38A}
+@media(max-width:820px){.ck{grid-template-columns:1fr 1fr!important}}
+.cinv{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid #3A2A58;background:#100A1F;border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.cinv b{font-size:14px;color:var(--light);margin-right:4px}
+.cinv input{flex:1 1 280px;background:#07040F;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:15px;min-height:44px;color:var(--ink)}
+.cinv .btn{min-height:44px;background:var(--main);border-color:var(--main);color:#fff}
+#cPend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+#cPend:empty{display:none}
+#cPend span.l{font-size:13px;color:var(--mute);align-self:center}
+.cpend{display:inline-flex;align-items:center;gap:8px;font-size:13px;border:1px dashed #3A2A58;border-radius:999px;padding:4px 6px 4px 12px;color:var(--light)}
+.cpend button{border:0;background:#1A1030;color:var(--mute);border-radius:999px;width:24px;height:24px;cursor:pointer;font-size:14px;line-height:1}
+.cpend button:hover{color:#FF8FA8}
+.cfil{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+.cfil button{min-height:38px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);padding:0 14px;cursor:pointer;font-size:14px}
+.cfil button b{margin-left:6px;color:var(--light);font-weight:600}
+.cfil button.on{border-color:var(--main);color:#fff;background:#1A1030}
+.cfil button.late{border-color:#7A2E4A}.cfil button.late b{color:#FF8FA8}
+.cfil button.late.on{background:#2A0F1A;border-color:#E0645C}
+.cu small{display:block;font-size:12.5px;color:var(--mute);margin-top:1px}
+.cpl{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:3px 8px;background:#1A1030;color:var(--light);border:1px solid #3A2A58}
+.cpl.elite{background:var(--main);color:#fff;border-color:var(--main)}
+.cpl.private{background:transparent;color:#7FE0B0;border-color:#2E7A55}
+.cpl.off{background:#2A0F1A;color:#FF8FA8;border-color:#7A2E4A;text-decoration:line-through}
+.cpr{display:block;margin-top:5px;font-size:13px;color:var(--light)}.cpr small{color:var(--mute);font-size:12px}
+.ccut{display:block;margin-top:5px;font-size:12px;font-weight:700;color:#FF8FA8}
+.cdue{white-space:nowrap}.cdue small{display:block;font-size:12px;color:var(--mute)}
+.cdue.late{color:#FF8FA8;font-weight:600}.cdue.near small:first-of-type{color:#E8A33D}
+tr.late td{background:rgba(224,100,92,.08)}tr.late td:first-child{box-shadow:inset 3px 0 0 #E0645C}
+.cact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.cgo{min-height:36px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--light);padding:0 12px;cursor:pointer;white-space:nowrap}
+.cgo:hover{border-color:var(--main)}
+.cgo.priv{border-color:#2E7A55;color:#9BE6C1}
+.cgo.unpriv{border-color:#7A2E4A;color:#FF8FA8}
+.cgo.go{background:#2A0F1A}
+.ced td{background:#0B0716}
+.ced .in{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:6px 0}
+.ced label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.ced select,.ced input{background:#07040F;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px;font-size:15px;color:var(--ink)}
+.ced input[type=number]{width:110px}
+.ced .btn{min-height:42px}
+.ced .btn.pay{background:#0F2A1E;border-color:#4CC38A;color:#9BE6C1}
+.ced .btn.rm{background:transparent;border-color:#7A2E4A;color:#FF8FA8}
+.ced .hint{flex-basis:100%;font-size:13px;color:var(--mute);margin:2px 0 0}`;
+  document.head.appendChild(s);
+  const tab = $('cTab');
+  if (tab) { const bar = mk('div', 'cfil'); bar.id = 'cFil'; tab.parentNode.insertBefore(bar, tab); }
+})();
+function cMsg(t, err, retry) {
+  const m = $('cMsg'); m.textContent = ''; if (!t) return;
+  const d = mk('div', 'vmsg' + (err ? ' err' : ''), t);
+  if (retry) { const b = mk('button', 'btn ghost', 'Réessayer'); b.type = 'button'; b.addEventListener('click', retry); d.appendChild(b); }
+  m.appendChild(d);
+}
+async function loadCli(force) {
+  if (cBusy) return;
+  if (cRows && !force) { drawCli(); return; }
+  cBusy = true; cMsg('Chargement des clients…');
+  try {
+    cRows = await sql("select u.id, u.email, coalesce(u.raw_user_meta_data->>'full_name', u.raw_user_meta_data->>'name') as name, u.created_at, u.last_sign_in_at, s.plan, s.started_at, s.paid_until, s.last_payment_at, s.price, s.source, s.stripe_subscription_id, s.stripe_status, s.cancel_at_period_end, s.pending_plan, (sc.customer_id is not null) as has_cus, sc.customer_id, mc.code as wm_code, t.started_at as trial_start, t.ends_at as trial_end, t.ended_at as trial_ended from auth.users u left join public.subscriptions s on s.user_id = u.id left join public.stripe_customers sc on sc.user_id = u.id left join private.member_codes mc on mc.user_id = u.id left join private.trials t on t.user_id = u.id order by u.created_at desc;"); for (const k in cAct) delete cAct[k]; if (cOpen) { const o = cRows.find(r => r.id === cOpen); if (o) cLoadAct(o); else cOpen = null; };
+    cMsg(''); loadIssues();
+  } catch (e) { cRows = null; cMsg(errText(e, false), true, () => loadCli(true)); }
+  cBusy = false; drawCli();
+}
+async function cWrite(query, ok) {
+  cMsg('Mise à jour…');
+  try { await sql(query); } catch (e) { cMsg(errText(e, true), true); return; }
+  cEdit = null; await loadCli(true); cMsg(ok);
+}
+const who = r => r.name || r.email;
+/* ---------- Stripe : actions déposées dans stripe_admin_jobs, exécutées tout de suite par la fonction stripe-admin ---------- */
+const sLive = r => !!r.stripe_subscription_id && r.stripe_status !== 'canceled';
+async function stripeJob(action, uid, email, o) {
+  o = o || {};
+  const r = await sql(`insert into public.stripe_admin_jobs (action, user_id, email, amount, ref, note) values (${q(action)}, ${q(uid)}::uuid, ${q(email)}, ${o.amount != null ? +o.amount : 'null'}, ${q(o.ref || null)}, ${q(o.note || null)}) returning id;`);
+  const id = r && r[0] && r[0].id; if (!id) throw new Error('Action non enregistrée');
+  for (let i = 0; i < 30; i++) {
+    await new Promise(z => setTimeout(z, 1500));
+    const x = await sql(`select status, result from public.stripe_admin_jobs where id = ${+id};`);
+    if (x[0] && (x[0].status === 'done' || x[0].status === 'error')) return x[0];
+  }
+  return {status: 'pending', result: 'Toujours en cours chez Stripe : actualise dans une minute.'};
+}
+window.stripeJob = stripeJob;
+let sIssues = [];
+const S_KIND = {unlinked: 'Fiche plus reliée à Stripe', stale: 'Renouvellement non reçu', past_due: 'Paiement refusé', job_error: 'Action échouée', webhook: 'Message de Stripe non traité', auto_heal: 'Fiche réparée automatiquement'};
+async function loadIssues() {
+  try { sIssues = await sql('select user_id, email, kind, message, alert_id, created_at from public.stripe_issues() order by created_at desc nulls last;') || []; }
+  catch (e) { sIssues = []; }
+  drawIssues();
+}
+function drawIssues() {
+  const box = $('cStripe'), home = $('homeStripe');
+  const real = sIssues.filter(i => i.kind !== 'past_due'), n = sIssues.length;
+  if (home) { home.hidden = !n; if (n) home.querySelector('span').textContent = 'Stripe : ' + n + ' point' + (n > 1 ? 's' : '') + ' à vérifier dans Clients' + (real.length ? '' : ' (paiements refusés, rien à faire)'); }
+  if (!box) return;
+  box.textContent = ''; box.hidden = !n; if (!n) return;
+  box.appendChild(mk('h3', '', '⚠ Stripe : ' + n + ' point' + (n > 1 ? 's' : '') + ' à vérifier'));
+  box.appendChild(mk('p', '', 'Quand une ligne te propose « Resynchroniser », clique dessus : la fiche du client est relue chez Stripe et réparée. Ça ne prélève rien et ne rembourse rien.'));
+  sIssues.forEach(i => {
+    const it = mk('div', 'it'), t = mk('span');
+    t.appendChild(mk('b', '', (S_KIND[i.kind] || i.kind) + (i.email ? ' · ' + i.email : '') + ' : '));
+    t.appendChild(document.createTextNode(i.message + (i.created_at ? ' (' + dOnly(i.created_at) + ')' : '')));
+    it.appendChild(t);
+    const res = mk('div', 'res');
+    if (i.user_id && i.kind !== 'past_due') {
+      const b = mk('button', '', 'Resynchroniser'); b.type = 'button';
+      b.addEventListener('click', async () => {
+        b.disabled = true; res.className = 'res'; res.textContent = 'Lecture chez Stripe…';
+        try { const x = await stripeJob('resync', i.user_id, i.email, {note: 'depuis une alerte'}); res.className = 'res' + (x.status === 'error' ? ' err' : ''); res.textContent = x.result || '';
+          if (x.status === 'done' && i.alert_id) await sql(i.alert_id > 0 ? `update public.stripe_alerts set seen_at = now() where id = ${+i.alert_id};` : `update public.stripe_admin_jobs set note = coalesce(note, '') || ' [vu]' where id = ${-i.alert_id};`);
+          setTimeout(() => { loadIssues(); loadCli(true); }, 2500);
+        } catch (e) { res.className = 'res err'; res.textContent = errText(e, true); b.disabled = false; }
+      });
+      it.appendChild(b);
+    }
+    if (i.alert_id) {
+      const v = mk('button', 'ghost', 'Marquer comme vu'); v.type = 'button';
+      v.addEventListener('click', async () => { v.disabled = true;
+        try { await sql(i.alert_id > 0 ? `update public.stripe_alerts set seen_at = now() where id = ${+i.alert_id};` : `update public.stripe_admin_jobs set note = coalesce(note, '') || ' [vu]' where id = ${-i.alert_id};`); loadIssues(); }
+        catch (e) { res.className = 'res err'; res.textContent = errText(e, true); v.disabled = false; } });
+      it.appendChild(v);
+    }
+    it.appendChild(res); box.appendChild(it);
+  });
+}
+window.loadStripeIssues = loadIssues;
+const grantPriv = r => sLive(r) ? cMsg(`${who(r)} paie encore par Stripe : arrête d’abord ses prélèvements (bouton « Gérer »), sinon il continuerait à être prélevé.`, true) : cWrite(`insert into public.subscriptions (user_id, plan, paid_until, price, source) values (${q(r.id)}, 'private', ${q(PRIV_END)}, 0, 'private') on conflict (user_id) do update set plan = 'private', paid_until = excluded.paid_until, price = 0, source = 'private', updated_at = now();`,
+  `${who(r)} a maintenant un accès privé, sans limite de durée.`);
+const revokePriv = r => cWrite(`delete from public.subscriptions where user_id = ${q(r.id)} and source = 'private';`, `Accès privé retiré à ${who(r)}. Il garde l’accès à l’historique.`);
+/* bouton en deux temps pour les actions qui retirent un accès */
+function confirmBtn(label, cls, fn) {
+  const x = mk('button', 'cgo ' + cls, label); x.type = 'button';
+  x.addEventListener('click', () => {
+    if (!x.classList.contains('go')) { x.classList.add('go'); x.textContent = 'Confirmer ?'; setTimeout(() => { x.classList.remove('go'); x.textContent = label; }, 5000); return; }
+    fn();
+  });
+  return x;
+}
+function cEditor(r) {
+  const tr = mk('tr', 'ced'), td = mk('td'); td.colSpan = 5;
+  const box = mk('div', 'in');
+  /* client qui paie par Stripe : pas de modification à la main (elle couperait le lien avec Stripe), seulement des actions qui passent par Stripe */
+  const sx = mk('div', 'sbox'), sres = mk('div', 'res');
+  const sbtn = (t, cls, fn) => { const x = mk('button', 'btn ' + cls, t); x.type = 'button'; x.addEventListener('click', fn); return x; };
+  const runJob = async (btnEl, action, o, okMsg) => {
+    btnEl.disabled = true; sres.className = 'res'; sres.textContent = 'Envoi à Stripe…';
+    try { const x = await stripeJob(action, r.id, r.email, o); sres.className = 'res' + (x.status === 'error' ? ' err' : ''); sres.textContent = (x.status === 'done' && okMsg ? okMsg + ' ' : '') + (x.result || '');
+      if (x.status !== 'error') setTimeout(() => { cEdit = r.id; loadCli(true); }, 1800); else btnEl.disabled = false; }
+    catch (e) { sres.className = 'res err'; sres.textContent = errText(e, true); btnEl.disabled = false; }
+  };
+  const resyncBtn = () => { const x = sbtn('Resynchroniser avec Stripe', 'ghost', () => runJob(x, 'resync', {note: 'depuis la fiche'})); return x; };
+  if (sLive(r)) {
+    sx.appendChild(mk('p', '', `Ce client paie par Stripe (${r.stripe_status === 'active' ? 'prélèvement mensuel actif' : 'statut Stripe : ' + r.stripe_status}${r.cancel_at_period_end ? ', résiliation programmée' : ''}). Ses changements de formule et sa résiliation se font depuis son espace sur le site. Ici, tu peux :`));
+    sx.appendChild(resyncBtn());
+    const stop = sbtn('Arrêter les prélèvements maintenant', 'rm', () => {
+      if (!stop.classList.contains('go')) { stop.classList.add('go'); stop.textContent = 'Confirmer l’arrêt ?'; setTimeout(() => { stop.classList.remove('go'); stop.textContent = 'Arrêter les prélèvements maintenant'; }, 5000); return; }
+      runJob(stop, 'cancel_now', {note: 'depuis la fiche'}, 'Fait.');
+    });
+    sx.appendChild(stop);
+    const la = mk('label', '', 'Rembourser via Stripe (€)'), ia = mk('input'); ia.type = 'number'; ia.step = '0.01'; ia.min = '0'; la.appendChild(ia);
+    const ln = mk('label', '', 'Motif'), inn = mk('input'); inn.placeholder = 'ex. geste commercial'; ln.appendChild(inn);
+    const rf = sbtn('Rembourser', 'pay', () => { const v = +ia.value; if (!(v > 0)) { ia.focus(); return; }
+      if (!rf.classList.contains('go')) { rf.classList.add('go'); rf.textContent = 'Confirmer ' + eur(v) + ' ?'; setTimeout(() => { rf.classList.remove('go'); rf.textContent = 'Rembourser'; }, 5000); return; }
+      runJob(rf, 'refund', {amount: v, note: inn.value.trim() || null}); });
+    sx.append(la, ln, rf, sres);
+    sx.appendChild(mk('p', '', 'Arrêter les prélèvements laisse l’accès jusqu’à la date déjà payée. Pour couper l’accès tout de suite (rétractation), passe par l’onglet Abonnements.'));
+    box.appendChild(sx);
+    box.appendChild(sbtn('Fermer', 'ghost', () => { cEdit = null; drawCli(); }));
+    td.appendChild(box); tr.appendChild(td);
+    return tr;
+  }
+  if (r.has_cus && r.plan && r.plan !== 'private') {
+    sx.appendChild(mk('p', 'warnx', '⚠ Ce client a déjà payé par Stripe, mais sa fiche n’est plus reliée à Stripe. Clique d’abord sur « Resynchroniser » : si Stripe le prélève encore, la fiche sera réparée. Modifie à la main seulement si Stripe répond qu’il n’y a plus d’abonnement en cours.'));
+    sx.append(resyncBtn(), sres);
+    box.appendChild(sx);
+  }
+  const cur = PLANS[r.plan] ? r.plan : 'essential';
+  const lp = mk('label', '', 'Formule'), sel = mk('select');
+  Object.entries(PLANS).forEach(([k, v]) => { const o = mk('option', '', v); o.value = k; if (cur === k) o.selected = true; sel.appendChild(o); });
+  lp.appendChild(sel);
+  const lr = mk('label', '', 'Prix / mois (€)'), pr = mk('input'); pr.type = 'number'; pr.min = '0'; pr.step = '1';
+  pr.value = String(cStat(r) === 'active' || cStat(r) === 'late' ? cPrice(r) : priceNow(cur));
+  let prTouched = false; pr.addEventListener('input', () => { prTouched = true; });
+  sel.addEventListener('change', () => { if (!prTouched) pr.value = String(priceNow(sel.value)); });
+  lr.appendChild(pr);
+  const ld = mk('label', '', 'Payé jusqu’au'), inp = mk('input'); inp.type = 'date';
+  inp.value = ymd(r.paid_until && cStat(r) === 'active' ? cts(r.paid_until) : Date.now() + 30 * 864e5);
+  ld.appendChild(inp);
+  const src = r.source === 'stripe' ? 'stripe' : 'manual';
+  const price = () => { const n = parseFloat(pr.value); return isFinite(n) && n >= 0 ? n : priceNow(sel.value); };
+  const b = (t, cls, fn) => { const x = mk('button', 'btn ' + cls, t); x.type = 'button'; x.addEventListener('click', fn); return x; };
+  const save = b('Enregistrer', '', () => {
+    if (!inp.value) return;
+    cWrite(`insert into public.subscriptions (user_id, plan, paid_until, price, source) values (${q(r.id)}, ${q(sel.value)}, ${q(inp.value + ' 23:59:59 Europe/Paris')}::timestamptz, ${price()}, ${q(src)}) on conflict (user_id) do update set plan = excluded.plan, paid_until = excluded.paid_until, price = excluded.price, source = excluded.source, updated_at = now();`,
+      `${who(r)} : ${PLANS[sel.value]} à ${eur(price())}/mois, payé jusqu’au ${dOnly(inp.value + 'T12:00:00Z')}.`);
+  });
+  const pay = b('Paiement reçu : +1 mois', 'pay', () => {
+    cWrite(`insert into public.subscriptions (user_id, plan, paid_until, last_payment_at, price, source) values (${q(r.id)}, ${q(sel.value)}, now() + interval '1 month', now(), ${price()}, ${q(src)}) on conflict (user_id) do update set plan = excluded.plan, price = excluded.price, source = excluded.source, paid_until = greatest(case when subscriptions.source = 'private' then now() else subscriptions.paid_until end, now()) + interval '1 month', last_payment_at = now(), updated_at = now();`,
+      `${who(r)} : paiement de ${eur(price())} enregistré, accès prolongé d’un mois.`);
+  });
+  box.append(lp, lr, ld, save, pay);
+  if (r.plan && cStat(r) !== 'private') {
+    const rm = b('Retirer l’abonnement', 'rm', () => {
+      if (!rm.classList.contains('go')) { rm.classList.add('go'); rm.textContent = 'Confirmer le retrait'; setTimeout(() => { rm.classList.remove('go'); rm.textContent = 'Retirer l’abonnement'; }, 5000); return; }
+      cWrite(`delete from public.subscriptions where user_id = ${q(r.id)};`, `${who(r)} n’a plus d’abonnement. Il garde l’accès à l’historique.`);
+    });
+    box.appendChild(rm);
+  }
+  box.appendChild(b('Annuler', 'ghost', () => { cEdit = null; drawCli(); }));
+  box.appendChild(mk('p', 'hint', 'Le prix enregistré ici est celui que le client garde à vie. Par défaut, c’est le tarif du moment. L’accès aux analyses en cours s’arrête tout seul le lendemain de la date « Payé jusqu’au », à minuit (heure de Paris). Plus tard, le paiement en ligne remplira ces champs automatiquement.'));
+  td.appendChild(box); tr.appendChild(td);
+  return tr;
+}
+/* ---------- Liste des clients : filtres, tri, fiche au clic ---------- */
+/* Stripe est encore en mode test : passe à true le jour du passage en mode réel (liens « Voir dans Stripe ») */
+const STRIPE_LIVE = false;
+const stripeUrl = p => 'https://dashboard.stripe.com/' + (STRIPE_LIVE ? '' : 'test/') + p;
+const NEW_PRICE = {essential: 50, elite: 150};
+let cSort = {k: 'created', d: -1}, cOpen = null;
+const cAct = {};
+/* essai gratuit en cours : pas d'abonnement payant actif et essai pas encore terminé */
+const cTrial = r => !!r.trial_end && !r.trial_ended && cts(r.trial_end) > Date.now() && cStat(r) !== 'active' && cStat(r) !== 'private';
+const cKind = r => cTrial(r) ? 'trial' : cStat(r);
+const cLaunch = r => cStat(r) === 'active' && NEW_PRICE[r.plan] && cPrice(r) < NEW_PRICE[r.plan];
+(() => {
+  const s = document.createElement('style');
+  s.textContent = `
+.ck div small{display:block;font-size:12.5px;color:var(--mute);margin-top:4px;line-height:1.4}
+.ck div small b{display:inline;font-size:12.5px;color:var(--light);font-weight:600}
+#cTab thead button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:28px;color:var(--mute)}
+#cTab thead button:hover,#cTab thead button.on{color:var(--light)}
+#cTab thead button:focus-visible{outline:2px solid var(--soft);outline-offset:2px;border-radius:4px}
+#cBody tr.crow{cursor:pointer}
+#cBody tr.crow:hover td{background:rgba(148,80,220,.06)}
+#cBody tr.crow.open td{background:#120A24;border-bottom-color:transparent}
+.cchev{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--light);cursor:pointer;display:grid;place-items:center;margin-left:auto}
+.cchev svg{width:16px;height:16px;transition:transform .15s}
+tr.open .cchev{border-color:var(--main)}tr.open .cchev svg{transform:rotate(90deg)}
+.cpl.trial{background:transparent;color:#E8C77A;border-color:#7A5E2E}
+.clp{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#9BE6C1;border:1px solid #2E7A55;border-radius:5px;padding:1px 5px;vertical-align:middle}
+.cend{display:block;margin-top:5px;font-size:12px;font-weight:600;color:#E8A33D}
+.cfi td{background:#120A24;padding:4px 16px 18px}
+.cfg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:980px){.cfg{grid-template-columns:1fr}}
+.cfb{border:1px solid var(--line);border-radius:12px;background:#0B0716;padding:14px 16px}
+.cfb h4{margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--soft)}
+.cfb dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;margin:0;font-size:14px}
+.cfb dt{color:var(--mute)}.cfb dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+.cfb dd.warn{color:#E8A33D}.cfb dd.bad{color:#FF8FA8}.cfb dd.ok{color:#9BE6C1}
+.cfb ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13.5px}
+.cfb li time{display:block;font-size:12px;color:var(--mute)}
+.cfb .none{color:var(--mute);font-size:13.5px}
+.cfa{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.cfa .btn{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.cfa .sp{flex:1 1 auto}
+.cfe{margin-top:12px;border:1px solid var(--main);border-radius:12px;background:#0B0716;padding:6px 14px}
+.cnote{font-size:13px;color:var(--mute);margin:-6px 0 14px}
+.cnote b{color:var(--light);font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}`;
+  document.head.appendChild(s);
+  const th = document.querySelector('#cTab thead tr');
+  if (th) {
+    th.textContent = '';
+    [['name', 'Client'], ['created', 'Inscrit le'], ['plan', 'Abonnement'], ['due', 'Échéance'], [null, '']].forEach(([k, l]) => {
+      const c = mk('th');
+      if (k) { const b = mk('button', '', l); b.type = 'button'; b.dataset.k = k; b.addEventListener('click', () => { cSort = {k, d: cSort.k === k ? -cSort.d : (k === 'name' ? 1 : -1)}; drawCli(); }); c.appendChild(b); }
+      else c.appendChild(mk('span', 'sr', 'Fiche'));
+      th.appendChild(c);
+    });
+  }
+  const ex = mk('button', 'btn ghost', 'Exporter (CSV)'); ex.type = 'button'; ex.id = 'cExport';
+  const rf = document.querySelector('#v-cli #cRefresh'); if (rf) { const w = mk('div'); w.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap'; rf.parentNode.insertBefore(w, rf); w.append(ex, rf); }
+  ex.addEventListener('click', cExport);
+})();
+async function cExport() {
+  if (!cRows) return;
+  const st = {none: 'Sans abonnement', private: 'Accès privé', active: 'Abonné', late: 'Paiement en retard', trial: 'Essai gratuit'};
+  const cols = [['Nom', r => r.name || ''], ['E-mail', r => r.email], ['Inscrit le', r => r.created_at ? ymd(cts(r.created_at)) : ''], ['Statut', r => st[cKind(r)]],
+    ['Formule', r => r.plan && r.plan !== 'private' ? (PLANS[r.plan] || PLAN_OLD[r.plan] || r.plan) : ''], ['Prix / mois (€)', r => cStat(r) === 'active' || cStat(r) === 'late' ? String(cPrice(r)).replace('.', ',') : ''],
+    ['Prix de lancement', r => cLaunch(r) ? 'oui' : ''], ['Échéance', r => r.paid_until && cStat(r) !== 'private' ? ymd(cts(r.paid_until)) : ''], ['Résiliation prévue', r => r.cancel_at_period_end ? 'oui' : ''],
+    ['Paiement', r => r.stripe_subscription_id ? 'Stripe' : r.source === 'manual' ? 'Manuel' : ''], ['Fin d’essai', r => r.trial_end ? ymd(cts(r.trial_end)) : ''], ['Dernière connexion', r => r.last_sign_in_at ? ymd(cts(r.last_sign_in_at)) : '']];
+  const esc = x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"';
+  const csv = '\ufeff' + cols.map(c => esc(c[0])).join(';') + '\n' + cRows.map(r => cols.map(c => esc(c[1](r))).join(';')).join('\n');
+  try {
+    const dl = await claude.use('downloads');
+    if (!dl) { cMsg('L’export n’est pas disponible dans cette vue.', true); return; }
+    await dl.save({filename: 'Pleroma clients ' + new Date().toLocaleDateString('sv-SE') + '.csv', data: new Blob([csv], {type: 'text/csv'})});
+    cMsg('Export prêt : ' + cRows.length + ' client' + (cRows.length > 1 ? 's' : '') + '.');
+  } catch (e) { if (e && e.code === 'declined') return; cMsg(errText(e), true); }
+}
+/* activité récente d'un client, chargée à l'ouverture de sa fiche */
+async function cLoadAct(r) {
+  if (cAct[r.id]) return;
+  cAct[r.id] = 'load';
+  try {
+    cAct[r.id] = await sql(`select * from (select created_at, type as t, detail::text as d from public.subscription_events where user_id = ${q(r.id)} union all select created_at, 'consent:' || kind, coalesce(plan, '') from public.consents where user_id = ${q(r.id)} union all select requested_at, 'withdrawal', status from public.withdrawal_requests where user_id = ${q(r.id)}) x order by created_at desc limit 6;`) || [];
+  } catch (e) { cAct[r.id] = {err: errText(e)}; }
+  if (cOpen === r.id) drawCli();
+}
+const EVT = {subscribed: 'Abonnement démarré', subscription_ended: 'Abonnement terminé', cancel: 'Résiliation demandée', resync: 'Fiche resynchronisée avec Stripe', upgrade_request: 'Changement de formule demandé', downgrade_request: 'Baisse de formule demandée', subscribe_consent: 'Conditions acceptées', refund: 'Remboursement', payment: 'Paiement reçu', renewed: 'Renouvellement', 'consent:subscription': 'Conditions d’abonnement acceptées', 'consent:subscribe': 'Conditions d’abonnement acceptées', 'consent:trial': 'Conditions de l’essai acceptées', withdrawal: 'Demande de rétractation'};
+function cFiche(r) {
+  const tr = mk('tr', 'cfi'), td = mk('td'); td.colSpan = 5;
+  const st = cKind(r), g = mk('div', 'cfg');
+  const block = (title, rows) => { const b = mk('div', 'cfb'); b.appendChild(mk('h4', '', title)); const dl = mk('dl'); rows.filter(Boolean).forEach(([k, v, c]) => dl.append(mk('dt', '', k), mk('dd', c || '', v))); b.appendChild(dl); return b; };
+  const days = r.last_sign_in_at ? Math.floor((Date.now() - cts(r.last_sign_in_at)) / 864e5) : null;
+  g.appendChild(block('Client', [
+    ['E-mail', r.email || '—'],
+    ['Inscrit le', r.created_at ? dOnly(r.created_at) : '—'],
+    ['Dernière connexion', r.last_sign_in_at ? (days < 1 ? 'aujourd’hui' : days === 1 ? 'hier' : 'il y a ' + days + ' j') : 'jamais', days != null && days > 30 ? 'warn' : ''],
+    ['N° de marquage', r.wm_code ? String(r.wm_code) : 'pas encore attribué'],
+    r.trial_end ? ['Essai gratuit', dOnly(r.trial_start) + ' → ' + dOnly(r.trial_end) + (cTrial(r) ? ' (en cours)' : ''), cTrial(r) ? 'warn' : ''] : null
+  ]));
+  const due = r.paid_until ? Math.ceil((cts(r.paid_until) - Date.now()) / 864e5) : null;
+  g.appendChild(block('Abonnement', st === 'none' || st === 'trial' ? [['Formule', 'aucune'], r.plan ? ['Ancienne formule', (PLANS[r.plan] || PLAN_OLD[r.plan] || r.plan) + ', terminée le ' + dOnly(r.paid_until)] : null]
+    : st === 'private' ? [['Formule', 'Accès privé', 'ok'], ['Durée', 'illimitée']]
+    : [['Formule', PLANS[r.plan] || PLAN_OLD[r.plan] || r.plan],
+       ['Prix', eur(cPrice(r)) + ' / mois' + (cLaunch(r) ? ' · prix de lancement' : ''), cLaunch(r) ? 'ok' : ''],
+       r.started_at ? ['Abonné depuis', dOnly(r.started_at)] : null,
+       ['Échéance', dOnly(r.paid_until) + (st === 'late' ? ' · en retard, accès coupé' : due <= 3 ? ' · dans ' + Math.max(due, 0) + ' j' : ''), st === 'late' ? 'bad' : due <= 3 ? 'warn' : ''],
+       r.cancel_at_period_end ? ['Résiliation', 'prévue à l’échéance', 'warn'] : null,
+       r.pending_plan ? ['Changement prévu', 'vers ' + (PLANS[r.pending_plan] || r.pending_plan), 'warn'] : null,
+       ['Paiement', r.stripe_subscription_id ? 'Stripe · ' + (r.stripe_status === 'active' ? 'prélèvement actif' : r.stripe_status || '—') : r.source === 'manual' ? 'enregistré à la main' : '—', r.stripe_status === 'past_due' ? 'bad' : '']]));
+  const ab = mk('div', 'cfb'); ab.appendChild(mk('h4', '', 'Dernières actions'));
+  const a = cAct[r.id];
+  if (!a || a === 'load') ab.appendChild(mk('p', 'none', 'Chargement…'));
+  else if (a.err) ab.appendChild(mk('p', 'none', a.err));
+  else if (!a.length) ab.appendChild(mk('p', 'none', 'Aucune action pour le moment.'));
+  else { const ul = mk('ul'); a.forEach(e => { const li = mk('li'); li.append(mk('time', '', dOnly(e.created_at)), document.createTextNode(EVT[e.t] || e.t)); ul.appendChild(li); }); ab.appendChild(ul); }
+  g.appendChild(ab);
+  td.appendChild(g);
+  /* une seule rangée d'actions : la principale, puis les liens, puis l'accès privé à part */
+  const fa = mk('div', 'cfa');
+  const btn = (t, cls, fn) => { const x = mk('button', 'btn ' + cls, t); x.type = 'button'; x.addEventListener('click', e => { e.stopPropagation(); fn(); }); return x; };
+  if (st !== 'private') fa.appendChild(btn(cEdit === r.id ? 'Fermer la gestion' : st === 'none' || st === 'trial' ? 'Créer un abonnement' : 'Gérer l’abonnement', cEdit === r.id ? 'ghost' : '', () => { cEdit = cEdit === r.id ? null : r.id; drawCli(); }));
+  fa.appendChild(btn('Historique complet →', 'ghost', () => { if (window.aboOpen) window.aboOpen(r.id, r.email, r.name); }));
+  if (r.customer_id) { const l = mk('a', 'btn ghost', 'Voir dans Stripe ↗'); l.href = stripeUrl('customers/' + encodeURIComponent(r.customer_id)); l.target = '_blank'; l.rel = 'noopener noreferrer'; l.addEventListener('click', e => e.stopPropagation()); fa.appendChild(l); }
+  fa.appendChild(mk('span', 'sp'));
+  if (st === 'private') fa.appendChild(confirmBtn('Retirer l’accès privé', 'unpriv', () => revokePriv(r)));
+  else if (st !== 'active') { const pv = mk('button', 'cgo priv', 'Donner un accès privé'); pv.type = 'button'; pv.addEventListener('click', e => { e.stopPropagation(); grantPriv(r); }); fa.appendChild(pv); }
+  td.appendChild(fa);
+  if (cEdit === r.id) { const ed = cEditor(r), inner = ed.querySelector('td'); const box = mk('div', 'cfe ced'); while (inner.firstChild) box.appendChild(inner.firstChild); td.appendChild(box); }
+  tr.appendChild(td);
+  return tr;
+}
+function drawCli() {
+  const rows = cRows || [];
+  const act = rows.filter(r => cStat(r) === 'active'), priv = rows.filter(r => cStat(r) === 'private'), tri = rows.filter(cTrial);
+  const rev = act.reduce((s, r) => s + cPrice(r), 0);
+  const launch = act.filter(cLaunch), revNew = act.reduce((s, r) => s + (NEW_PRICE[r.plan] || cPrice(r)), 0);
+  const ended = rows.filter(r => r.trial_end && (r.trial_ended || cts(r.trial_end) <= Date.now()));
+  const conv = ended.filter(r => r.plan && r.plan !== 'private' && r.source !== 'private');
+  const cancel = act.filter(r => r.cancel_at_period_end);
+  const fb = $('cFil');
+  if (fb) {
+    fb.textContent = '';
+    [['all', 'Tous', rows.length], ['sub', 'Abonnés', act.length], ['trial', 'En essai', tri.length], ['cancel', 'Résiliation prévue', cancel.length], ['private', 'Accès privé', priv.length], ['none', 'Sans abonnement', rows.filter(r => cKind(r) === 'none').length], ['late', 'Paiement en retard', rows.filter(r => cStat(r) === 'late').length]].forEach(([k, l, n]) => {
+      if ((k === 'late' || k === 'cancel' || k === 'trial') && !n && cF !== k) return;
+      const x = mk('button', (k === cF ? 'on' : '') + (k === 'late' ? ' late' : '')); x.type = 'button';
+      x.append(l, mk('b', '', String(n))); x.addEventListener('click', () => { cF = k; drawCli(); }); fb.appendChild(x);
+    });
+    fb.hidden = !cRows;
+  }
+  const kp = (id, v, sub) => { const el = $(id); if (!el) return; el.textContent = v; const box = el.parentNode; let s = box.querySelector('small'); if (!s) { s = mk('small'); box.appendChild(s); } s.textContent = ''; if (sub) sub.forEach(p => s.append(typeof p === 'string' ? document.createTextNode(p) : p)); s.hidden = !sub; };
+  if (!cRows) { ['cTot', 'cSub', 'cPriv', 'cRev'].forEach(i => kp(i, '–')); }
+  else {
+    const nw = rows.filter(r => cts(r.created_at) > Date.now() - 30 * 864e5).length;
+    kp('cTot', rows.length, [mk('b', '', '+' + nw), ' ces 30 derniers jours']);
+    kp('cSub', act.length, act.length ? [Object.entries(PLANS).map(([k, v]) => act.filter(r => r.plan === k).length + ' ' + v).join(' · ')] : null);
+    kp('cPriv', tri.length, ended.length ? [mk('b', '', Math.round(conv.length / ended.length * 100) + ' %'), ' des essais terminés deviennent abonnés'] : ['aucun essai terminé pour l’instant']);
+    kp('cRev', eur(rev), launch.length ? [mk('b', '', launch.length + ' au prix de lancement'), ' · ' + eur(revNew) + ' au nouveau tarif'] : null);
+  }
+  const body = $('cBody'); body.textContent = '';
+  if (!cRows) { $('cTab').hidden = true; return; }
+  const f = $('cSearch').value.trim().toLowerCase();
+  const keep = r => { const s = cKind(r); return cF === 'all' || (cF === 'sub' ? s === 'active' : cF === 'cancel' ? s === 'active' && r.cancel_at_period_end : s === cF); };
+  const val = {name: r => (r.name || r.email || '').toLowerCase(), created: r => cts(r.created_at), plan: r => ({active: 3, late: 2, trial: 1, private: 4, none: 0})[cKind(r)] * 1000 + cPrice(r), due: r => cKind(r) === 'private' ? 9e15 : cKind(r) === 'trial' ? cts(r.trial_end) : r.paid_until ? cts(r.paid_until) : -1};
+  const list = rows.filter(r => keep(r) && (!f || (r.name || '').toLowerCase().includes(f) || (r.email || '').toLowerCase().includes(f)))
+    .sort((a, b) => { const x = val[cSort.k](a), y = val[cSort.k](b); return (x < y ? -1 : x > y ? 1 : 0) * cSort.d; });
+  document.querySelectorAll('#cTab thead button').forEach(b => { const on = b.dataset.k === cSort.k; b.classList.toggle('on', on); b.textContent = b.textContent.replace(/ [↑↓]$/, '') + (on ? (cSort.d > 0 ? ' ↑' : ' ↓') : ''); b.closest('th').setAttribute('aria-sort', on ? (cSort.d > 0 ? 'ascending' : 'descending') : 'none'); });
+  if (!rows.length) { $('cTab').hidden = true; cMsg('Aucun client pour le moment. Les personnes apparaîtront ici dès leur première connexion sur le site.'); return; }
+  $('cTab').hidden = false;
+  if (!list.length) { const tr = mk('tr'); const td = mk('td', 'dt', cF === 'all' ? 'Aucun client ne correspond à cette recherche.' : 'Aucun client dans ce filtre.'); td.colSpan = 5; tr.appendChild(td); body.appendChild(tr); return; }
+  const wk = Date.now() - 7 * 864e5;
+  list.forEach(r => {
+    const tr = mk('tr', 'crow' + (cOpen === r.id ? ' open' : '')), st = cKind(r);
+    const tw = mk('td'), cu = mk('div', 'cu'), nm = (r.name || r.email || '?').trim(), txt = mk('div');
+    txt.append(mk('span', '', r.name || r.email || '—'));
+    if (r.name && r.email) txt.appendChild(mk('small', '', r.email));
+    cu.append(mk('i', '', nm.charAt(0).toUpperCase()), txt);
+    if (cts(r.created_at) > wk) cu.appendChild(mk('span', 'cnew', 'Nouveau'));
+    tw.appendChild(cu);
+    const tp = mk('td'), tdue = mk('td');
+    if (st === 'none') tp.textContent = '—';
+    else if (st === 'trial') tp.appendChild(mk('span', 'cpl trial', 'Essai gratuit'));
+    else if (st === 'private') tp.appendChild(mk('span', 'cpl private', 'Accès privé'));
+    else {
+      tp.appendChild(mk('span', 'cpl ' + r.plan + (st === 'late' ? ' off' : ''), PLANS[r.plan] || PLAN_OLD[r.plan] || r.plan));
+      const p = mk('span', 'cpr', eur(cPrice(r))); p.appendChild(mk('small', '', ' / mois')); if (cLaunch(r)) p.appendChild(mk('span', 'clp', 'Lancement')); tp.appendChild(p);
+      if (st === 'late') tp.appendChild(mk('span', 'ccut', 'Accès coupé'));
+      else if (r.cancel_at_period_end) tp.appendChild(mk('span', 'cend', 'Résiliation prévue'));
+    }
+    if (st === 'none') tdue.textContent = '—';
+    else if (st === 'private') tdue.appendChild(mk('div', 'cdue', 'Illimité'));
+    else {
+      const end = st === 'trial' ? r.trial_end : r.paid_until, days = Math.ceil((cts(end) - Date.now()) / 864e5);
+      const d = mk('div', 'cdue' + (st === 'late' ? ' late' : days <= 3 ? ' near' : ''), dOnly(end));
+      d.appendChild(mk('small', '', st === 'late' ? `En retard depuis ${Math.max(1, -days)} j` : (st === 'trial' ? 'Fin d’essai ' : '') + (days <= 1 ? 'demain' : `dans ${days} j`)));
+      tdue.appendChild(d);
+    }
+    const ta = mk('td'), ch = mk('button', 'cchev'); ch.type = 'button'; ch.setAttribute('aria-label', (cOpen === r.id ? 'Fermer' : 'Ouvrir') + ' la fiche de ' + nm); ch.setAttribute('aria-expanded', cOpen === r.id ? 'true' : 'false');
+    ch.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    ta.appendChild(ch);
+    tr.append(tw, mk('td', 'dt', r.created_at ? dOnly(r.created_at) : '—'), tp, tdue, ta);
+    if (st === 'late') tr.classList.add('late');
+    const toggle = () => { if (cOpen === r.id) { cOpen = null; cEdit = null; } else { cOpen = r.id; cEdit = null; cLoadAct(r); } drawCli(); };
+    tr.addEventListener('click', e => { if (e.target.closest('a,input,select,label')) return; toggle(); });
+    body.appendChild(tr);
+    if (cOpen === r.id) body.appendChild(cFiche(r));
+  });
+}
+
+document.querySelector('#v-cli #cRefresh').addEventListener('click', () => loadCli(true));
+{ const h0 = location.hash.slice(1); if (!h0 || h0 === 'accueil') loadIssues(); }
+$('cSearch').addEventListener('input', drawCli);
+
+/* Pleroma : calcul des niveaux Gamma Exposure à partir de l'export Excel (onglets « OI Matrix » et « OI Gamma (1%) »).
+   Convention : dealers acheteurs des calls et vendeurs des puts -> GEX net = GEX calls - GEX puts.
+   Unité du fichier : variation du delta, en contrats futures, pour un mouvement de 1 %.
+   Entrée : rows(nomFeuille) -> tableau de lignes (tableaux de cellules), ivDay / ivWeek en % (vol. implicite près du prix). */
+const GexCalc = (() => {
+  const num = v => {
+    if (v === null || v === undefined || v === '') return null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    const s = String(v).replace(/[\s  ]/g, '').replace(',', '.');
+    if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
+    return parseFloat(s);
+  };
+  const dteOf = v => { const m = String(v == null ? '' : v).match(/(\d+)\s*DTE/i); return m ? +m[1] : null; };
+
+  function readSheet(rows) {
+    const h = rows.findIndex(r => r && String(r[0] == null ? '' : r[0]).trim().toLowerCase() === 'strike');
+    if (h < 0) throw new Error('ligne « Strike » introuvable');
+    const head = rows[h], dteRow = rows[h + 1] || [];
+    // ligne des prix des futures : la plus proche au-dessus de « Strike » avec des nombres dans les colonnes d'échéance
+    let futRow = [], undRow = [];
+    for (let i = h - 1; i >= 0; i--) {
+      const r = rows[i] || [];
+      if (head.some((c, j) => j >= 2 && c && num(r[j]) !== null)) { futRow = r; undRow = rows[i - 1] || []; break; }
+    }
+    const exps = [];
+    let lastF = null, lastU = null;
+    for (let j = 2; j < head.length; j += 2) {
+      const code = head[j] == null ? '' : String(head[j]).trim();
+      if (!code) continue;
+      const f = num(futRow[j]); if (f !== null) lastF = f;
+      const u = undRow[j] ? String(undRow[j]).trim() : null; if (u) lastU = u;
+      exps.push({code, col: j, dte: dteOf(dteRow[j]), F: lastF, und: lastU});
+    }
+    if (!exps.length) throw new Error('aucune échéance trouvée');
+    const data = new Map();
+    for (let i = h + 2; i < rows.length; i++) {
+      const r = rows[i] || []; const k = num(r[0]);
+      if (k === null) continue;
+      const m = {};
+      exps.forEach(e => { m[e.code] = [num(r[e.col]) || 0, num(r[e.col + 1]) || 0]; });
+      data.set(k, m);
+    }
+    return {exps, data};
+  }
+
+  const pdf = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
+  const g76 = (F, K, T, s) => { const v = s * Math.sqrt(T), d1 = (Math.log(F / K) + v * v / 2) / v; return pdf(d1) / (F * v); };
+
+  function compute(rowsOf, ivDayPct, ivWeekPct) {
+    const oiS = readSheet(rowsOf('oi')), gS = readSheet(rowsOf('gamma'));
+    const exps = gS.exps.map(e => ({...e, F: e.F != null ? e.F : (oiS.exps.find(o => o.code === e.code) || {}).F}));
+    if (exps.some(e => e.dte === null)) throw new Error('nombre de jours (DTE) manquant sous une échéance');
+    if (!(exps[0].F > 0)) throw new Error('prix du future introuvable');
+    const S0 = exps[0].F, und0 = exps[0].und;
+    // échéances courtes (30 jours max) sur le même future que la première : ce sont elles qui font les niveaux
+    const near = exps.filter(e => e.dte <= 30 && (!und0 || !e.und || e.und === und0));
+    const strikes = [...gS.data.keys()].filter(k => oiS.data.has(k)).sort((a, b) => a - b);
+    const ivD = ivDayPct / 100, ivW = ivWeekPct / 100;
+    const ivOf = e => (e.dte <= 1 ? ivD : ivW);
+
+    const profile = strikes.map(k => {
+      let c = 0, p = 0, oc = 0, op = 0;
+      near.forEach(e => { const gg = gS.data.get(k)[e.code], oo = oiS.data.get(k)[e.code]; c += gg[0]; p += gg[1]; oc += oo[0]; op += oo[1]; });
+      return {k, c: +c.toFixed(1), p: +p.toFixed(1), oc: Math.round(oc), op: Math.round(op)};
+    });
+    const gexCall = profile.reduce((a, r) => a + r.c, 0), gexPut = profile.reduce((a, r) => a + r.p, 0);
+    if (!(gexCall > 0) && !(gexPut > 0)) throw new Error('aucun gamma sur les échéances courtes');
+
+    // gamma net selon le prix : Black-76 recalculé à chaque prix, recalé sur le GEX calls / puts du fichier au prix de référence
+    const side = S => {
+      let c = 0, p = 0;
+      near.forEach(e => {
+        const T = Math.max(e.dte, .25) / 365, Fp = e.F + (S - S0), s = ivOf(e);
+        strikes.forEach(k => { const [oc, op] = oiS.data.get(k)[e.code]; if (oc || op) { const gk = g76(Fp, k, T, s) * Fp * .01; c += oc * gk; p += op * gk; } });
+      });
+      return [c, p];
+    };
+    const [c0, p0] = side(S0);
+    const kc = c0 ? gexCall / c0 : 0, kp = p0 ? gexPut / p0 : 0;
+    const span = Math.max(.025, Math.min(.12, ivW * Math.sqrt(7 / 365) * 1.7));
+    const lo = S0 * (1 - span), hi = S0 * (1 + span), N = 120;
+    const curve = [];
+    for (let i = 0; i <= N; i++) { const S = lo + (hi - lo) * i / N; const [c, p] = side(S); curve.push([+S.toFixed(4), +(kc * c - kp * p).toFixed(1)]); }
+    let flip = null, best = Infinity;
+    for (let i = 0; i < N; i++) {
+      const [x1, y1] = curve[i], [x2, y2] = curve[i + 1];
+      if ((y1 <= 0 && y2 > 0) || (y1 >= 0 && y2 < 0)) { const x = x1 + (0 - y1) * (x2 - x1) / (y2 - y1); if (Math.abs(x - S0) < best) { best = Math.abs(x - S0); flip = x; } }
+    }
+
+    const by = (f, list) => list.reduce((a, r) => (f(r) > f(a) ? r : a), list[0]);
+    const callWall = by(r => r.c, profile).k, putWall = by(r => r.p, profile).k;
+    const below = profile.filter(r => r.k < S0 && r.k !== putWall);
+    const putWall2 = below.length ? by(r => r.p, below).k : null;
+
+    const em = (e, s) => { const T = Math.max(e.dte, .25) / 365, m = e.F * s * Math.sqrt(T); return [e.F - m, e.F + m]; };
+    const day = exps[0];
+    const wk = near.filter(e => e.dte >= 3).sort((a, b) => Math.abs(a.dte - 7) - Math.abs(b.dte - 7))[0] || null;
+    const [dayLow, dayHigh] = em(day, ivOf(day));
+    const [weekLow, weekHigh] = wk ? em(wk, ivW) : [null, null];
+    const step = strikes.length > 1 ? Math.min(...strikes.slice(1).map((k, i) => k - strikes[i])) : 1;
+    const dec = step < 0.01 ? 5 : step < 0.1 ? 4 : step < 1 ? 2 : 0;
+    const r = v => (v == null ? null : +v.toFixed(dec));
+
+    return {
+      ref: S0, und: und0 || '', dec,
+      flip: flip == null ? null : r(flip), regime: gexCall - gexPut >= 0 ? 'pos' : 'neg',
+      gexNet: Math.round(gexCall - gexPut), gexCall: Math.round(gexCall), gexPut: Math.round(gexPut),
+      callWall, putWall, putWall2,
+      dayLow: r(dayLow), dayHigh: r(dayHigh), dayDte: day.dte, dayCode: day.code,
+      weekLow: r(weekLow), weekHigh: r(weekHigh), weekDte: wk ? wk.dte : null, weekCode: wk ? wk.code : null,
+      ivDay: ivDayPct, ivWeek: ivWeekPct,
+      near: near.map(e => e.code + ' (' + e.dte + ' j)'),
+      profile: profile.filter(x => x.c || x.p).map(x => [x.k, x.c, x.p, x.oc, x.op]),
+      curve
+    };
+  }
+  return {compute, readSheet};
+})();
+
+/* Pleroma : rendu Gamma Exposure (identique dans l'outil de publication et dans l'espace membre).
+   PleromaGex.render(conteneur, donnees, 'fr' | 'en', {locked, href}) : locked floute les chiffres et graphiques avec un lien vers l'offre Elite. */
+window.PleromaGex = (() => {
+  const T = {
+    fr: {
+      upd: 'Mis à jour le {d}', und: 'Future {u}', exps: 'Échéances : {e}',
+      take: 'Les dealers sont en gamma {r} tant que le prix reste au-dessus de {f}. Le call wall est à {c} et le put wall à {p}.',
+      takeNeg: 'Les dealers sont en gamma {r} : sous {f}, leurs couvertures amplifient les mouvements. Le call wall est à {c} et le put wall à {p}.',
+      pos: 'positif', neg: 'négatif', Pos: 'Positif', Neg: 'Négatif',
+      ref: 'Prix de référence', refD: 'au moment de l’export',
+      reg: 'Régime gamma', regD: 'gamma net des dealers au prix actuel',
+      flip: 'Gamma flip', flipD: 'sous ce prix, le régime devient négatif', flipNone: 'pas de passage par zéro proche',
+      cw: 'Call wall', cwD: 'plus forte concentration de calls',
+      pw: 'Put wall', pwD: 'plus forte concentration de puts',
+      pw2: 'Put wall sous le prix', pw2D: 'plus forte concentration de puts sous le prix',
+      net: 'GEX net total', netD: 'calls − puts, contrats futures pour 1 %',
+      gc: 'GEX calls total', gcD: 'gamma de tous les calls',
+      gp: 'GEX puts total', gpD: 'gamma de tous les puts',
+      emD: 'Expected move du jour (±1σ)', emW: 'Expected move {n} jours (±1σ)', emDD: 'environ 68 % de chances d’y rester', emWD: 'échéance {c}',
+      lad: 'Les niveaux de prix : où sont les murs',
+      ladC: 'Chaque ligne est un strike. À droite le gamma des calls, à gauche celui des puts. Plus une barre est longue, plus le prix a tendance à réagir à ce niveau.',
+      calls: 'Calls', puts: 'Puts', price: 'Prix', em: 'Expected move ±1σ (jour, puis {n} jours)',
+      cur: 'Le régime selon le prix',
+      curC: 'Gamma net des dealers si le prix bougeait. Au-dessus de zéro ils freinent les mouvements, en dessous ils les amplifient.',
+      damp: 'Amorti', ampl: 'Amplifié',
+      strike: 'Strike', gCall: 'Gamma calls', gPut: 'Gamma puts', gNet: 'Gamma net', oi: 'Open interest calls / puts',
+      read: 'Comment lire les niveaux',
+      r1: ['Gamma positif', 'Les teneurs de marché se couvrent à contre-courant : le prix a tendance à osciller entre les murs.'],
+      r2: ['Gamma négatif', 'Leur couverture va dans le sens du mouvement : les mouvements s’accélèrent et la volatilité augmente.'],
+      r3: ['Call wall', 'Strike où le gamma des calls est élevé ou maximal : il freine souvent la hausse tant qu’il n’est pas franchi.'],
+      r4: ['Put wall', 'Strike où le gamma des puts est élevé ou maximal : il attire le prix près de l’échéance et amortit les baisses en régime positif.'],
+      lkT: 'Niveaux réservés à l’offre Elite', lkB: 'Débloquer avec Elite', lkS: 'Les chiffres et graphiques de cette analyse sont réservés aux abonnés Elite.',
+      disc: 'Cette analyse est fournie à titre indicatif. Elle ne constitue pas un conseil de PLEROMA sur l’évolution future de l’actif étudié. Il s’agit d’un outil d’aide à la décision. En tout état de cause, il vous appartient de procéder à une évaluation indépendante. En délivrant cette analyse, PLEROMA n’agit pas en tant que conseil.'
+    },
+    en: {
+      upd: 'Updated {d}', und: 'Future {u}', exps: 'Expiries: {e}',
+      take: 'Dealers are in {r} gamma as long as price holds above {f}. The call wall is at {c} and the put wall at {p}.',
+      takeNeg: 'Dealers are in {r} gamma: below {f}, their hedging amplifies moves. The call wall is at {c} and the put wall at {p}.',
+      pos: 'positive', neg: 'negative', Pos: 'Positive', Neg: 'Negative',
+      ref: 'Reference price', refD: 'at export time',
+      reg: 'Gamma regime', regD: 'dealers’ net gamma at current price',
+      flip: 'Gamma flip', flipD: 'below this price, the regime turns negative', flipNone: 'no zero crossing nearby',
+      cw: 'Call wall', cwD: 'largest call concentration',
+      pw: 'Put wall', pwD: 'largest put concentration',
+      pw2: 'Put wall below price', pw2D: 'largest put concentration below price',
+      net: 'Total net GEX', netD: 'calls − puts, futures contracts per 1%',
+      gc: 'Total call GEX', gcD: 'gamma of all calls',
+      gp: 'Total put GEX', gpD: 'gamma of all puts',
+      emD: 'Daily expected move (±1σ)', emW: '{n}-day expected move (±1σ)', emDD: 'about a 68% chance of staying inside', emWD: '{c} expiry',
+      lad: 'Price levels: where the walls are',
+      ladC: 'Each row is a strike. Call gamma on the right, put gamma on the left. The longer the bar, the more price tends to react at that level.',
+      calls: 'Calls', puts: 'Puts', price: 'Price', em: 'Expected move ±1σ (day, then {n} days)',
+      cur: 'Regime by price',
+      curC: 'Dealers’ net gamma if price moved. Above zero they dampen moves, below zero they amplify them.',
+      damp: 'Dampened', ampl: 'Amplified',
+      strike: 'Strike', gCall: 'Call gamma', gPut: 'Put gamma', gNet: 'Net gamma', oi: 'Open interest calls / puts',
+      read: 'How to read the levels',
+      r1: ['Positive gamma', 'Market makers hedge against the move: price tends to oscillate between the walls.'],
+      r2: ['Negative gamma', 'Their hedging follows the move: moves accelerate and volatility rises.'],
+      r3: ['Call wall', 'Strike where call gamma is high or at its maximum: it often caps upside until it breaks.'],
+      r4: ['Put wall', 'Strike where put gamma is high or at its maximum: it pulls price near expiry and cushions drops in a positive regime.'],
+      lkT: 'Levels reserved for the Elite plan', lkB: 'Unlock with Elite', lkS: 'The figures and charts in this analysis are reserved for Elite subscribers.',
+      disc: 'This analysis is provided for information only. It does not constitute advice from PLEROMA on the future performance of the asset studied. It is a decision-support tool. In any event, it is your responsibility to carry out an independent assessment. By providing this analysis, PLEROMA does not act as an adviser.'
+    }
+  };
+  const C = {bg: '#0d0f15', panel: '#12141c', line: '#1f2230', line2: '#2a2e3e', text: '#e8e8ec', mute: '#8a8d99', dim: '#5d6070',
+    vio: '#9446e0', vio2: '#b07cf0', up: '#4cc38a', down: '#e0645c', flip: '#5aa9e6'};
+  const css = `
+.gxp{--v:${C.vio};color:${C.text};font-family:Inter,system-ui,sans-serif;display:grid;gap:18px}
+.gxp *{box-sizing:border-box}
+.gxp .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.gxp .hd h2{font:300 clamp(28px,3.6vw,40px)/1.05 Jost,Inter,sans-serif;margin:0}
+.gxp .hd .m{color:${C.mute};font-size:13px;display:flex;gap:6px 14px;flex-wrap:wrap}
+.gxp .tk{margin:0;font-size:17px;line-height:1.55;color:${C.text}}
+.gxp .tk b{font-weight:600}
+.gxp .tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.gxp .t{border:1px solid rgba(148,70,224,.45);border-radius:14px;background:${C.panel};padding:14px 16px;box-shadow:0 0 0 1px rgba(148,70,224,.12),0 10px 34px -18px rgba(148,70,224,.6)}
+.gxp .t .l{font-size:12.5px;color:${C.mute}}
+.gxp .t .v{font:400 26px/1.2 Jost,Inter,sans-serif;margin-top:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gxp .t .d{font-size:12px;color:${C.dim};margin-top:2px}
+.gxp .t.up .v{color:${C.up}}.gxp .t.dn .v{color:${C.down}}.gxp .t.fl .v{color:${C.flip}}
+.gxp .cd{border:1px solid rgba(148,70,224,.45);border-radius:16px;background:${C.panel};padding:18px;box-shadow:0 0 0 1px rgba(148,70,224,.12),0 14px 40px -20px rgba(148,70,224,.6)}
+.gxp .cd h3{font-size:17px;font-weight:600;margin:0}
+.gxp .cd .c{color:${C.mute};font-size:14px;margin:4px 0 12px;max-width:85ch;line-height:1.5}
+.gxp .lg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:${C.mute};margin-bottom:8px}
+.gxp .lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.gxp .lg i.ln{height:2px;width:14px;vertical-align:3px}
+.gxp .ch{position:relative;width:100%}
+.gxp .ch svg{display:block;width:100%;overflow:visible}
+.gxp .tip{position:absolute;pointer-events:none;background:#171a24;border:1px solid ${C.line2};border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;white-space:nowrap;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.gxp .rd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:10px}
+.gxp .rd div{border-left:3px solid var(--v);padding:2px 0 2px 12px}
+.gxp .rd b{display:block;font-weight:600;margin-bottom:2px;font-size:14px}
+.gxp .rd p{margin:0;color:${C.mute};font-size:13.5px;line-height:1.5}
+.gxp .ds{color:${C.mute};font-size:12.5px;line-height:1.6;margin:4px 0 0;font-style:italic;max-width:110ch}
+.gxp .tw{position:relative;display:grid;gap:12px}
+.gxp.lock .t .v,.gxp.lock .tk b,.gxp.lock .ch{filter:blur(8px);user-select:none;pointer-events:none}
+.gxp .lk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:3;padding:16px;background:radial-gradient(ellipse at center,rgba(13,15,21,.82),rgba(13,15,21,.25) 70%);border-radius:16px}
+.gxp .lk>div{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.gxp .lk b{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.gxp .lk b svg{width:16px;height:16px;color:${C.vio2}}
+.gxp .lk a,.gxp .bn a{display:inline-flex;align-items:center;gap:8px;background:${C.vio};color:#fff;font-weight:600;font-size:14px;padding:11px 18px;border-radius:10px;text-decoration:none;box-shadow:0 6px 22px rgba(148,70,224,.45);white-space:nowrap}
+.gxp .lk a:hover,.gxp .bn a:hover{background:#a35bf0}
+.gxp .bn{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;border:1px solid ${C.vio};border-radius:14px;padding:14px 18px;background:rgba(148,70,224,.12)}
+.gxp .bn span{font-size:14.5px;display:flex;align-items:center;gap:10px}
+.gxp .bn svg{width:18px;height:18px;color:${C.vio2};flex:none}
+@media(max-width:560px){.gxp .tl{grid-template-columns:1fr 1fr;gap:10px}.gxp .t{padding:12px}.gxp .t .v{font-size:20px;white-space:normal}.gxp .t .d{display:none}.gxp .tk{font-size:15.5px}}`;
+  const NS = 'http://www.w3.org/2000/svg';
+  const E = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const S = (tag, at, text) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; return e; };
+
+  const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+  function render(root, d, lang, opt) {
+    const t = T[lang === 'en' ? 'en' : 'fr'];
+    const locked = !!(opt && opt.locked), href = (opt && opt.href) || '#offres';
+    const cta = (txt) => { const a = E('a', '', txt || t.lkB); a.href = href; return a; };
+    const lockOver = (host) => { const o = E('div', 'lk'), i = E('div'), b = E('b'); b.innerHTML = LOCK; b.appendChild(document.createTextNode(t.lkT)); i.appendChild(b); i.appendChild(cta()); o.appendChild(i); host.appendChild(o); };
+    if (!document.getElementById('gxp-css')) { const st = E('style'); st.id = 'gxp-css'; st.textContent = css; document.head.appendChild(st); }
+    const loc = lang === 'en' ? 'en-US' : 'fr-FR', dec = d.dec || 0;
+    const f = (v, dd) => (v == null || isNaN(v) ? '—' : Number(v).toLocaleString(loc, {minimumFractionDigits: dd == null ? dec : dd, maximumFractionDigits: dd == null ? dec : dd}));
+    const fi = v => f(v == null ? v : Math.round(v) || 0, 0);
+    root.textContent = '';
+    if (root._ro) root._ro.disconnect();
+    const w = E('div', 'gxp' + (locked ? ' lock' : '')); root.appendChild(w);
+
+    // lecture (en premier)
+    const c3 = E('section', 'cd'); w.appendChild(c3);
+    c3.appendChild(E('h3', '', t.read));
+    const rd = E('div', 'rd'); c3.appendChild(rd);
+    [t.r1, t.r2, t.r3, t.r4].forEach(([a, b]) => { const x = E('div'); x.appendChild(E('b', '', a)); x.appendChild(E('p', '', b)); rd.appendChild(x); });
+    if (locked) { const bn = E('div', 'bn'), sp = E('span'); sp.innerHTML = LOCK; sp.appendChild(document.createTextNode(t.lkS)); bn.appendChild(sp); bn.appendChild(cta()); w.appendChild(bn); }
+
+    const hd = E('div', 'hd'); w.appendChild(hd);
+    hd.appendChild(E('h2', '', d.label || d.asset || 'Gamma exposure'));
+    const m = E('div', 'm'); hd.appendChild(m);
+    if (d.postedAt) m.appendChild(E('span', '', t.upd.replace('{d}', new Date(d.postedAt).toLocaleDateString(loc, {day: 'numeric', month: 'long', year: 'numeric'}))));
+    if (d.und && !locked) m.appendChild(E('span', '', t.und.replace('{u}', d.und)));
+    if (d.near && d.near.length && !locked) m.appendChild(E('span', '', t.exps.replace('{e}', d.near.join(', ').replace(/ j\)/g, lang === 'en' ? ' d)' : ' j)'))));
+
+    const pos = d.regime !== 'neg';
