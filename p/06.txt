@@ -1,4 +1,4 @@
-n; }
+inuer.', 'err'); return; }
     if (firstErr && firstErr.err && firstErr.err.code === 'rate_limited') { shots.forEach(sh => { if (!sh.ok) sh.p = null; }); msg('Trop de demandes à Claude, réessaie dans un instant.', 'err'); return; }
     const raw = [], tzs = [], fails = [];
     out.forEach((o, i) => { if (o.err) fails.push(i + 1); else { o.events.forEach(e => raw.push(e)); if (o.tz) tzs.push(o.tz); } });
@@ -688,4 +688,4 @@ Reply with JSON only: {"date":"YYYY-MM-DD (date of the decision)","now":{"fr":["
       const sample = await getSample(true);
       wait('Claude lit les captures…');
       const blobs = await Promise.all(B.imgs.map(x => toJpegB(x.file)));
-      const j = parseJ((await sample(decPrompt, {images: blobs, modelTier: 'default', cache: 
+      const j = parseJ((await sample(decPrompt, {images: blobs, modelTi
