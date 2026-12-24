@@ -1,4 +1,8 @@
-ld(grid);
+= null ? +r[2] : +r[1]]).filter(r => isFinite(r[1]));
+    if (D.length > 20) {
+      const c3 = E('div', 'prc'); w.appendChild(c3);
+      c3.appendChild(E('h3', 'prsh', t.st.t)); c3.appendChild(E('p', 'prss', t.st.s.replace('{y}', D[0][0].slice(0, 4))));
+      const grid = E('div', 'prst'); c3.appendChild(grid);
       const pct = x => x.toLocaleString(loc, {maximumFractionDigits: 1}) + ' %';
       /* phrase avec le chiffre isolé (flouté dans l'aperçu verrouillé) */
       const sent = (tpl, key, val) => { const d = E('div', 'prse'), [a, b] = tpl.split(key); d.appendChild(document.createTextNode(a)); d.appendChild(E('span', 'bl', val)); d.appendChild(document.createTextNode(b || '')); return d; };
