@@ -1,4 +1,5 @@
-pct = x => x.toLocaleString(loc, {maximumFractionDigits: 1}) + ' %';
+ld(grid);
+      const pct = x => x.toLocaleString(loc, {maximumFractionDigits: 1}) + ' %';
       /* phrase avec le chiffre isolé (flouté dans l'aperçu verrouillé) */
       const sent = (tpl, key, val) => { const d = E('div', 'prse'), [a, b] = tpl.split(key); d.appendChild(document.createTextNode(a)); d.appendChild(E('span', 'bl', val)); d.appendChild(document.createTextNode(b || '')); return d; };
       /* même ordre en haut et en bas : +1 face à −1, +1,5 face à −1,5, +1,75 face à −2 */
