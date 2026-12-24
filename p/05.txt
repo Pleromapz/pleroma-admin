@@ -1,0 +1,688 @@
+    const tk = E('p', 'tk'); w.appendChild(tk);
+    const parts = (pos ? t.take : t.takeNeg).split(/(\{[rfcp]\})/);
+    parts.forEach(p => {
+      const map = {'{r}': [pos ? t.pos : t.neg, pos ? C.up : C.down], '{f}': [f(d.flip), C.flip], '{c}': [f(d.callWall), C.up], '{p}': [f(d.putWall), C.down]};
+      if (map[p]) { const b = E('b', '', map[p][0]); b.style.color = map[p][1]; tk.appendChild(b); } else tk.appendChild(document.createTextNode(p));
+    });
+
+    const tile = (grid, l, v, dsc, cls) => { const x = E('div', 't' + (cls ? ' ' + cls : '')); x.appendChild(E('div', 'l', l)); x.appendChild(E('div', 'v', v)); x.appendChild(E('div', 'd', dsc)); grid.appendChild(x); return x; };
+    const tw = E('div', 'tw'); w.appendChild(tw);
+    const g1 = E('div', 'tl'); tw.appendChild(g1);
+    tile(g1, t.ref, f(d.ref, Math.max(dec, 1)), t.refD);
+    tile(g1, t.reg, pos ? t.Pos : t.Neg, t.regD, pos ? 'up' : 'dn');
+    tile(g1, t.flip, f(d.flip), d.flip == null ? t.flipNone : t.flipD, 'fl');
+    tile(g1, t.cw, f(d.callWall), t.cwD, 'up');
+    tile(g1, t.pw, f(d.putWall), t.pwD, 'dn');
+    if (d.putWall2 != null) tile(g1, t.pw2, f(d.putWall2), t.pw2D, 'dn');
+    const g2 = E('div', 'tl'); tw.appendChild(g2);
+    tile(g2, t.net, fi(d.gexNet), t.netD, d.gexNet >= 0 ? 'up' : 'dn');
+    tile(g2, t.gc, fi(d.gexCall), t.gcD, 'up');
+    tile(g2, t.gp, fi(d.gexPut), t.gpD, 'dn');
+    tile(g2, t.emD, f(d.dayLow) + ' – ' + f(d.dayHigh), t.emDD);
+    if (d.weekLow != null) tile(g2, t.emW.replace('{n}', d.weekDte), f(d.weekLow) + ' – ' + f(d.weekHigh), t.emWD.replace('{c}', d.weekCode || ''));
+
+    // échelle des niveaux
+    const c1 = E('section', 'cd'); w.appendChild(c1);
+    c1.appendChild(E('h3', '', t.lad)); c1.appendChild(E('p', 'c', t.ladC));
+    const lg = E('div', 'lg'); c1.appendChild(lg);
+    [[C.up, t.calls], [C.down, t.puts], [C.text, t.price, 1], [C.flip, t.flip, 1], ['rgba(148,70,224,.35)', t.em.replace('{n}', d.weekDte || 7)]].forEach(([col, lab, ln]) => {
+      const s = E('span'); const i = E('i', ln ? 'ln' : ''); i.style.background = col; s.appendChild(i); s.appendChild(document.createTextNode(lab)); lg.appendChild(s);
+    });
+    const ch1 = E('div', 'ch'); c1.appendChild(ch1);
+    if (locked) { c1.style.position = 'relative'; lockOver(c1); }
+    // courbe
+    const c2 = E('section', 'cd'); w.appendChild(c2);
+    c2.appendChild(E('h3', '', t.cur)); c2.appendChild(E('p', 'c', t.curC));
+    const ch2 = E('div', 'ch'); c2.appendChild(ch2);
+    if (locked) { c2.style.position = 'relative'; lockOver(c2); }
+    w.appendChild(E('p', 'ds', t.disc));
+
+    const tipOf = el => { let x = el.querySelector('.tip'); if (!x) { x = E('div', 'tip'); x.hidden = true; el.appendChild(x); } return x; };
+    const showTip = (el, x, px, py, lines) => {
+      x.textContent = ''; lines.forEach((l, i) => { const r = E('div'); if (i === 0) { const b = E('b', '', l); r.appendChild(b); } else r.textContent = l; x.appendChild(r); });
+      x.hidden = false; const W = el.clientWidth, tw = x.offsetWidth; x.style.left = Math.max(0, Math.min(W - tw, px + 14)) + 'px'; x.style.top = Math.max(0, py - 10) + 'px';
+    };
+
+    function drawLadder() {
+      const el = ch1; const W = el.clientWidth; if (!W) return;
+      el.textContent = '';
+      const levels = [d.ref, d.flip, d.callWall, d.putWall, d.putWall2, d.dayLow, d.dayHigh].filter(v => v != null);
+      const wl = d.weekLow != null ? d.weekLow : d.ref * .97, wh = d.weekHigh != null ? d.weekHigh : d.ref * 1.03;
+      let lo = Math.min(...levels, wl), hi = Math.max(...levels, wh);
+      const pad = (hi - lo) * .06; lo -= pad; hi += pad;
+      const rows = d.profile.filter(r => r[0] >= lo && r[0] <= hi);
+      const step = rows.length > 1 ? Math.min(...rows.slice(1).map((r, i) => r[0] - rows[i][0])) : 1;
+      const narrow = W < 560;
+      const nRows = Math.max(1, Math.round((hi - lo) / step));
+      const rowH = Math.max(3, Math.min(14, 640 / nRows));
+      const mg = {t: 18, r: narrow ? 84 : 120, b: 10, l: narrow ? 46 : 58};
+      const H = Math.max(360, nRows * rowH + mg.t + mg.b);
+      const svg = S('svg', {viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': t.lad}); el.appendChild(svg);
+      const y = v => mg.t + (hi - v) / (hi - lo) * (H - mg.t - mg.b);
+      const cx = mg.l + (W - mg.l - mg.r) * .45;
+      const mx = Math.max(1, ...rows.map(r => Math.max(r[1], r[2])));
+      const xs = v => v / mx * Math.min(cx - mg.l, W - mg.r - cx);
+      const band = (a, b, op) => svg.appendChild(S('rect', {x: mg.l, width: W - mg.l - mg.r, y: y(Math.min(hi, b)), height: Math.max(0, y(Math.max(lo, a)) - y(Math.min(hi, b))), fill: C.vio, 'fill-opacity': op}));
+      if (d.weekLow != null) band(d.weekLow, d.weekHigh, .08);
+      band(d.dayLow, d.dayHigh, .16);
+      // graduations
+      const nice = (() => { const raw = (hi - lo) / 8, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= raw); })();
+      for (let v = Math.ceil(lo / nice) * nice; v <= hi; v += nice) {
+        svg.appendChild(S('line', {x1: mg.l, x2: W - mg.r, y1: y(v), y2: y(v), stroke: C.line}));
+        svg.appendChild(S('text', {x: mg.l - 8, y: y(v) + 4, 'text-anchor': 'end', fill: C.mute, 'font-size': 11, 'font-family': 'Inter'}, f(v)));
+      }
+      svg.appendChild(S('line', {x1: cx, x2: cx, y1: mg.t, y2: H - mg.b, stroke: C.line2}));
+      const bh = Math.max(1.5, rowH * .72);
+      rows.forEach(r => {
+        if (r[1]) svg.appendChild(S('rect', {x: cx, y: y(r[0]) - bh / 2, width: xs(r[1]), height: bh, rx: 1.5, fill: C.up}));
+        if (r[2]) svg.appendChild(S('rect', {x: cx - xs(r[2]), y: y(r[0]) - bh / 2, width: xs(r[2]), height: bh, rx: 1.5, fill: C.down}));
+      });
+      const lines = [[d.callWall, t.cw + ' ' + f(d.callWall), C.up, '6 3'], [d.putWall, t.pw + ' ' + f(d.putWall), C.down, '6 3'],
+        [d.ref, t.price + ' ' + f(d.ref, Math.max(dec, 1)), C.text, null], [d.flip, 'Flip ' + f(d.flip), C.flip, null]];
+      if (d.putWall2 != null) lines.push([d.putWall2, t.pw + ' 2 ' + f(d.putWall2), C.down, '3 3']);
+      let last = -99;
+      lines.filter(l => l[0] != null).sort((a, b) => b[0] - a[0]).forEach(([v, lab, col, da]) => {
+        const yy = y(v);
+        const ln = S('line', {x1: mg.l, x2: W - mg.r + 4, y1: yy, y2: yy, stroke: col, 'stroke-width': da ? 1.3 : 2}); if (da) ln.setAttribute('stroke-dasharray', da); svg.appendChild(ln);
+        const ty = Math.max(yy + 4, last + 14); last = ty;
+        svg.appendChild(S('text', {x: W - mg.r + 8, y: ty, fill: col, 'font-size': narrow ? 10.5 : 11.5, 'font-weight': 600, 'font-family': 'Inter'}, lab));
+      });
+      svg.appendChild(S('text', {x: cx + 6, y: mg.t - 5, fill: C.mute, 'font-size': 11, 'font-family': 'Inter'}, t.calls + ' →'));
+      svg.appendChild(S('text', {x: cx - 6, y: mg.t - 5, 'text-anchor': 'end', fill: C.mute, 'font-size': 11, 'font-family': 'Inter'}, '← ' + t.puts));
+      const tip = tipOf(el);
+      const hit = S('rect', {x: mg.l, y: mg.t, width: W - mg.l - mg.r, height: H - mg.t - mg.b, fill: 'transparent'}); svg.appendChild(hit);
+      hit.addEventListener('mousemove', ev => {
+        const b = el.getBoundingClientRect(), py = ev.clientY - b.top, v = hi - (py - mg.t) / (H - mg.t - mg.b) * (hi - lo);
+        const r = rows.reduce((a, x) => (Math.abs(x[0] - v) < Math.abs(a[0] - v) ? x : a), rows[0]); if (!r) return;
+        showTip(el, tip, ev.clientX - b.left, py, [t.strike + ' ' + f(r[0]), t.gCall + ' : ' + fi(r[1]), t.gPut + ' : ' + fi(r[2]), t.gNet + ' : ' + fi(r[1] - r[2]), t.oi + ' : ' + fi(r[3]) + ' / ' + fi(r[4])]);
+      });
+      hit.addEventListener('mouseleave', () => { tip.hidden = true; });
+    }
+
+    function drawCurve() {
+      const el = ch2; const W = el.clientWidth; if (!W) return;
+      el.textContent = '';
+      const pts = d.curve, H = 300, mg = {t: 22, r: 14, b: 28, l: 54};
+      const x0 = pts[0][0], x1 = pts[pts.length - 1][0];
+      let y0 = Math.min(0, ...pts.map(p => p[1])), y1 = Math.max(0, ...pts.map(p => p[1])); const py = (y1 - y0) * .08; y0 -= py; y1 += py;
+      const X = v => mg.l + (v - x0) / (x1 - x0) * (W - mg.l - mg.r), Y = v => mg.t + (y1 - v) / (y1 - y0) * (H - mg.t - mg.b);
+      const svg = S('svg', {viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': t.cur}); el.appendChild(svg);
+      const nice = r => { const p = Math.pow(10, Math.floor(Math.log10(r))); return [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= r); };
+      const sy = nice((y1 - y0) / 5); for (let v = Math.ceil(y0 / sy) * sy; v <= y1; v += sy) { svg.appendChild(S('line', {x1: mg.l, x2: W - mg.r, y1: Y(v), y2: Y(v), stroke: C.line})); svg.appendChild(S('text', {x: mg.l - 8, y: Y(v) + 4, 'text-anchor': 'end', fill: C.mute, 'font-size': 11, 'font-family': 'Inter'}, fi(v))); }
+      const sx = nice((x1 - x0) / Math.max(3, Math.floor(W / 110))); for (let v = Math.ceil(x0 / sx) * sx; v <= x1; v += sx) svg.appendChild(S('text', {x: X(v), y: H - 8, 'text-anchor': 'middle', fill: C.mute, 'font-size': 11, 'font-family': 'Inter'}, f(v)));
+      const area = sgn => 'M' + X(x0) + ',' + Y(0) + pts.map(p => 'L' + X(p[0]).toFixed(1) + ',' + Y(sgn > 0 ? Math.max(0, p[1]) : Math.min(0, p[1])).toFixed(1)).join('') + 'L' + X(x1) + ',' + Y(0) + 'Z';
+      svg.appendChild(S('path', {d: area(1), fill: C.up, 'fill-opacity': .16}));
+      svg.appendChild(S('path', {d: area(-1), fill: C.down, 'fill-opacity': .16}));
+      svg.appendChild(S('line', {x1: mg.l, x2: W - mg.r, y1: Y(0), y2: Y(0), stroke: C.mute, 'stroke-opacity': .6}));
+      svg.appendChild(S('path', {d: 'M' + pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('L'), fill: 'none', stroke: C.vio2, 'stroke-width': 2.2}));
+      const mark = (v, lab, col, right) => { if (v == null || v < x0 || v > x1) return; svg.appendChild(S('line', {x1: X(v), x2: X(v), y1: mg.t, y2: H - mg.b, stroke: col, 'stroke-dasharray': '4 3'})); svg.appendChild(S('text', {x: X(v) + (right ? 5 : -5), y: mg.t - 6, 'text-anchor': right ? 'start' : 'end', fill: col, 'font-size': 11.5, 'font-weight': 600, 'font-family': 'Inter'}, lab)); };
+      mark(d.flip, 'Flip ' + f(d.flip), C.flip, false);
+      mark(d.ref, t.price + ' ' + f(d.ref, Math.max(dec, 1)), C.text, true);
+      svg.appendChild(S('text', {x: W - mg.r - 4, y: Y(0) - 7, 'text-anchor': 'end', fill: C.up, 'font-size': 11, 'font-family': 'Inter'}, t.damp));
+      svg.appendChild(S('text', {x: mg.l + 6, y: Y(0) + 16, fill: C.down, 'font-size': 11, 'font-family': 'Inter'}, t.ampl));
+      const dot = S('circle', {r: 4, fill: C.vio2, style: 'display:none'}); svg.appendChild(dot);
+      const tip = tipOf(el);
+      const hit = S('rect', {x: mg.l, y: mg.t, width: W - mg.l - mg.r, height: H - mg.t - mg.b, fill: 'transparent'}); svg.appendChild(hit);
+      hit.addEventListener('mousemove', ev => {
+        const b = el.getBoundingClientRect(), px = ev.clientX - b.left, v = x0 + (px - mg.l) / (W - mg.l - mg.r) * (x1 - x0);
+        const p = pts.reduce((a, q) => (Math.abs(q[0] - v) < Math.abs(a[0] - v) ? q : a), pts[0]);
+        dot.setAttribute('cx', X(p[0])); dot.setAttribute('cy', Y(p[1])); dot.style.display = '';
+        showTip(el, tip, px, ev.clientY - b.top, [t.price + ' ' + f(p[0]), t.gNet + ' : ' + fi(p[1]), p[1] >= 0 ? t.damp : t.ampl]);
+      });
+      hit.addEventListener('mouseleave', () => { tip.hidden = true; dot.style.display = 'none'; });
+    }
+    let lastW = 0;
+    const redraw = () => { const W = w.clientWidth; if (W && W !== lastW) { lastW = W; drawLadder(); drawCurve(); } };
+    if (typeof ResizeObserver !== 'undefined') { root._ro = new ResizeObserver(redraw); root._ro.observe(w); }
+    requestAnimationFrame(redraw);
+  }
+  return {render};
+})();
+
+/* ---------- Gamma Exposure : Excel -> rendu Pleroma -> post dans l'espace membre (table gex_posts) ---------- */
+(() => {
+  const G = {rows: null, data: null, posted: {}};
+  /* lecteur Excel chargé seulement quand on ouvre Gamma Exposure (il ne ralentit plus le reste de l'outil) */
+  let xlsxP = null;
+  const xlsxLib = () => (typeof XLSX !== 'undefined' ? Promise.resolve() : (xlsxP = xlsxP || new Promise((ok, ko) => {
+    const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    sc.onload = ok; sc.onerror = () => { xlsxP = null; ko(); }; document.head.appendChild(sc);
+  })));
+  const box = $('gxMsg');
+  const msg = (t, kind) => { box.textContent = t || ''; box.className = 'vmsg' + (kind === 'err' ? ' err' : ''); };
+  const pct = v => { const n = parseFloat(String(v || '').replace(',', '.').replace(/[^\d.]/g, '')); return n > 0 && n < 400 ? n : null; };
+  const IVK = 'pleroma-gex-iv';
+  const ivMem = () => { try { return JSON.parse(localStorage.getItem(IVK) || '{}'); } catch (e) { return {}; } };
+  const sel = $('gxAsset');
+  Object.entries(ASSETS).forEach(([k, a]) => { const o = document.createElement('option'); o.value = k; o.textContent = a[0]; sel.appendChild(o); });
+  const fmtD = s => new Date(s).toLocaleString('fr-FR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+
+  function drawLive() {
+    const el = $('gxLive'); el.textContent = '';
+    const ks = Object.keys(G.posted);
+    const head = document.createElement('span'); head.textContent = ks.length ? 'En ligne :' : 'Aucun rendu en ligne pour le moment.'; head.style.border = '0'; el.appendChild(head);
+    ks.forEach(k => { const s = document.createElement('span'); const b = document.createElement('b'); b.textContent = G.posted[k].label; s.appendChild(b); s.appendChild(document.createTextNode('posté le ' + fmtD(G.posted[k].posted_at))); el.appendChild(s); });
+  }
+  async function loadLive() {
+    try { const r = await sql('select asset, label, posted_at from public.gex_posts order by label'); G.posted = {}; r.forEach(x => { G.posted[x.asset] = x; }); drawLive(); info(); }
+    catch (e) { $('gxLive').textContent = ''; msg(errText(e, false), 'err'); }
+  }
+  window.loadGex = () => { xlsxLib().catch(() => {}); loadLive(); };
+
+  function info() {
+    if (!G.data) return;
+    const a = sel.value, p = G.posted[a];
+    $('gxInfo').textContent = 'Aperçu ' + ASSETS[a][0] + (p ? ' · remplacera le rendu posté le ' + fmtD(p.posted_at) : ' · premier rendu pour cet actif');
+  }
+  function ready() {
+    const ok = !!sel.value;
+    $('gxDrop').classList.toggle('off', !ok);
+    return ok;
+  }
+  const ivOk = () => pct($('gxIvD').value) && pct($('gxIvW').value);
+  function compute() {
+    if (!G.rows || !ready()) return;
+    /* les volatilités sont lues dans l'Excel : les cases restent cachées, sauf celle qui manque si la lecture a échoué */
+    ['gxIvD', 'gxIvW'].forEach(id => { if (!pct($(id).value)) $(id).closest('label').style.display = ''; });
+    if (!ivOk()) { msg('Je n’ai pas pu lire une des deux volatilités dans l’Excel. Écris-la dans la case qui vient d’apparaître : l’aperçu s’affichera aussitôt.', 'err'); return; }
+    try {
+      const d = GexCalc.compute(G.rows, pct($('gxIvD').value), pct($('gxIvW').value));
+      d.asset = sel.value; d.label = ASSETS[sel.value][0]; d.postedAt = new Date().toISOString();
+      G.data = d;
+      $('gxPrev').classList.add('on'); $('gxAct').classList.add('on'); $('gxDrop').style.display = 'none';
+      PleromaGex.render($('gxPrev'), d, 'fr'); info(); msg('');
+    } catch (e) { G.data = null; msg('Je n’arrive pas à lire cet Excel : ' + (e.message || e) + '.', 'err'); }
+  }
+  sel.addEventListener('change', () => { ready(); if (G.rows) compute(); });
+  ['gxIvD', 'gxIvW'].forEach(id => $(id).addEventListener('input', () => {
+    if (sel.value) { const all = ivMem(); all[sel.value] = {d: $('gxIvD').value, w: $('gxIvW').value}; try { localStorage.setItem(IVK, JSON.stringify(all)); } catch (e) {} }
+    $(id + 's').textContent = 'corrigée à la main';
+    if (G.rows) compute();
+  }));
+
+  /* images de l'Excel, rangées par onglet (un .xlsx est un zip : classeur -> feuille -> dessin -> images) */
+  function sheetImages(buf) {
+    const z = XLSX.CFB.read(new Uint8Array(buf), {type: 'array'});
+    const txt = path => { const f = XLSX.CFB.find(z, path); return f ? new TextDecoder().decode(f.content) : ''; };
+    const rels = path => { const m = {}; txt(path).replace(/<Relationship\b[^>]*>/g, r => { const id = /Id="([^"]+)"/.exec(r), tg = /Target="([^"]+)"/.exec(r); if (id && tg) m[id[1]] = tg[1]; return r; }); return m; };
+    const join = (dir, t) => { if (t.startsWith('/')) return t; const parts = (dir + '/' + t).split('/'), out = []; parts.forEach(x => { if (x === '..') out.pop(); else if (x && x !== '.') out.push(x); }); return '/' + out.join('/'); };
+    const wbRels = rels('/xl/_rels/workbook.xml.rels'), res = {};
+    txt('/xl/workbook.xml').replace(/<sheet\b[^>]*>/g, tag => {
+      const name = /name="([^"]+)"/.exec(tag), rid = /r:id="([^"]+)"/.exec(tag);
+      if (!name || !rid || !wbRels[rid[1]]) return tag;
+      const sheet = join('/xl', wbRels[rid[1]]), sdir = sheet.replace(/\/[^/]+$/, ''), sfile = sheet.split('/').pop();
+      const imgs = [];
+      Object.values(rels(sdir + '/_rels/' + sfile + '.rels')).filter(t => /drawing/i.test(t)).forEach(dt => {
+        const dp = join(sdir, dt), ddir = dp.replace(/\/[^/]+$/, ''), dfile = dp.split('/').pop();
+        const dr = rels(ddir + '/_rels/' + dfile + '.rels'), order = [];
+        txt(dp).replace(/r:embed="([^"]+)"/g, (m0, id) => { order.push(id); return m0; });
+        (order.length ? order : Object.keys(dr)).forEach(id => { const ip = dr[id] && join(ddir, dr[id]); const f = ip && XLSX.CFB.find(z, ip); if (f && /\.(png|jpe?g)$/i.test(ip)) imgs.push(new Blob([f.content], {type: /png$/i.test(ip) ? 'image/png' : 'image/jpeg'})); });
+      });
+      res[name[1].replace(/&amp;/g, '&')] = imgs; return tag;
+    });
+    return res;
+  }
+  /* image -> PNG au format accepté par Claude ; crop = part gauche de la capture (calls, IV et strikes) lue en pleine résolution */
+  async function toPng(blob, cropLeft) {
+    const url = URL.createObjectURL(blob);
+    try {
+      const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+      const sw = cropLeft ? Math.round(img.width * cropLeft) : img.width, sh = img.height;
+      const k = Math.min(1, 1568 / Math.max(sw, sh)), c = document.createElement('canvas');
+      c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+      c.getContext('2d').drawImage(img, 0, 0, sw, sh, 0, 0, c.width, c.height);
+      return await new Promise(r => c.toBlob(r, 'image/png'));
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function readIv(buf) {
+    let byName;
+    try { byName = sheetImages(buf); } catch (e) { return {err: 'images'}; }
+    const names = Object.keys(byName);
+    const dte = names.find(n => /0\s*dte/i.test(n)), term = names.find(n => /vol/i.test(n));
+    const dImgs = dte ? byName[dte] : [], tImgs = term ? byName[term] : [];
+    if (!dImgs.length && !tImgs.length) return {err: 'none'};
+    const sample = await claude.use('sample');
+    if (!sample) return {err: 'claude'};
+    const lim = await sample.limits().catch(() => ({}));
+    if (!lim.images) return {err: 'claude'};
+    const imgs = [];
+    for (const b of dImgs.slice(0, 3)) imgs.push(await toPng(b, .52));
+    for (const b of tImgs.slice(0, 1)) imgs.push(await toPng(b, 0));
+    const nd = Math.min(3, dImgs.length), nt = Math.min(1, tImgs.length);
+    const prompt = `You read implied volatility from screenshots taken from an options Excel export. ` +
+      (nd ? `Images 1 to ${nd} are option chain screenshots (TradingView) for the same-day expiry (0 DTE), cropped to the calls side: columns include Delta, IV and, on the right, Strike; a badge near the strike column shows the underlying future price. ` : '') +
+      (nt ? `Image ${nd + 1} is a term structure volatility chart: each point is an expiry (label like OGF7), the "Settle" series is the blue line with round markers, read its values on the left axis. ` : '') +
+      `Tasks: 1) iv0dte = the at-the-money implied volatility of the 0 DTE expiry in percent: the IV on the row whose strike is closest to the underlying price in the badge (if no badge, the row whose call delta is closest to 0.50). ` +
+      `2) ivFront = on the term structure chart, the Settle volatility of the first (nearest) expiry point, in percent, read as precisely as possible against the axis; frontCode = its label. ` +
+      `Use null for anything not visible. Reply with JSON only: {"iv0dte": number|null, "ivFront": number|null, "frontCode": string|null}`;
+    try {
+      const res = await sample(prompt, {images: imgs, modelTier: 'complex', cache: false});
+      const m = (res.text || '').match(/\{[\s\S]*\}/); if (!m) return {err: 'read'};
+      const d = JSON.parse(m[0]);
+      return {d: pct(d.iv0dte), w: pct(d.ivFront), code: d.frontCode || null};
+    } catch (e) { return {err: e && e.code === 'not_granted' ? 'grant' : e && e.code === 'rate_limited' ? 'rate' : 'read'}; }
+  }
+
+  async function readFile(f) {
+    if (!f) return;
+    if (!ready()) { msg('Choisis d’abord l’actif.', 'err'); return; }
+    msg('Lecture de l’Excel…');
+    try { await xlsxLib(); } catch (e) { msg('Le lecteur Excel ne s’est pas chargé. Vérifie ta connexion et réessaie.', 'err'); return; }
+    try {
+      const buf = await f.arrayBuffer();
+      const wb = XLSX.read(buf, {type: 'array'});
+      const find = re => wb.SheetNames.find(n => re.test(n));
+      const so = find(/oi\s*matrix/i), sg = find(/gamma/i);
+      if (!so || !sg) { msg('Il manque un onglet : il faut « OI Matrix » et « OI Gamma (1%) ».', 'err'); return; }
+      const rows = {oi: XLSX.utils.sheet_to_json(wb.Sheets[so], {header: 1, raw: true, defval: null}), gamma: XLSX.utils.sheet_to_json(wb.Sheets[sg], {header: 1, raw: true, defval: null})};
+      G.rows = k => rows[k]; G.file = f.name; G.buf = buf;
+    } catch (e) { msg('Je n’arrive pas à ouvrir ce fichier. Vérifie que c’est bien un .xlsx.', 'err'); return; }
+    msg('Claude lit la volatilité implicite sur les captures de l’Excel…');
+    $('gxIvD').value = ''; $('gxIvW').value = '';
+    const iv = await readIv(G.buf);
+    const mem = ivMem()[sel.value] || {};
+    const fmt = v => String(v).replace('.', ',');
+    if (iv.d) { $('gxIvD').value = fmt(iv.d); $('gxIvDs').textContent = 'lue sur les captures 0DTE'; }
+    else if (mem.d) { $('gxIvD').value = mem.d; $('gxIvDs').textContent = 'non lue : dernière valeur utilisée, à vérifier'; }
+    if (iv.w) { $('gxIvW').value = fmt(iv.w); $('gxIvWs').textContent = 'lue sur la structure de volatilité' + (iv.code ? ' (' + iv.code + ')' : ''); }
+    else if (mem.w) { $('gxIvW').value = mem.w; $('gxIvWs').textContent = 'non lue : dernière valeur utilisée, à vérifier'; }
+    if (iv.d || iv.w) { const all = ivMem(); all[sel.value] = {d: $('gxIvD').value, w: $('gxIvW').value}; try { localStorage.setItem(IVK, JSON.stringify(all)); } catch (e) {} }
+    compute();
+    if (iv.err && G.data) msg(({grant: 'Autorise l’accès à Claude pour lire la volatilité automatiquement. ', rate: 'Trop de demandes à Claude, réessaie dans un instant. ', claude: 'La lecture par Claude n’est pas disponible ici. ', none: 'L’Excel ne contient pas les captures 0DTE ni la structure de volatilité. '}[iv.err] || 'Je n’ai pas pu lire la volatilité sur les captures. ') + 'J’ai repris les dernières valeurs utilisées pour cet actif.', 'err');
+  }
+  $('gxFile').addEventListener('change', e => { readFile(e.target.files[0]); e.target.value = ''; });
+  const drop = $('gxDrop');
+  drop.addEventListener('click', e => { if (!ready()) { e.preventDefault(); msg('Choisis d’abord l’actif.', 'err'); } });
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => readFile(e.dataTransfer.files[0]));
+
+  function reset() {
+    ['gxIvD', 'gxIvW'].forEach(id => { $(id).closest('label').style.display = 'none'; });
+    G.rows = null; G.data = null; $('gxPrev').textContent = ''; $('gxPrev').classList.remove('on'); $('gxAct').classList.remove('on');
+    $('gxDrop').style.display = ''; msg(''); $('gxPost').disabled = false; $('gxPost').textContent = 'Poster';
+  }
+  $('gxNew').addEventListener('click', () => { reset(); window.scrollTo(0, 0); });
+  $('gxRefresh').addEventListener('click', loadLive);
+  $('gxPost').addEventListener('click', async () => {
+    if (!G.data) return;
+    const b = $('gxPost'); b.disabled = true; b.textContent = 'Publication…';
+    const d = {...G.data}; delete d.postedAt;
+    try {
+      const r = await sql(`insert into public.gex_posts (asset, label, data, posted_at) values (${q(d.asset)}, ${q(d.label)}, ${q(JSON.stringify(d))}::jsonb, now())
+        on conflict (asset) do update set label = excluded.label, data = excluded.data, posted_at = excluded.posted_at returning asset, label, posted_at`);
+      if (r[0]) G.posted[r[0].asset] = r[0];
+      drawLive(); b.textContent = 'Posté ✓';
+      msg(d.label + ' est en ligne dans l’espace membre (Gamma exposure). Clique sur « Nouveau Excel » pour en faire un autre.');
+    } catch (e) { b.disabled = false; b.textContent = 'Poster'; msg(errText(e, true), 'err'); }
+  });
+  ready();
+})();
+
+/*ECONVIEW*/
+/* Pleroma : rendu du calendrier économique (identique dans l'outil de publication et sur le site).
+   PleromaEcon.render(conteneur, donnees, 'fr' | 'en', {edit, onChange})
+   donnees = {month:'2026-12', postedAt, events:[{day:'2026-12-16', t:'2026-12-16T13:30:00Z' | null, c:'USD', fr, en, imp:0-3, fc, pr}]}
+   t = heure exacte en UTC (null = toute la journée ou heure non fixée). edit = cellules modifiables et suppression de lignes. */
+window.PleromaEcon = (() => {
+  const T = {
+    fr: {title: 'Calendrier économique', upd: 'Mis à jour le {d}', tz: 'Heures affichées', time: 'Heure', ctry: 'Pays', imp: 'Importance',
+      ev: 'Publication', fc: 'Prévision', pr: 'Précédent', ac: 'Réel', all: 'Journée', today: 'Aujourd’hui', tom: 'Demain', yest: 'Hier',
+      next: 'Prochaine', inn: 'dans {t}', none: 'Aucune publication avec ces filtres.', countries: 'Pays', imps: 'Importance',
+      high: 'Forte', med: 'Moyenne', low: 'Faible', hol: 'Férié', del: 'Supprimer la ligne', cyc: 'Cliquer pour changer l’importance',
+      note: 'Horaires indicatifs : les instituts peuvent modifier leurs dates de publication.', empty: 'Aucune publication pour ce mois.'},
+    en: {title: 'Economic calendar', upd: 'Updated {d}', tz: 'Times shown in', time: 'Time', ctry: 'Country', imp: 'Impact',
+      ev: 'Release', fc: 'Forecast', pr: 'Previous', ac: 'Actual', all: 'All day', today: 'Today', tom: 'Tomorrow', yest: 'Yesterday',
+      next: 'Next', inn: 'in {t}', none: 'No release with these filters.', countries: 'Countries', imps: 'Impact',
+      high: 'High', med: 'Medium', low: 'Low', hol: 'Holiday', del: 'Delete row', cyc: 'Click to change the impact',
+      note: 'Indicative times: agencies may change their release dates.', empty: 'No release for this month.'}
+  };
+  const CT = {USD: ['US', 'États-Unis', 'United States'], EUR: ['EU', 'Zone euro', 'Euro area'], GBP: ['UK', 'Royaume-Uni', 'United Kingdom'],
+    JPY: ['JP', 'Japon', 'Japan'], CNY: ['CN', 'Chine', 'China'], CHF: ['CH', 'Suisse', 'Switzerland'], CAD: ['CA', 'Canada', 'Canada'],
+    AUD: ['AU', 'Australie', 'Australia'], NZD: ['NZ', 'Nouvelle-Zélande', 'New Zealand']};
+  const ORDER = Object.keys(CT);
+  const FLAG = {
+    USD: '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#b22234"/><path d="M0 2.3h30M0 5.4h30M0 8.5h30M0 11.6h30M0 14.7h30M0 17.8h30" stroke="#fff" stroke-width="1.55"/><rect width="13" height="10.8" fill="#3c3b6e"/></svg>',
+    EUR: '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#039"/><g fill="#fc0"><circle cx="21.00" cy="10.00" r=".95"/><circle cx="20.20" cy="13.00" r=".95"/><circle cx="18.00" cy="15.20" r=".95"/><circle cx="15.00" cy="16.00" r=".95"/><circle cx="12.00" cy="15.20" r=".95"/><circle cx="9.80" cy="13.00" r=".95"/><circle cx="9.00" cy="10.00" r=".95"/><circle cx="9.80" cy="7.00" r=".95"/><circle cx="12.00" cy="4.80" r=".95"/><circle cx="15.00" cy="4.00" r=".95"/><circle cx="18.00" cy="4.80" r=".95"/><circle cx="20.20" cy="7.00" r=".95"/></g></svg>',
+    GBP: '<svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="7"/><path d="M0 0l60 40M60 0L0 40" stroke="#C8102E" stroke-width="2.5"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="11"/><path d="M30 0v40M0 20h60" stroke="#C8102E" stroke-width="6.5"/></svg>'
+  };
+  const TZ = [['Pacific/Honolulu', 'Honolulu'], ['America/Los_Angeles', 'Los Angeles'], ['America/Chicago', 'Chicago'], ['America/New_York', 'New York, Montréal'],
+    ['America/Martinique', 'Martinique, Guadeloupe'], ['America/Sao_Paulo', 'São Paulo'], ['UTC', 'UTC'], ['Africa/Abidjan', 'Dakar, Abidjan'], ['Europe/London', 'Londres|London'],
+    ['Africa/Casablanca', 'Casablanca'], ['Europe/Paris', 'Paris, Bruxelles, Berlin'], ['Africa/Lagos', 'Lagos, Kinshasa'], ['Europe/Athens', 'Athènes|Athens'],
+    ['Africa/Johannesburg', 'Johannesburg'], ['Europe/Moscow', 'Moscou|Moscow'], ['Asia/Dubai', 'Dubaï|Dubai'], ['Indian/Reunion', 'La Réunion, Maurice|Réunion, Mauritius'],
+    ['Asia/Kolkata', 'Bombay|Mumbai'], ['Asia/Bangkok', 'Bangkok'], ['Asia/Singapore', 'Singapour, Hong Kong|Singapore, Hong Kong'], ['Asia/Tokyo', 'Tokyo'],
+    ['Australia/Sydney', 'Sydney'], ['Pacific/Noumea', 'Nouméa|Noumea'], ['Pacific/Auckland', 'Auckland']];
+  const C = {panel: '#12141c', line: '#1f2230', line2: '#2a2e3e', text: '#e8e8ec', mute: '#8a8d99', dim: '#5d6070', vio: '#9446e0', hi: '#e0645c', md: '#e8a33d', lo: '#8a8d99'};
+  const css = `
+.pec{color:${C.text};font-family:Inter,system-ui,sans-serif;display:grid;gap:16px}
+.pec .ech{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 18px;flex-wrap:wrap}
+.pec .ech h2{font:300 clamp(28px,3.6vw,40px)/1.05 Jost,Inter,sans-serif;margin:0;}
+.pec .ech .ecu{color:${C.mute};font-size:13px}
+.pec .ecb{border:1px solid rgba(148,70,224,.45);border-radius:16px;background:${C.panel};box-shadow:0 0 0 1px rgba(148,70,224,.12),0 14px 40px -20px rgba(148,70,224,.6);overflow:hidden}
+.pec .ecf{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:14px 16px;border-bottom:1px solid ${C.line2}}
+.pec .ecf .ecg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pec .ecf .ecg>span{font-size:12px;color:${C.mute};margin-right:4px;text-transform:uppercase;letter-spacing:.06em}
+.pec .ecf button{border:1px solid ${C.line2};background:none;color:${C.mute};border-radius:999px;padding:5px 11px;font:500 13px Inter,sans-serif;cursor:pointer}
+.pec .ecf button.on{border-color:${C.vio};color:${C.text};background:rgba(148,70,224,.16)}
+.pec .ecf select{background:#0d0f15;border:1px solid ${C.line2};color:${C.text};border-radius:8px;padding:5px 8px;font:500 13px Inter,sans-serif;max-width:250px}
+.pec .ecd{padding:12px 16px 6px;font:600 16px Inter,sans-serif;border-top:1px solid ${C.line2};background:rgba(148,70,224,.07);display:flex;gap:10px;align-items:center}
+.pec .ecd:first-of-type{border-top:0}
+.pec .ecd.past{color:${C.mute}}
+.pec .ecd small{font:600 11px Inter,sans-serif;color:#fff;background:${C.vio};border-radius:999px;padding:2px 9px}
+.pec table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+.pec col.t{width:76px}.pec col.c{width:84px}.pec col.i{width:92px}.pec col.ecv{width:98px}.pec col.ecx{width:36px}
+.pec th{text-align:left;font:500 12px Inter,sans-serif;color:${C.mute};padding:9px 12px;border-bottom:1px solid ${C.line2};white-space:nowrap}
+.pec th.ecv,.pec td.ecv{text-align:right}
+.pec td{padding:10px 12px;border-bottom:1px solid ${C.line};vertical-align:middle}
+.pec td.t{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pec tr.grp td.t{color:transparent}
+.pec .fl{display:inline-block;width:21px;height:14px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18);flex:none}
+.pec .fl svg{display:block;width:100%;height:100%}
+.pec td.c .cw{display:inline-flex;align-items:center;gap:7px}
+.pec .ecf button .fl{width:18px;height:12px;margin-right:6px;vertical-align:-1px}
+.pec td.c span.cc{display:inline-block;font:600 11px ui-monospace,Menlo,monospace;border:1px solid ${C.line2};border-radius:6px;padding:2px 6px}
+.pec td.e{overflow-wrap:anywhere}
+.pec td.ecv{font-variant-numeric:tabular-nums;color:${C.mute};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pec tr.past td{opacity:.5}
+.pec tr.nx td{background:rgba(148,70,224,.12)}
+.pec tr.nx td.e b{display:inline-block;margin-left:8px;font:600 11px Inter,sans-serif;color:#fff;background:${C.vio};border-radius:999px;padding:2px 8px;vertical-align:1px}
+.pec tr.h3 td.e{font-weight:600}
+.pec .imp{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.pec .imp i{width:4px;border-radius:1px;background:${C.line2}}
+.pec .imp i:nth-child(1){height:6px}.pec .imp i:nth-child(2){height:10px}.pec .imp i:nth-child(3){height:14px}
+.pec .imp.l3 i{background:${C.hi}}.pec .imp.l2 i:nth-child(-n+2){background:${C.md}}.pec .imp.l1 i:nth-child(1){background:${C.lo}}
+.pec .imp.h0{font:500 11px Inter,sans-serif;color:${C.mute};align-items:center}
+.pec .ecm{display:none}
+.pec .ece{padding:22px 16px;color:${C.mute}}
+.pec .ecn{color:${C.mute};font-size:12.5px;font-style:italic;margin:0}
+.pec.ed [contenteditable]{outline:1px dashed transparent;border-radius:4px;cursor:text}
+.pec.ed [contenteditable]:hover{outline-color:${C.line2}}
+.pec.ed [contenteditable]:focus{outline-color:${C.vio};background:#0d0f15}
+.pec .ecx{background:none;border:0;color:${C.dim};cursor:pointer;font-size:16px;padding:2px 6px;border-radius:6px}
+.pec .ecx:hover{color:#f3c4d3;background:rgba(224,100,92,.15)}
+@media(max-width:640px){.pec th.ecp,.pec td.ecp,.pec col.ecp,.pec th.i,.pec td.i,.pec col.i{display:none}.pec col.t{width:50px}.pec col.c{width:46px}.pec col.ecv{width:66px}
+.pec td,.pec th{padding:9px 6px;font-size:13px}.pec td.c .cw{flex-direction:column;align-items:flex-start;gap:4px}.pec .ecm{display:flex;margin-top:5px}.pec td.c span.cc{padding:1px 4px}.pec tr.nx td.e b{display:block;width:fit-content;margin:4px 0 0}}`;
+  const flagEl = c => { if (!FLAG[c]) return null; const f = document.createElement('span'); f.className = 'fl'; f.innerHTML = FLAG[c]; return f; };
+  const E = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const tzOk = z => { try { new Intl.DateTimeFormat('en', {timeZone: z}); return true; } catch (e) { return false; } };
+  const browserTz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } })();
+  const keyIn = (d, z) => { const p = new Intl.DateTimeFormat('en-CA', {timeZone: z, year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(d); const g = t => p.find(x => x.type === t).value; return g('year') + '-' + g('month') + '-' + g('day'); };
+  const keyAdd = (k, n) => { const d = new Date(k + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const offOf = z => { try { const v = (new Intl.DateTimeFormat('en-US', {timeZone: z, timeZoneName: 'longOffset'}).formatToParts(new Date()).find(x => x.type === 'timeZoneName') || {}).value || 'GMT'; const m = v.match(/GMT([+-]\d{2}:\d{2})?/); return m && m[1] ? m[1] : '+00:00'; } catch (e) { return '+00:00'; } };
+  const offMin = o => (o[0] === '-' ? -1 : 1) * (parseInt(o.slice(1, 3)) * 60 + parseInt(o.slice(4, 6)));
+  const TZK = 'pleroma-econ-tz', FK = 'pleroma-econ-flt';
+  let st = null;
+  function state() {
+    if (st) return st;
+    st = {tz: browserTz, c: null, i: [3, 2, 1, 0]};
+    try { const z = localStorage.getItem(TZK); if (z && tzOk(z)) st.tz = z; } catch (e) {}
+    try { const f = JSON.parse(localStorage.getItem(FK) || 'null'); if (f && Array.isArray(f.i)) { st.i = f.i; st.c = Array.isArray(f.c) ? f.c : null; } } catch (e) {}
+    if (!tzOk(st.tz)) st.tz = 'UTC';
+    return st;
+  }
+  const keep = () => { try { localStorage.setItem(TZK, st.tz); localStorage.setItem(FK, JSON.stringify({c: st.c, i: st.i})); } catch (e) {} };
+
+  function render(root, data, lang, opts) {
+    opts = opts || {};
+    const t = T[lang === 'en' ? 'en' : 'fr'], en = lang === 'en', loc = en ? 'en-GB' : 'fr-FR', s = state(), edit = !!opts.edit;
+    if (!document.getElementById('pec-css')) { const x = E('style'); x.id = 'pec-css'; x.textContent = css; document.head.appendChild(x); }
+    const redraw = () => render(root, data, lang, opts);
+    const changed = () => { if (opts.onChange) opts.onChange(data); redraw(); };
+    root.textContent = '';
+    const w = E('div', 'pec' + (edit ? ' ed' : '')); root.appendChild(w);
+    const evs = (data.events || []).map((e, idx) => ({e, idx}));
+    const hd = E('div', 'ech'); w.appendChild(hd);
+    const mo = data.month ? new Date(data.month + '-15T12:00:00Z').toLocaleDateString(loc, {month: 'long', year: 'numeric', timeZone: 'UTC'}) : '';
+    hd.appendChild(E('h2', '', t.title + (mo ? ' · ' + mo.charAt(0).toUpperCase() + mo.slice(1) : '')));
+    if (data.postedAt) hd.appendChild(E('div', 'ecu', t.upd.replace('{d}', new Date(data.postedAt).toLocaleDateString(loc, {day: 'numeric', month: 'long', year: 'numeric'}))));
+    const box = E('div', 'ecb'); w.appendChild(box);
+    /* filtres : pays présents, importance, fuseau */
+    const present = ORDER.filter(c => evs.some(x => x.e.c === c)).concat([...new Set(evs.map(x => x.e.c))].filter(c => c && !CT[c]));
+    const cSel = s.c ? s.c.filter(c => present.includes(c)) : present.slice();
+    const f = E('div', 'ecf'); box.appendChild(f);
+    const g1 = E('div', 'ecg'); g1.appendChild(E('span', '', t.countries)); f.appendChild(g1);
+    present.forEach(c => { const b = E('button', cSel.includes(c) ? 'on' : ''); b.type = 'button'; const fe = flagEl(c); if (fe) b.appendChild(fe); b.appendChild(document.createTextNode((CT[c] || [c])[0])); if (CT[c]) b.title = CT[c][en ? 2 : 1];
+      b.addEventListener('click', () => { const cur = s.c ? s.c.slice() : present.slice(); s.c = cur.includes(c) ? cur.filter(v => v !== c) : cur.concat(c); keep(); redraw(); }); g1.appendChild(b); });
+    const g3 = E('div', 'ecg'); g3.appendChild(E('span', '', t.tz)); f.appendChild(g3);
+    const sel = E('select'); sel.setAttribute('aria-label', t.tz); g3.appendChild(sel);
+    const zones = TZ.filter(z => tzOk(z[0])).map(z => z.slice());
+    [s.tz, browserTz].forEach(z => { if (tzOk(z) && !zones.some(x => x[0] === z)) zones.push([z, z.split('/').pop().replace(/_/g, ' ')]); });
+    zones.map(z => ({id: z[0], city: z[1].split('|')[en ? 1 : 0] || z[1].split('|')[0], off: offOf(z[0])}))
+      .sort((a, b) => offMin(a.off) - offMin(b.off) || (a.id === 'UTC' ? -1 : b.id === 'UTC' ? 1 : 0))
+      .forEach(z => { const o = E('option', '', z.id === 'UTC' ? 'UTC' : 'UTC' + z.off + ' (' + z.city + ')'); o.value = z.id; if (z.id === s.tz) o.selected = true; sel.appendChild(o); });
+    sel.addEventListener('change', () => { s.tz = sel.value; keep(); redraw(); });
+    if (!evs.length) { box.appendChild(E('div', 'ece', t.empty)); return; }
+    /* lignes : jour et heure dans le fuseau choisi, tri par heure puis importance */
+    const tz = s.tz, now = Date.now(), today = keyIn(new Date(), tz);
+    const rows = evs.map(x => { const d = x.e.t ? new Date(x.e.t) : null; return Object.assign({}, x, {d, k: d && !isNaN(d) ? keyIn(d, tz) : x.e.day, imp: x.e.imp == null ? 1 : +x.e.imp}); })
+      .filter(r => r.k && (cSel.includes(r.e.c) || !present.includes(r.e.c)) )
+      .sort((a, b) => a.k.localeCompare(b.k) || (a.d ? 1 : 0) - (b.d ? 1 : 0) || (a.d && b.d ? a.d - b.d : 0) || b.imp - a.imp || (a.e.en || '').localeCompare(b.e.en || ''));
+    if (!rows.length) { box.appendChild(E('div', 'ece', t.none)); return; }
+    const next = rows.find(r => r.d && r.d.getTime() > now && r.imp > 0);
+    const lbl = (k, o) => new Date(k + 'T12:00:00Z').toLocaleDateString(loc, Object.assign({timeZone: 'UTC'}, o));
+    const rel = k => k === today ? t.today : k === keyAdd(today, 1) ? t.tom : k === keyAdd(today, -1) ? t.yest : null;
+    const byDay = new Map(); rows.forEach(r => { if (!byDay.has(r.k)) byDay.set(r.k, []); byDay.get(r.k).push(r); });
+    const ed = (el, field, r) => { if (!edit) return; el.contentEditable = 'plaintext-only'; el.spellcheck = false;
+      el.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); } });
+      el.addEventListener('blur', () => { const v = el.textContent.trim().replace(/^—$/, ''); if (v !== (r.e[field] || '')) { r.e[field] = v; if (opts.onChange) opts.onChange(data); } }); };
+    byDay.forEach((list, k) => {
+      const lab = lbl(k, {weekday: 'long', day: 'numeric', month: 'long'}), rl = rel(k);
+      const dh = E('div', 'ecd' + (k < today ? ' past' : '')); dh.appendChild(document.createTextNode(lab.charAt(0).toUpperCase() + lab.slice(1))); if (rl) dh.appendChild(E('small', '', rl)); box.appendChild(dh);
+      const tb = E('table'), cg = E('colgroup'); ['t', 'c', 'i', 'e', 'ecv', 'ecv ecp'].concat(edit ? ['ecx'] : []).forEach(c => cg.appendChild(E('col', c))); tb.appendChild(cg);
+      const th = E('tr'); [[t.time, ''], [t.ctry, ''], [t.imp, 'i'], [t.ev, ''], [t.fc, 'ecv'], [t.pr, 'ecv ecp']].concat(edit ? [['', '']] : []).forEach(([x, c]) => th.appendChild(E('th', c, x)));
+      const thead = E('thead'); thead.appendChild(th); tb.appendChild(thead);
+      const body = E('tbody'); tb.appendChild(body);
+      let last = null;
+      list.forEach(r => {
+        const tt = r.d ? r.d.toLocaleTimeString(loc, {timeZone: tz, hour: '2-digit', minute: '2-digit'}) : t.all;
+        const tr = E('tr', (tt === last ? 'grp ' : '') + (r.d && r.d.getTime() < now - 60000 ? 'past ' : '') + (r === next && !edit ? 'nx ' : '') + 'h' + r.imp); last = tt;
+        tr.appendChild(E('td', 't', tt));
+        const c = E('td', 'c'), cw = E('span', 'cw'); const fe = flagEl(r.e.c); if (fe) cw.appendChild(fe); const cs = E('span', 'cc', (CT[r.e.c] || [r.e.c || '?'])[0]); if (CT[r.e.c]) cw.title = CT[r.e.c][en ? 2 : 1]; cw.appendChild(cs); c.appendChild(cw); tr.appendChild(c);
+        const im = E('span', 'imp ' + (r.imp ? 'l' + r.imp : 'h0')); if (r.imp) { im.appendChild(E('i')); im.appendChild(E('i')); im.appendChild(E('i')); } else im.textContent = t.hol;
+        im.title = [t.hol, t.low, t.med, t.high][r.imp] || '';
+        const ic = E('td', 'i'); ic.appendChild(im); tr.appendChild(ic);
+        const mi = im.cloneNode(true); mi.classList.add('ecm'); c.appendChild(mi);
+        const te = E('td', 'e'); const tx = E('span', '', (en ? r.e.en || r.e.fr : r.e.fr || r.e.en) || ''); ed(tx, en ? 'en' : 'fr', r); te.appendChild(tx);
+        if (r === next && !edit) { const m = Math.max(1, Math.round((r.d - now) / 60000)); const d = m < 60 ? m + ' min' : m < 1440 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : Math.round(m / 1440) + (en ? ' d' : ' j');
+          te.appendChild(E('b', '', t.next + ' · ' + t.inn.replace('{t}', d))); }
+        tr.appendChild(te);
+        [['fc', 'ecv'], ['pr', 'ecv ecp']].forEach(([fl, cl]) => { const td = E('td', cl); const sp = E('span', '', r.e[fl] || '—'); ed(sp, fl, r); td.appendChild(sp); tr.appendChild(td); });
+        if (edit) { const xd = E('td'); const xb = E('button', 'ecx', '×'); xb.type = 'button'; xb.title = t.del; xb.addEventListener('click', () => { data.events.splice(data.events.indexOf(r.e), 1); changed(); }); xd.appendChild(xb); tr.appendChild(xd); }
+        body.appendChild(tr);
+      });
+      box.appendChild(tb);
+    });
+  }
+  return {render};
+})();
+/*/ECONVIEW*/
+
+/* ---- Calendrier économique : 1 à 4 captures → lecture par Claude → aperçu Pleroma (modifiable) → Poster (table econ_calendar, lisible par tous) ---- */
+(() => {
+  const C = {shots: [], data: null, posted: {}};
+  const box = $('cMsg');
+  const msg = (t, kind) => { box.textContent = t || ''; box.className = 'vmsg' + (kind === 'err' ? ' err' : ''); };
+  const MAX = 4;
+  const ZONES = [['Europe/Paris', 'Paris, Bruxelles, Berlin'], ['Europe/London', 'Londres'], ['UTC', 'UTC'], ['America/New_York', 'New York'], ['America/Chicago', 'Chicago'],
+    ['America/Los_Angeles', 'Los Angeles'], ['America/Martinique', 'Martinique, Guadeloupe'], ['Africa/Abidjan', 'Dakar, Abidjan'], ['Africa/Casablanca', 'Casablanca'],
+    ['Asia/Dubai', 'Dubaï'], ['Indian/Reunion', 'La Réunion, Maurice'], ['Asia/Singapore', 'Singapour, Hong Kong'], ['Asia/Tokyo', 'Tokyo'], ['Australia/Sydney', 'Sydney']];
+  const offOf = z => { try { const v = (new Intl.DateTimeFormat('en-US', {timeZone: z, timeZoneName: 'longOffset'}).formatToParts(new Date()).find(x => x.type === 'timeZoneName') || {}).value || 'GMT'; const m = v.match(/GMT([+-]\d{2}:\d{2})?/); return m && m[1] ? m[1] : '+00:00'; } catch (e) { return '+00:00'; } };
+  const TZK = 'pleroma-cal-srctz';
+  let srcTz = 'Europe/Paris'; try { srcTz = localStorage.getItem(TZK) || srcTz; } catch (e) {}
+  ZONES.forEach(([id, city]) => { const o = document.createElement('option'); o.value = id; o.textContent = (id === 'UTC' ? 'UTC' : 'UTC' + offOf(id) + ' (' + city + ')'); if (id === srcTz) o.selected = true; $('cTz').appendChild(o); });
+  $('cTz').addEventListener('change', () => { C.tzManual = true; try { localStorage.setItem(TZK, $('cTz').value); } catch (e) {} if (C.raw) build(); });
+  /* fuseau des captures retrouvé tout seul : les grandes publications ont des heures officielles fixes dans leur pays
+     (États-Unis 8 h 30, 9 h 45, 10 h, 14 h, 14 h 30 à New York ; Royaume-Uni 7 h, 9 h 30, 12 h à Londres ; zone euro 8 h, 10 h, 11 h, 14 h 15, 14 h 45 à Francfort).
+     On garde le fuseau pour lequel le plus d'annonces tombent pile sur ces heures, changements d'heure compris. */
+  const ANCHOR = {USD: ['America/New_York', ['08:30', '09:45', '10:00', '14:00', '14:30']], GBP: ['Europe/London', ['07:00', '09:30', '12:00']], EUR: ['Europe/Berlin', ['08:00', '10:00', '11:00', '14:15', '14:45']]};
+  const wallIn = (ms, z) => new Date(ms).toLocaleTimeString('en-GB', {timeZone: z, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+  function guessTz(raw) {
+    const evs = raw.filter(e => e && ANCHOR[String(e.cur || '').toUpperCase()] && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') && /^\d{1,2}:\d{2}$/.test(e.time || ''));
+    if (evs.length < 3) return null;
+    let best = null;
+    ZONES.forEach(([z]) => { let n = 0;
+      evs.forEach(e => { const [zz, hrs] = ANCHOR[String(e.cur).toUpperCase()]; if (hrs.includes(wallIn(Date.parse(toUtc(e.date, e.time.padStart(5, '0'), z)), zz))) n++; });
+      if (!best || n > best.n) best = {z, n}; });
+    return best && best.n >= Math.max(3, evs.length * .5) ? best : null;
+  }
+  const ym = d => d.toISOString().slice(0, 7);
+  $('cMonth').value = ym(new Date());
+  $('cMonth').addEventListener('change', () => { if (C.raw) build(); });
+  const MOIS = m => new Date(m + '-15T12:00:00Z').toLocaleDateString('fr-FR', {month: 'long', year: 'numeric', timeZone: 'UTC'});
+  const fmtD = s => new Date(s).toLocaleString('fr-FR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+
+  /* heure locale d'un fuseau → instant UTC */
+  function tzOffMs(ms, z) {
+    const p = new Intl.DateTimeFormat('en-US', {timeZone: z, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'}).formatToParts(new Date(ms));
+    const g = t => +p.find(x => x.type === t).value;
+    return Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second')) - ms;
+  }
+  function toUtc(day, time, z) {
+    const [y, mo, d] = day.split('-').map(Number), [h, mi] = time.split(':').map(Number);
+    const wall = Date.UTC(y, mo - 1, d, h, mi);
+    let ms = wall - tzOffMs(wall, z); ms = wall - tzOffMs(ms, z);
+    return new Date(ms).toISOString().replace('.000', '');
+  }
+
+  /* captures */
+  function drawShots() {
+    const el = $('cShots'); el.textContent = '';
+    C.shots.forEach((s, i) => {
+      const d = document.createElement('div'); d.className = 'cshot';
+      const im = document.createElement('img'); im.src = s.url; im.alt = 'Capture ' + (i + 1); d.appendChild(im);
+      const n = document.createElement('span'); n.textContent = (i + 1) + '. ' + s.file.name; d.appendChild(n);
+      if (!C.data) { const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = 'Retirer cette capture';
+        x.addEventListener('click', () => { URL.revokeObjectURL(s.url); C.shots.splice(i, 1); drawShots(); }); d.appendChild(x); }
+      el.appendChild(d);
+    });
+    if (C.shots.length && C.shots.length < MAX && !C.data) { const a = document.createElement('label'); a.className = 'cshot add'; a.htmlFor = 'cFile'; a.textContent = '+ Ajouter une capture'; el.appendChild(a); }
+    $('cDrop').classList.toggle('full', C.shots.length > 0 || !!C.data);
+    $('cVal').classList.toggle('on', C.shots.length > 0 && !C.data);
+    $('cCount').textContent = C.shots.length + ' / ' + MAX + ' capture' + (C.shots.length > 1 ? 's' : '') + ' sélectionnée' + (C.shots.length > 1 ? 's' : '');
+  }
+  function addFiles(list) {
+    if (C.data) return;
+    const imgs = [...list].filter(f => /^image\//.test(f.type));
+    if (!imgs.length) { msg('Dépose des images (PNG ou JPG).', 'err'); return; }
+    const room = MAX - C.shots.length;
+    imgs.slice(0, room).forEach(f => { const sh = {file: f, url: URL.createObjectURL(f)}; C.shots.push(sh); startRead(sh).catch(() => {}); });
+    msg(imgs.length > room ? 'Maximum 4 captures : les images en trop n’ont pas été ajoutées.' : '', imgs.length > room ? 'err' : '');
+    drawShots();
+  }
+  $('cFile').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+  const drop = $('cDrop');
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+  $('cShots').addEventListener('dragover', e => e.preventDefault());
+  $('cShots').addEventListener('drop', e => { e.preventDefault(); addFiles(e.dataTransfer.files); });
+  document.addEventListener('paste', e => { if (!$('v-cal').classList.contains('on') || C.data) return; const f = [...(e.clipboardData || {}).files || []]; if (f.length) addFiles(f); });
+
+  /* une capture haute est découpée en tranches lisibles (avec chevauchement), dans l'ordre */
+  async function slices(file, maxN) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+      const W = img.width, H = img.height, seg = Math.round(W * 1.15), ov = Math.round(W * .08);
+      let n = H > W * 1.4 ? Math.ceil((H - ov) / (seg - ov)) : 1; n = Math.max(1, Math.min(n, maxN));
+      const step = n > 1 ? (H - (H / n + ov)) / (n - 1) : 0, sh = n > 1 ? Math.min(H, Math.round(H / n + ov)) : H;
+      const out = [];
+      for (let k = 0; k < n; k++) {
+        const y = Math.round(k * step), h = Math.min(sh, H - y);
+        const s = Math.min(1, 1568 / Math.max(W, h)), c = document.createElement('canvas');
+        c.width = Math.round(W * s); c.height = Math.round(h * s);
+        const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, y, W, h, 0, 0, c.width, c.height);
+        out.push(await new Promise(r => c.toBlob(r, 'image/jpeg', .9)));
+      }
+      return out;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  const PROMPT = (n, month) => `${n > 1 ? `These ${n} images are consecutive vertical slices of ONE screenshot of an economic calendar, top to bottom, with a small overlap: rows repeated in the overlap must be listed once. ` : 'This image is a screenshot of an economic calendar. '}` +
+    `The calendar is for ${month} (year-month). Extract every event row. Rows are grouped under day headers: carry each day to the rows below it until the next header. ` +
+    `Keep the times exactly as shown on the screenshot (24-hour HH:MM; convert am/pm). Use null for "All Day", "Tentative" or an empty time; a row without time below a timed row usually shares the previous row's time, keep it. ` +
+    `cur = the currency code shown (USD, EUR, GBP, JPY, CNY, CHF, CAD, AUD, NZD); map a country name or flag to its currency (United States=USD, Euro area/Germany/France/Italy/Spain=EUR, United Kingdom=GBP, Japan=JPY, China=CNY, Switzerland=CHF, Canada=CAD, Australia=AUD, New Zealand=NZD). ` +
+    `title_en = the event name as shown; title_fr = its usual French financial name (e.g. "Non-Farm Employment Change" → "Créations d’emplois non agricoles (NFP)", "CPI m/m" → "Inflation (IPC) m/m", "Federal Funds Rate" → "Décision de taux de la Fed"). ` +
+    `forecast and previous = the values exactly as shown in the Forecast and Previous columns, "" when empty. Read only these two numbers: ignore any Actual/Real column and any other figure. tz = the time zone label printed on the screenshot if any (e.g. "GMT+1"), else null. ` +
+    `Reply with compact JSON only, no spaces, one array per event: {"tz":string|null,"e":[["YYYY-MM-DD","HH:MM" or null,"USD","title_en","title_fr","forecast","previous"]]}`;
+  let sampleFn = null, maxImgs = 6;
+  async function getSample() {
+    if (sampleFn) return sampleFn;
+    const sm = await claude.use('sample');
+    if (!sm) throw {code: 'nosample'};
+    const lim = await sm.limits().catch(() => ({}));
+    if (!lim.images) throw {code: 'nosample'};
+    maxImgs = typeof lim.images === 'number' ? lim.images : (lim.images && lim.images.maxCount) || 6;
+    return (sampleFn = sm);
+  }
+  /* lecture d'une capture : lancée dès le dépôt, en parallèle des autres */
+  async function readShot(s) {
+    const sample = await getSample();
+    const imgs = await slices(s.file, Math.max(1, Math.min(6, maxImgs)));
+    const res = await sample(PROMPT(imgs.length, $('cMonth').value || ym(new Date())), {images: imgs, modelTier: 'default', cache: false});
+    const m = (res.text || '').match(/\{[\s\S]*\}/); if (!m) throw {code: 'read'};
+    const d = JSON.parse(m[0]);
+    const ev = (d.e || d.events || []).map(r => Array.isArray(r) ? {date: r[0], time: r[1], cur: r[2], title_en: r[3], title_fr: r[4], forecast: r[5], previous: r[6]} : r);
+    return {tz: d.tz || null, events: ev};
+  }
+  const startRead = s => { if (!s.p) { s.p = readShot(s); s.p.then(() => { s.ok = true; progress(); }, () => { s.p = null; s.bad = true; progress(); }); } return s.p; };
+  let waiting = false;
+  function progress() {
+    if (!waiting) return;
+    const done = C.shots.filter(s => s.ok).length;
+    msg(`Claude lit les captures… ${done} / ${C.shots.length} terminée${done > 1 ? 's' : ''}.`);
+  }
+  const CUR = ['USD', 'EUR', 'GBP', 'JPY', 'CNY', 'CHF', 'CAD', 'AUD', 'NZD'];
+  function build() {
+    if (!C.tzManual) { const g = guessTz(C.raw), sel = $('cTz'), lab = $('cTzs');
+      if (g && g.z !== sel.value) { sel.value = g.z; try { localStorage.setItem(TZK, g.z); } catch (e) {} }
+      if (lab) lab.textContent = g ? 'détecté automatiquement d’après les heures officielles des annonces' : 'heure affichée sur tes captures'; }
+    const z = $('cTz').value, seen = new Set(), ev = [];
+    C.raw.forEach(e => {
+      if (!e || !/^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) return;
+      const time = /^\d{1,2}:\d{2}$/.test(e.time || '') ? e.time.padStart(5, '0') : null;
+      const cur = String(e.cur || '').toUpperCase().slice(0, 3);
+      const key = [e.date, time, cur, String(e.title_en || e.title_fr || '').toLowerCase().replace(/\s+/g, ' ').trim()].join('|');
+      if (seen.has(key)) return; seen.add(key);
+      ev.push({day: e.date, t: time ? toUtc(e.date, time, z) : null, c: CUR.includes(cur) ? cur : cur || '?', fr: String(e.title_fr || e.title_en || '').trim(), en: String(e.title_en || e.title_fr || '').trim(),
+        imp: 3, fc: String(e.forecast || '').trim(), pr: String(e.previous || '').trim()});
+    });
+    const months = {}; ev.forEach(e => { months[e.day.slice(0, 7)] = (months[e.day.slice(0, 7)] || 0) + 1; });
+    const top = Object.keys(months).sort((a, b) => months[b] - months[a])[0];
+    if (top && top !== $('cMonth').value && months[top] > ev.length / 2) $('cMonth').value = top;
+    C.data = {month: $('cMonth').value, events: ev};
+    show();
+  }
+  function info() {
+    if (!C.data) return;
+    const n = C.data.events.length, m = C.data.month, on = C.posted[m];
+    $('cInfo').textContent = n + ' publication' + (n > 1 ? 's' : '') + ' · ' + MOIS(m) + (on ? ' · remplacera le post du ' + fmtD(on.posted_at) : '') + ' · clique sur un texte ou un chiffre pour le corriger, × pour retirer une ligne';
+  }
+  function show() {
+    PleromaEcon.render($('cPrev'), C.data, 'fr', {edit: true, onChange: () => { info(); }});
+    $('cPrev').classList.add('on'); $('cAct').classList.add('on'); info();
+    $('cPost').disabled = !C.data.events.length; $('cPost').textContent = 'Poster';
+  }
+  $('cGo').addEventListener('click', async () => {
+    if (!C.shots.length) return;
+    try { await getSample(); } catch (e) { msg('La lecture d’images par Claude n’est pas disponible ici. Cette lecture automatique n’est disponible que dans la tour de contrôle Claude.', 'err'); return; }
+    $('cGo').disabled = true; $('cGo').textContent = 'Lecture en cours…'; waiting = true;
+    C.shots.forEach(sh => { if (sh.bad && !sh.p) sh.bad = false; });
+    progress();
+    const shots = C.shots.slice();
+    const out = await Promise.all(shots.map(sh => startRead(sh).catch(e => ({err: e}))));
+    waiting = false; $('cGo').disabled = false; $('cGo').textContent = 'Valider la sélection';
+    const firstErr = out.find(o => o.err);
+    if (firstErr && firstErr.err && (firstErr.err.code === 'not_granted' || firstErr.err.code === 'declined')) { shots.forEach(sh => { if (!sh.ok) sh.p = null; }); msg('Autorise Claude à lire les images pour continuer.', 'err'); return; }
+    if (firstErr && firstErr.err && firstErr.err.code === 'rate_limited') { shots.forEach(sh => { if (!sh.ok) sh.p = null; }); msg('Trop de demandes à Claude, réessaie dans un instant.', 'err'); return; }
+    const raw = [], tzs = [], fails = [];
+    out.forEach((o, i) => { if (o.err) fails.push(i + 1); else { o.events.forEach(e => raw.push(e)); if (o.tz) tzs.push(o.tz); } });
+    if (!raw.length) { msg(fails.length ? 'Les captures n’ont pas pu être lues. Réessaie en cliquant à nouveau sur « Valider la sélection ».' : 'Je n’ai trouvé aucune annonce sur ces captures. Vérifie qu’elles montrent bien un calendrier économique, puis réessaie.', 'err'); return; }
+    C.raw = raw;
+    $('cTzs').textContent = tzs.length ? 'lu sur les captures : ' + [...new Set(tzs)].join(', ') + ' (vérifie que ça correspond)' : 'heure affichée sur tes captures';
+    build(); drawShots();
+    msg(fails.length ? `La capture ${fails.join(' et ')} n’a pas pu être lue : réessaie avec « Nouvelle sélection » si elle manque.` : 'Vérifie l’aperçu : tu peux corriger un texte ou un chiffre, ou retirer une ligne. Rien n’est publié avant « Poster ».', fails.length ? 'err' : '');
+    $('cAct').scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
+  function reset() {
+    C.shots.forEach(s => URL.revokeObjectURL(s.url)); C.shots = []; C.data = null; C.raw = null; C.tzManual = false;
+    $('cPrev').textContent = ''; $('cPrev').classList.remove('on'); $('cAct').classList.remove('o
