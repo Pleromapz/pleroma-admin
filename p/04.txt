@@ -1,4 +1,24 @@
-ach(j => (byId[j[0]] = byId[j[0]] || []).push(j));
+font = '300 44px Jost, Inter, sans-serif'; if (ls) x.letterSpacing = '1px';
+  x.fillText(asset, 960, 64);
+  x.fillStyle = SOFT; x.font = '400 23px Jost, Inter, sans-serif'; if (ls) x.letterSpacing = '2px';
+  x.fillText('Timeframe  ' + tf, 960, 108);
+  if (ls) x.letterSpacing = '0px';
+  const mime = dataUrl.slice(5, dataUrl.indexOf(';'));
+  return c.toDataURL(mime === 'image/jpeg' ? 'image/jpeg' : 'image/webp', .92);
+}
+
+(() => {
+  const btn = $('vLim'), msg = $('vLimMsg'), KEY = 'pleroma-fix2-20261220', LBL = 'Centrer les titres des visuels publiés';
+  btn.textContent = LBL;
+  let done = false; try { done = localStorage.getItem(KEY) === 'ok'; } catch (e) {}
+  btn.hidden = done;
+  const say = t => { msg.style.display = 'block'; msg.textContent = t; };
+  const retry = async f => { for (let k = 0; ; k++) { try { return await f(); } catch (e) { if (k >= 3) throw e; await new Promise(r => setTimeout(r, 4000 * (k + 1))); } } };
+  btn.addEventListener('click', async () => {
+    if (!btn.classList.contains('go')) { btn.classList.add('go'); btn.textContent = 'Confirmer : refaire les 216 visuels ?'; setTimeout(() => { if (!btn.disabled) { btn.classList.remove('go'); btn.textContent = LBL; } }, 6000); return; }
+    btn.disabled = true; btn.textContent = 'Mise à jour en cours…';
+    try { await Promise.all(['500 16px Inter', '600 13px Inter', '700 17px Inter', '500 17px Inter', '300 44px Jost', '400 23px Jost'].map(f => document.fonts.load(f))); } catch (e) {}
+    const byId = {}; FIX2JOBS.forEach(j => (byId[j[0]] = byId[j[0]] || []).push(j));
     const ids = Object.keys(byId); let nOk = 0, nSkip = 0, nErr = 0, i = 0;
     for (const id of ids) {
       i++; say(`Mise à jour des visuels… analyse ${i} / ${ids.length} (${nOk} visuels refaits). Garde cette page ouverte.`);
@@ -705,24 +725,4 @@ window.PleromaGex = (() => {
     const lockOver = (host) => { const o = E('div', 'lk'), i = E('div'), b = E('b'); b.innerHTML = LOCK; b.appendChild(document.createTextNode(t.lkT)); i.appendChild(b); i.appendChild(cta()); o.appendChild(i); host.appendChild(o); };
     if (!document.getElementById('gxp-css')) { const st = E('style'); st.id = 'gxp-css'; st.textContent = css; document.head.appendChild(st); }
     const loc = lang === 'en' ? 'en-US' : 'fr-FR', dec = d.dec || 0;
-    const f = (v, dd) => (v == null || isNaN(v) ? '—' : Number(v).toLocaleString(loc, {minimumFractionDigits: dd == null ? dec : dd, maximumFractionDigits: dd == null ? dec : dd}));
-    const fi = v => f(v == null ? v : Math.round(v) || 0, 0);
-    root.textContent = '';
-    if (root._ro) root._ro.disconnect();
-    const w = E('div', 'gxp' + (locked ? ' lock' : '')); root.appendChild(w);
-
-    // lecture (en premier)
-    const c3 = E('section', 'cd'); w.appendChild(c3);
-    c3.appendChild(E('h3', '', t.read));
-    const rd = E('div', 'rd'); c3.appendChild(rd);
-    [t.r1, t.r2, t.r3, t.r4].forEach(([a, b]) => { const x = E('div'); x.appendChild(E('b', '', a)); x.appendChild(E('p', '', b)); rd.appendChild(x); });
-    if (locked) { const bn = E('div', 'bn'), sp = E('span'); sp.innerHTML = LOCK; sp.appendChild(document.createTextNode(t.lkS)); bn.appendChild(sp); bn.appendChild(cta()); w.appendChild(bn); }
-
-    const hd = E('div', 'hd'); w.appendChild(hd);
-    hd.appendChild(E('h2', '', d.label || d.asset || 'Gamma exposure'));
-    const m = E('div', 'm'); hd.appendChild(m);
-    if (d.postedAt) m.appendChild(E('span', '', t.upd.replace('{d}', new Date(d.postedAt).toLocaleDateString(loc, {day: 'numeric', month: 'long', year: 'numeric'}))));
-    if (d.und && !locked) m.appendChild(E('span', '', t.und.replace('{u}', d.und)));
-    if (d.near && d.near.length && !locked) m.appendChild(E('span', '', t.exps.replace('{e}', d.near.join(', ').replace(/ j\)/g, lang === 'en' ? ' d)' : ' j)'))));
-
-    const pos = d.regime !== 'neg';
+    const f = (v, dd) => (v == 
