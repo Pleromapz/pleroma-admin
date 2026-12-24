@@ -1,4 +1,11 @@
-0" height="2160"></canvas></div>
+A1030;color:var(--light)}
+.btn.upd.dirty{background:var(--main);color:#fff;box-shadow:0 0 0 3px rgba(148,80,220,.25)}
+
+.note{font-size:13px;color:var(--mute);margin:0}
+@media(max-width:900px){#work{grid-template-columns:1fr}}
+</style>
+  <section id="work">
+    <div class="pv"><canvas id="out" width="3840" height="2160"></canvas></div>
     <aside>
       <h2>Actif</h2>
       <label class="f">Nom<input id="asset"></label>
@@ -826,10 +833,4 @@ async function saveRes() {
   try {
     await sql(`update public.analyses set result_image = ${q(img)}, result_image_en = ${q(imgEn)}, amplitude = ${ampSql()}, status = 'terminee', result = null, closed_at = ${when || 'coalesce(closed_at, now())'} where id = ${q(resFor.id)};`);
     const t = resFor.title; resFor = null; resBar(); vRows = null;
-    status('Résultat enregistré en français et en anglais : « ' + (t || 'l’analyse') + ' » est passée dans l’historique du site.', 'done');
-  } catch (e) { status(errText(e, true), 'err'); }
-  posting = false; $('post').disabled = false;
-}
-let vRows = null, vF = 'en_cours', vBusy = false, writing = false;
-function vMsg(t, err, retry) {
-  con
+    status('Résultat enregistré en français et
