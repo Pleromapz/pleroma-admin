@@ -155,7 +155,7 @@ button,input,select{font:inherit;color:inherit}
     document.getElementById('aPlus').addEventListener('click', () => step(.1));
     document.getElementById('aAuto').addEventListener('click', () => setZoom(null));
   }
-  /* taille adaptée à l'écran : le site est pensé pour 1440 px de large, on l'agrandit sur les grands écrans */
+  /* taille adaptée à l'écran : l'accueil entier tient dans la fenêtre, en largeur comme en hauteur */
   const ZK = 'pleroma-admin-zoom';
   function setZoom(z) {
     try { if (z == null) localStorage.removeItem(ZK); else localStorage.setItem(ZK, String(z)); } catch (e) {}
@@ -163,8 +163,8 @@ button,input,select{font:inherit;color:inherit}
   }
   function applyZoom() {
     let z = null; try { z = parseFloat(localStorage.getItem(ZK)); } catch (e) {}
-    if (!z || isNaN(z)) z = Math.min(2, Math.max(1, Math.round(innerWidth / 1440 * 20) / 20));
-    z = Math.min(2.5, Math.max(.6, z));
+    if (!z || isNaN(z)) z = Math.min(3, Math.max(.85, Math.floor(Math.min(innerWidth / 1320, innerHeight / 1180) * 100) / 100));
+    z = Math.min(3, Math.max(.6, z));
     document.documentElement.style.zoom = z === 1 ? '' : String(z);
     const a = document.getElementById('aAuto'); if (a) { let m = null; try { m = localStorage.getItem(ZK); } catch (e) {} a.textContent = m ? 'Taille ' + Math.round(z * 100) + ' %' : 'Taille auto'; a.title = m ? 'Revenir à la taille automatique' : ''; }
   }
@@ -596,4 +596,4 @@ body.v-home .top{display:none}
 <style>
 #v-gex{padding:8px max(4vw,16px) 64px;max-width:1320px;margin:0 auto}
 .gxbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,320px));gap:14px;align-items:end;margin:0 0 14px}
-.gxbar label{display:grid;gap:6px;font-size:14p
+.gxbar label{display:grid
