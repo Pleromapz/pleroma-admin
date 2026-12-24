@@ -1,4 +1,4 @@
-xtContent = ''; if (!t) return;
+st m = $('vMsg'); m.textContent = ''; if (!t) return;
   const d = document.createElement('div'); d.className = 'vmsg' + (err ? ' err' : ''); d.textContent = t;
   if (retry) { const b = document.createElement('button'); b.className = 'btn ghost'; b.type = 'button'; b.textContent = 'Réessayer'; b.addEventListener('click', retry); d.appendChild(b); }
   m.appendChild(d);
@@ -227,4 +227,4 @@ async function fix2Draw(dataUrl, j) {
   // 3) titre et timeframe, centrés en haut
   x.textAlign = 'center'; x.textBaseline = 'middle';
   const ls = 'letterSpacing' in x;
-  x.fillStyle = '#fff'; x.
+  x.
