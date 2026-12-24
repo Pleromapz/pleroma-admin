@@ -1,4 +1,4 @@
-x;color:var(--light);font-weight:500}
+;gap:6px;font-size:14px;color:var(--light);font-weight:500}
 .gxbar select,.gxbar input{background:#07040F;border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:46px;font-size:15px;width:100%}
 .gxbar small{color:var(--mute);font-weight:400;font-size:12.5px}
 .gxnote{color:var(--mute);font-size:13.5px;margin:0 0 16px;max-width:90ch}
@@ -685,4 +685,4 @@ aside h2{font-size:13px;color:var(--mute);font-weight:600;margin:0}
 @media(max-width:900px){#work{grid-template-columns:1fr}}
 </style>
   <section id="work">
-    <div class="pv"><canvas id="out" width="3840" height="2160"></can
+    <div class="pv"><canvas id="out" width="384
