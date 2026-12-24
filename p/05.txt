@@ -1,4 +1,4 @@
-null || isNaN(v) ? '—' : Number(v).toLocaleString(loc, {minimumFractionDigits: dd == null ? dec : dd, maximumFractionDigits: dd == null ? dec : dd}));
+ f = (v, dd) => (v == null || isNaN(v) ? '—' : Number(v).toLocaleString(loc, {minimumFractionDigits: dd == null ? dec : dd, maximumFractionDigits: dd == null ? dec : dd}));
     const fi = v => f(v == null ? v : Math.round(v) || 0, 0);
     root.textContent = '';
     if (root._ro) root._ro.disconnect();
@@ -693,4 +693,4 @@ window.PleromaEcon = (() => {
     const out = await Promise.all(shots.map(sh => startRead(sh).catch(e => ({err: e}))));
     waiting = false; $('cGo').disabled = false; $('cGo').textContent = 'Valider la sélection';
     const firstErr = out.find(o => o.err);
-    if (firstErr && firstErr.err && (firstErr.err.code === 'not_granted' || firstErr.err.code === 'declined')) { shots.forEach(sh => { if (!sh.ok) sh.p = null; }); msg('Autorise Claude à lire les images pour continuer.', 'err'); retur
+    if (firstErr && firstErr.err && (firstErr.err.code === 'not_granted' || firstErr.err.code === 'declined')) { shots.forEach(sh => { if (!sh.ok) sh.p = null; }); msg('Autorise Claude à lire les images pour cont
