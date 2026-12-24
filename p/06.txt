@@ -1,4 +1,17 @@
-n'); msg(''); drawShots();
+n; }
+    if (firstErr && firstErr.err && firstErr.err.code === 'rate_limited') { shots.forEach(sh => { if (!sh.ok) sh.p = null; }); msg('Trop de demandes à Claude, réessaie dans un instant.', 'err'); return; }
+    const raw = [], tzs = [], fails = [];
+    out.forEach((o, i) => { if (o.err) fails.push(i + 1); else { o.events.forEach(e => raw.push(e)); if (o.tz) tzs.push(o.tz); } });
+    if (!raw.length) { msg(fails.length ? 'Les captures n’ont pas pu être lues. Réessaie en cliquant à nouveau sur « Valider la sélection ».' : 'Je n’ai trouvé aucune annonce sur ces captures. Vérifie qu’elles montrent bien un calendrier économique, puis réessaie.', 'err'); return; }
+    C.raw = raw;
+    $('cTzs').textContent = tzs.length ? 'lu sur les captures : ' + [...new Set(tzs)].join(', ') + ' (vérifie que ça correspond)' : 'heure affichée sur tes captures';
+    build(); drawShots();
+    msg(fails.length ? `La capture ${fails.join(' et ')} n’a pas pu être lue : réessaie avec « Nouvelle sélection » si elle manque.` : 'Vérifie l’aperçu : tu peux corriger un texte ou un chiffre, ou retirer une ligne. Rien n’est publié avant « Poster ».', fails.length ? 'err' : '');
+    $('cAct').scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
+  function reset() {
+    C.shots.forEach(s => URL.revokeObjectURL(s.url)); C.shots = []; C.data = null; C.raw = null; C.tzManual = false;
+    $('cPrev').textContent = ''; $('cPrev').classList.remove('on'); $('cAct').classList.remove('on'); msg(''); drawShots();
   }
   $('cNew').addEventListener('click', () => { reset(); window.scrollTo(0, 0); });
   function drawLive() {
@@ -675,22 +688,4 @@ Reply with JSON only: {"date":"YYYY-MM-DD (date of the decision)","now":{"fr":["
       const sample = await getSample(true);
       wait('Claude lit les captures…');
       const blobs = await Promise.all(B.imgs.map(x => toJpegB(x.file)));
-      const j = parseJ((await sample(decPrompt, {images: blobs, modelTier: 'default', cache: false})).text);
-      if (run !== B.run) return;
-      const next = current(); next.now = bi(j.now); next.src = Object.assign({}, next.src, {dec: okDate(j.date)});
-      stop(); B.data = next; B.chg = null; drawFiles(); show(); checkDate();
-      msg('Vérifie l’aperçu (FR et EN), puis poste. Rien n’est publié avant « Poster ».');
-    } catch (e) { stop(); if (run !== B.run) return; fail(e); }
-  }
-  async function toJpegB(file) {
-    const url = URL.createObjectURL(file);
-    try { const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
-      const s = Math.min(1, 1568 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
-      return await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); } finally { URL.revokeObjectURL(url); }
-  }
-  $('bGo').addEventListener('click', () => { if (B.imgs.length) { $('bGo').disabled = true; readImgs().finally(() => { $('bGo').disabled = false; }); } });
-  function fail(e) {
-    $('bDrop').classList.remove('hide'); $('bFiles').classList.remove('on');
-    if (isImg()) drawFiles();
-    msg(e && e.code === 'nosample' ? 'La lecture par Claude n’est pas disponible ici. Cette lecture automatique n’est disponible que dans la tour de contrôle Claude.' :
+      const j = parseJ((await sample(decPrompt, {images: blobs, modelTier: 'default', cache: 
