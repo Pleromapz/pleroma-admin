@@ -1,4 +1,11 @@
-fillStyle = '#fff'; x.font = '300 44px Jost, Inter, sans-serif'; if (ls) x.letterSpacing = '1px';
+zBot, 'core'], [yc + 2 * sg, t3, eBot, 'ext']].forEach(a => pill(...a));
+  x.restore();
+  // 2) limites 99,7 %
+  pill(yT, lt, pTop, 'lim'); pill(yB, lb, pBot, 'lim');
+  // 3) titre et timeframe, centrés en haut
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  const ls = 'letterSpacing' in x;
+  x.fillStyle = '#fff'; x.font = '300 44px Jost, Inter, sans-serif'; if (ls) x.letterSpacing = '1px';
   x.fillText(asset, 960, 64);
   x.fillStyle = SOFT; x.font = '400 23px Jost, Inter, sans-serif'; if (ls) x.letterSpacing = '2px';
   x.fillText('Timeframe  ' + tf, 960, 108);
@@ -722,7 +729,4 @@ window.PleromaGex = (() => {
     const t = T[lang === 'en' ? 'en' : 'fr'];
     const locked = !!(opt && opt.locked), href = (opt && opt.href) || '#offres';
     const cta = (txt) => { const a = E('a', '', txt || t.lkB); a.href = href; return a; };
-    const lockOver = (host) => { const o = E('div', 'lk'), i = E('div'), b = E('b'); b.innerHTML = LOCK; b.appendChild(document.createTextNode(t.lkT)); i.appendChild(b); i.appendChild(cta()); o.appendChild(i); host.appendChild(o); };
-    if (!document.getElementById('gxp-css')) { const st = E('style'); st.id = 'gxp-css'; st.textContent = css; document.head.appendChild(st); }
-    const loc = lang === 'en' ? 'en-US' : 'fr-FR', dec = d.dec || 0;
-    const
+    const lockOver = (host) => { const o = E('div', 'lk'), i = E('div'), b = E('b'); b.innerHTML = LOCK; b.appendChild(document.createTextNode(t.lkT)); 
