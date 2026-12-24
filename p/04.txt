@@ -1,4 +1,4 @@
-font = '300 44px Jost, Inter, sans-serif'; if (ls) x.letterSpacing = '1px';
+fillStyle = '#fff'; x.font = '300 44px Jost, Inter, sans-serif'; if (ls) x.letterSpacing = '1px';
   x.fillText(asset, 960, 64);
   x.fillStyle = SOFT; x.font = '400 23px Jost, Inter, sans-serif'; if (ls) x.letterSpacing = '2px';
   x.fillText('Timeframe  ' + tf, 960, 108);
@@ -725,4 +725,4 @@ window.PleromaGex = (() => {
     const lockOver = (host) => { const o = E('div', 'lk'), i = E('div'), b = E('b'); b.innerHTML = LOCK; b.appendChild(document.createTextNode(t.lkT)); i.appendChild(b); i.appendChild(cta()); o.appendChild(i); host.appendChild(o); };
     if (!document.getElementById('gxp-css')) { const st = E('style'); st.id = 'gxp-css'; st.textContent = css; document.head.appendChild(st); }
     const loc = lang === 'en' ? 'en-US' : 'fr-FR', dec = d.dec || 0;
-    const f = (v, dd) => (v == 
+    const
