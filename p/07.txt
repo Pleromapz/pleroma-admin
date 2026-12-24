@@ -1,4 +1,4 @@
-false})).text);
+er: 'default', cache: false})).text);
       if (run !== B.run) return;
       const next = current(); next.now = bi(j.now); next.src = Object.assign({}, next.src, {dec: okDate(j.date)});
       stop(); B.data = next; B.chg = null; drawFiles(); show(); checkDate();
@@ -689,5 +689,4 @@ window.PleromaRoro = (() => {
     if (D.length > 20) {
       const c3 = E('div', 'prc'); w.appendChild(c3);
       c3.appendChild(E('h3', 'prsh', t.st.t)); c3.appendChild(E('p', 'prss', t.st.s.replace('{y}', D[0][0].slice(0, 4))));
-      const grid = E('div', 'prst'); c3.appendChild(grid);
-      const 
+      const grid = E('div', 'prst'); c3.appendChi
