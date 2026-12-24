@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pleroma · Gestion</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<style>
+body.locked > :not(#gate):not(script):not(style){display:none!important}
+body:not(.locked) #gate{display:none}
+#gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(60% 50% at 50% 0%,rgba(148,80,220,.18),transparent 70%),#0a0810}
+#gate .gbox{width:min(440px,100%);border:1px solid rgba(148,80,220,.45);border-radius:18px;background:#120d1b;padding:30px 26px;box-shadow:0 20px 60px -20px rgba(148,80,220,.5);text-align:center;color:#e9e4f2;font:16px Inter,system-ui,sans-serif}
+#gate .glogo{font:600 12px Inter,sans-serif;letter-spacing:.28em;color:#B387EC;margin-bottom:18px}
+#gate h1{font-size:22px;margin:0 0 8px;color:#fff;font-weight:600}
+#gate .gm{color:#a79fb8;margin:0 0 18px;line-height:1.5;font-size:15px}
+#gate .gm.err{color:#ff8f85}
+#gate button{min-height:48px;width:100%;border:0;border-radius:12px;background:#9450DC;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer;margin-top:8px}
+#gate button.ghost{background:none;border:1px solid rgba(148,80,220,.55);color:#D4BCF4}
+#gate button:focus-visible,#gate input:focus-visible{outline:2px solid #D4BCF4;outline-offset:2px}
+#gate button[disabled]{opacity:.6;cursor:default}
+#gate input{width:100%;box-sizing:border-box;min-height:56px;border-radius:12px;border:1px solid rgba(148,80,220,.55);background:#0a0810;color:#fff;font:600 26px ui-monospace,monospace;letter-spacing:.4em;text-align:center;margin:6px 0 4px}
+#gate .qr{background:#fff;border-radius:12px;padding:12px;width:200px;height:200px;margin:4px auto 12px}
+#gate .qr img{width:100%;height:100%}
+#gate .sec{font:13px ui-monospace,monospace;color:#D4BCF4;word-break:break-all;background:#0a0810;border-radius:8px;padding:8px;margin:0 0 14px}
+#gate ol{text-align:left;color:#c9c1d8;font-size:14px;line-height:1.55;padding-left:20px;margin:0 0 14px}
+.admbar{position:fixed;right:14px;bottom:14px;z-index:50;display:flex;gap:8px}
+.admbar button{min-height:40px;border:1px solid rgba(148,80,220,.55);background:#120d1b;color:#D4BCF4;border-radius:10px;padding:0 14px;font:500 13px Inter,sans-serif;cursor:pointer}
+.admbar button:hover{color:#fff;border-color:#B387EC}
+</style>
+
+<meta name="claude:search" content="Tour de contrôle privée d’un site d’analyses de trading : gestion des clients et abonnements, publication d’analyses techniques et macroéconomiques, détection de captures diffusées et accès direct aux services utilisés. Interface sombre à tuiles violettes, façon tableau de bord d’administration.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: outil de desk de trading, sobre et précis
+   IDEA: une table de montage : capture brute à l'entrée, visuel Pleroma à la sortie
+   PICTURE: le visuel généré lui-même, en grand
+   COLOUR and TYPE: noir violet profond, violet du logo Pleroma, Inter
+   LAYOUT: dépôt plein écran puis aperçu + panneau de réglages */
+:root{color-scheme:dark;--bg:#07040F;--panel:#0E0919;--line:#2A1F3D;--ink:#EDE7F6;--mute:#8A8299;--main:#9450DC;--light:#D4BCF4;--soft:#B387EC}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--soft);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="gate" role="main" aria-live="polite">
+  <div class="gbox">
+    <div class="glogo">PLEROMA · GESTION</div>
+    <div id="gBody"><p class="gm">Chargement…</p></div>
+  </div>
+</div>
+<script>
+/* ===== Site de gestion : connexion Google + code à 6 chiffres, puis accès à la base par la fonction protégée ===== */
+(() => {
+  const SB_URL = 'https://sqmwcbydxiacabnasmws.supabase.co', SB_KEY = 'sb_publishable_ho8qvRNoJVnqQBcJyyGc1A_jNovTx-y';
+  const IDLE_MIN = 30;
+  let ok; const ready = new Promise(r => { ok = r; });
+  document.body.classList.add('locked');
+  const sb = window.supabase.createClient(SB_URL, SB_KEY, {auth: {flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, storageKey: 'pleroma-admin-auth'}});
+  const box = () => document.getElementById('gBody');
+  const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const show = html => { box().innerHTML = html; const f = box().querySelector('input,button'); if (f) f.focus(); };
+
+  /* ---- outils remplaçant ceux de Claude ---- */
+  window.claude = {use: async k => k === 'downloads' ? {save: async ({filename, data}) => {
+    const u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])); const a = document.createElement('a'); a.href = u; a.download = filename || 'export';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }} : null};
+
+  /* découpe une suite de commandes SQL (en respectant les textes entre guillemets) */
+  function split(q) {
+    const out = []; let cur = '', i = 0;
+    while (i < q.length) {
+      const c = q[i], n = q[i + 1];
+      if (c === "'") { let j = i + 1; while (j < q.length) { if (q[j] === "'" && q[j + 1] === "'") j += 2; else if (q[j] === "'") break; else j++; } cur += q.slice(i, j + 1); i = j + 1; continue; }
+      if (c === '"') { const j = q.indexOf('"', i + 1); cur += q.slice(i, j < 0 ? q.length : j + 1); i = j < 0 ? q.length : j + 1; continue; }
+      if (c === '$') { const m = q.slice(i).match(/^\$[A-Za-z_]*\$/); if (m) { const j = q.indexOf(m[0], i + m[0].length); const e = j < 0 ? q.length : j + m[0].length; cur += q.slice(i, e); i = e; continue; } }
+      if (c === '-' && n === '-') { const j = q.indexOf('\n', i); i = j < 0 ? q.length : j; continue; }
+      if (c === '/' && n === '*') { const j = q.indexOf('*/', i + 2); i = j < 0 ? q.length : j + 2; cur += ' '; continue; }
+      if (c === ';') { if (cur.trim()) out.push(cur.trim()); cur = ''; i++; continue; }
+      cur += c; i++;
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+  window.ADMIN = {sb, ready, async sql(query) {
+    await ready;
+    const parts = split(String(query || ''));
+    if (!parts.length) return [];
+    const {data, error} = parts.length === 1 ? await sb.rpc('admin_sql', {q: parts[0]}) : await sb.rpc('admin_sql_many', {qs: parts});
+    if (error) throw {code: 'admin', message: error.message};
+    if (!data || !data.ok) { const m = (data && data.error) || 'erreur inconnue'; if (/code à 6 chiffres|non administrateur/.test(m)) start(); throw {code: 'admin', message: m}; }
+    return Array.isArray(data.rows) ? data.rows : [];
+  }};
+
+  /* ---- écrans ---- */
+  const login = (msg, err) => show(`<h1>Connexion</h1><p class="gm${err ? ' err' : ''}">${h(msg || 'Accès réservé à l’administrateur de Pleroma.')}</p><button type="button" id="gGo">Continuer avec Google</button>`)
+    || document.getElementById('gGo').addEventListener('click', async () => {
+      const {error} = await sb.auth.signInWithOAuth({provider: 'google', options: {redirectTo: location.origin + '/'}});
+      if (error) login('La connexion n’a pas pu démarrer : ' + error.message, true);
+    });
+  const out = async () => { try { await sb.auth.signOut(); } catch (e) {} document.body.classList.add('locked'); login('Tu es déconnecté.'); };
+  function codeForm(title, intro, extra, onCode) {
+    show(`<h1>${h(title)}</h1>${intro}${extra || ''}<label for="gCode" class="gm" style="display:block;margin:0">Code à 6 chiffres</label>
+      <input id="gCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*">
+      <p class="gm" id="gErr" role="alert" style="min-height:1.5em;margin:6px 0 0"></p>
+      <button type="button" id="gOk">Valider</button><button type="button" class="ghost" id="gOut">Se déconnecter</button>`);
+    const inp = document.getElementById('gCode'), btn = document.getElementById('gOk');
+    const go = async () => { const c = inp.value.replace(/\D/g, ''); if (c.length !== 6) { document.getElementById('gErr').textContent = 'Entre les 6 chiffres affichés dans ton application.'; return; }
+      btn.disabled = true; document.getElementById('gErr').textContent = ''; const e = await onCode(c); btn.disabled = false; if (e) { document.getElementById('gErr').textContent = e; inp.value = ''; inp.focus(); } };
+    btn.addEventListener('click', go); inp.addEventListener('input', () => { if (inp.value.replace(/\D/g, '').length === 6) go(); });
+    document.getElementById('gOut').addEventListener('click', out);
+  }
+  async function enroll() {
+    const {data: lf} = await sb.auth.mfa.listFactors();
+    for (const f of ((lf && lf.all) || []).filter(f => f.status !== 'verified')) { try { await sb.auth.mfa.unenroll({factorId: f.id}); } catch (e) {} }
+    const {data, error} = await sb.auth.mfa.enroll({factorType: 'totp', friendlyName: 'Pleroma gestion ' + new Date().toISOString().slice(0, 10)});
+    if (error) { show(`<h1>Code à 6 chiffres</h1><p class="gm err">Impossible de préparer le code : ${h(error.message)}</p><button type="button" id="gR">Réessayer</button>`); document.getElementById('gR').onclick = start; return; }
+    codeForm('Activer le code à 6 chiffres',
+      `<ol><li>Ouvre une application d’authentification sur ton téléphone (Google Authenticator, Microsoft Authenticator…).</li><li>Ajoute un compte en scannant ce QR code.</li><li>Entre le code à 6 chiffres qu’elle affiche.</li></ol>`,
+      `<div class="qr"><img alt="QR code à scanner avec ton application d’authentification" src="${h(data.totp.qr_code)}"></div><p class="gm" style="margin:0 0 4px;font-size:13px">Impossible de scanner ? Saisis cette clé :</p><div class="sec">${h(data.totp.secret)}</div>`,
+      async code => { const {error: e} = await sb.auth.mfa.challengeAndVerify({factorId: data.totp.id, code}); if (e) return 'Code incorrect ou expiré. Réessaie avec le code affiché maintenant.'; await start(); });
+  }
+  function verify(factorId) {
+    codeForm('Code à 6 chiffres', '<p class="gm">Entre le code affiché dans ton application d’authentification.</p>', '',
+      async code => { const {error: e} = await sb.auth.mfa.challengeAndVerify({factorId, code}); if (e) return 'Code incorrect ou expiré. Réessaie avec le code affiché maintenant.'; await start(); });
+  }
+  let opened = false;
+  async function start() {
+    const {data: {session}} = await sb.auth.getSession();
+    if (!session) { document.body.classList.add('locked'); return login(); }
+    const {data: who, error} = await sb.rpc('admin_whoami');
+    if (error) return login('Vérification impossible : ' + error.message, true);
+    if (!who || !who.admin) { await sb.auth.signOut(); return login('Ce compte (' + (session.user.email || '') + ') n’a pas accès au site de gestion.', true); }
+    const {data: al} = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (!al || al.currentLevel !== 'aal2') {
+      const {data: lf} = await sb.auth.mfa.listFactors();
+      const f = ((lf && lf.totp) || []).find(x => x.status === 'verified');
+      document.body.classList.add('locked');
+      return f ? verify(f.id) : enroll();
+    }
+    document.body.classList.remove('locked');
+    if (!opened) { opened = true; ok(); if (!document.querySelector('.admbar')) bar(); }
+  }
+  function bar() {
+    const b = document.createElement('div'); b.className = 'admbar';
+    b.innerHTML = '<button type="button" id="aOut">Se déconnecter</button>';
+    document.body.appendChild(b); document.getElementById('aOut').addEventListener('click', out);
+  }
+  /* sécurité : déconnexion automatique après 30 minutes sans activité */
+  let last = Date.now();
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(e => addEventListener(e, () => { last = Date.now(); }, {passive: true}));
+  setInterval(() => { if (opened && Date.now() - last > IDLE_MIN * 60000) { opened = false; out(); } }, 30000);
+  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') document.body.classList.add('locked'); });
+  addEventListener('DOMContentLoaded', () => { login('Chargement…'); start().catch(e => login('Erreur : ' + (e && e.message || e), true)); });
+})();
+</script>
+
+<style>
+.top{display:flex;align-items:center;gap:14px;padding:16px max(4vw,16px);border-bottom:1px solid var(--line)}
+.top a.home{display:flex;align-items:center;gap:14px;text-decoration:none;min-height:44px}
+.top img.s{height:40px}.top img.w{height:15px;opacity:.95}
+.top .t{margin-left:auto;color:var(--mute);font-size:14px}
+.top .back{color:var(--light);text-decoration:none;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.top .back:hover{border-color:var(--main)}
+body.v-home .top{display:none}
+.view{display:none}.view.on{display:block}
+#tabs{display:none}body.v-tab #tabs{display:flex}
+</style>
+<header class="top">
+  <a class="home" href="#accueil" aria-label="Accueil Pleroma"><img class="s" alt="" src="data:image/svg+xml,%3Csvg viewBox=%22311 211 470 470%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cline x1=%22546%22 y1=%22218%22 x2=%22546%22 y2=%22348%22 stroke=%22%23ececf0%22 stroke-width=%225.88%22%3E%3C/line%3E%3Cline x1=%22546%22 y1=%22544%22 x2=%22546%22 y2=%22672%22 stroke=%22%23ececf0%22 stroke-width=%225.88%22%3E%3C/line%3E%3Cline x1=%22349%22 y1=%22332%22 x2=%22460%22 y2=%22397%22 stroke=%22%23ececf0%22 stroke-width=%225.88%22%3E%3C/line%3E%3Cline x1=%22742%22 y1=%22332%22 x2=%22631%22 y2=%22397%22 stroke=%22%23ececf0%22 stroke-width=%225.88%22%3E%3C/line%3E%3Cline x1=%22349%22 y1=%22560%22 x2=%22460%22 y2=%22495%22 stroke=%22%23ececf0%22 stroke-width=%225.88%22%3E%3C/line%3E%3Cline x1=%22742%22 y1=%22560%22 x2=%22631%22 y2=%22495%22 stroke=%22%23ececf0%22 stroke-width=%225.88%22%3E%3C/line%3E%3Cline x1=%22515%22 y1=%22299%22 x2=%22525%22 y2=%22349%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22489%22 y1=%22318%22 x2=%22506%22 y2=%22356%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22466%22 y1=%22336%22 x2=%22488%22 y2=%22366%22 stroke=%22%23d0d0d4%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22431%22 y1=%22342%22 x2=%22473%22 y2=%22380%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22579%22 y1=%22286%22 x2=%22566%22 y2=%22350%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22603%22 y1=%22315%22 x2=%22586%22 y2=%22355%22 stroke=%22%239a9aa2%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22623%22 y1=%22340%22 x2=%22604%22 y2=%22366%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22656%22 y1=%22347%22 x2=%22619%22 y2=%22380%22 stroke=%22%23d0d0d4%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22386%22 y1=%22393%22 x2=%22452%22 y2=%22415%22 stroke=%22%239a9aa2%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22414%22 y1=%22432%22 x2=%22447%22 y2=%22436%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22406%22 y1=%22461%22 x2=%22447%22 y2=%22456%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22405%22 y1=%22492%22 x2=%22452%22 y2=%22476%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22705%22 y1=%22394%22 x2=%22639%22 y2=%22415%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22675%22 y1=%22432%22 x2=%22644%22 y2=%22436%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22675%22 y1=%22459%22 x2=%22644%22 y2=%22456%22 stroke=%22%239a9aa2%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22698%22 y1=%22495%22 x2=%22639%22 y2=%22476%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22472%22 y1=%22511%22 x2=%22427%22 y2=%22552%22 stroke=%22%239a9aa2%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22489%22 y1=%22525%22 x2=%22465%22 y2=%22558%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22506%22 y1=%22535%22 x2=%22491%22 y2=%22569%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22525%22 y1=%22542%22 x2=%22515%22 y2=%22591%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22619%22 y1=%22511%22 x2=%22674%22 y2=%22561%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22604%22 y1=%22525%22 x2=%22627%22 y2=%22557%22 stroke=%22%23d0d0d4%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22586%22 y1=%22535%22 x2=%22598%22 y2=%22563%22 stroke=%22%239a9aa2%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22566%22 y1=%22542%22 x2=%22580%22 y2=%22605%22 stroke=%22%239a9aa2%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cpath d=%22M518.9524312485952%2C387.9963016296544 A64 64 0 0 0 546%2C510%22 fill=%22none%22 stroke=%22%239446e0%22 stroke-width=%225.88%22 stroke-linecap=%22butt%22%3E%3C/path%3E%3Cpath d=%22M546%2C382 A64 64 0 0 1 573.0475687514048%2C504.0036983703456%22 fill=%22none%22 stroke=%22%239446e0%22 stroke-width=%225.88%22 stroke-linecap=%22butt%22%3E%3C/path%3E%3C/svg%3E"><img class="w" alt="Pleroma" src="data:image/svg+xml,%3Csvg viewBox=%22200 798 692 102%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M211 889 V812%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M214 810 H240 A20 20 0 0 1 240 850 H223%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M308 810 V889%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M322 889 H352%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M399 810 V843 M399 856 V889%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M399 810 H446 M414 850 H437 M399 889 H446%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M493 810 V889%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M496 810 H522 A20 20 0 0 1 522 850 H505%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M521 858 L542 889%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M611.5178877921127%2C814.6539963055707 A39 39 0 0 0 628%2C889%22 fill=%22none%22 stroke=%22%239446e0%22 stroke-width=%223.5999999999999996%22 stroke-linecap=%22butt%22%3E%3C/path%3E%3Cpath d=%22M628%2C811 A39 39 0 0 1 644.4821122078873%2C885.3460036944293%22 fill=%22none%22 stroke=%22%239446e0%22 stroke-width=%223.5999999999999996%22 stroke-linecap=%22butt%22%3E%3C/path%3E%3Cpath d=%22M713 889 V808 L745 856 L776 808 V838 M776 856 V889%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M823 889 L852 808 L872 861 M876 875 L881 889%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3C/svg%3E"></a>
+  <span class="t" id="vtitle"></span>
+  <a class="back" href="#accueil">Accueil</a>
+</header>
+
+<style>
+#v-home{min-height:100vh;min-height:100dvh;display:none;place-items:center;padding:clamp(28px,6vh,72px) max(5vw,16px)}
+#v-home.on{display:grid}
+.hero{width:min(1080px,100%);text-align:center}
+.mark{position:relative;width:clamp(150px,22vw,220px);aspect-ratio:1;margin:0 auto}
+.mark::before{content:"";position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(closest-side,rgba(148,80,220,.22),rgba(148,80,220,0) 70%);animation:glow 5s ease-in-out infinite}
+.mark img{position:relative;width:100%;height:100%;object-fit:contain}
+@keyframes glow{50%{transform:scale(1.08);opacity:.7}}
+.hero .wm{display:block;height:clamp(22px,3vw,34px);margin:28px auto 14px}
+.hero p.lead{color:var(--mute);margin:0 auto clamp(34px,6vh,56px);max-width:46ch;font-size:17px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;text-align:left}
+@media(max-width:1000px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hroro{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:10px 16px;border:1px solid #3A2A58;border-radius:999px;color:var(--light);text-decoration:none;font-size:14.5px;background:var(--panel)}
+.hroro[hidden]{display:none}
+.hroro svg{width:18px;height:18px}
+.hroro.warn{border-color:#c98a2b;color:#f3c98a}
+.hmonth{display:flex;width:fit-content;align-items:center;gap:10px;margin:10px auto 0;padding:10px 16px;border:1px solid #3A2A58;border-radius:999px;color:var(--light);font-size:14.5px;background:var(--panel)}
+.hmonth svg{width:18px;height:18px}
+.hmonth.warn{border-color:#c98a2b;color:#f3c98a}
+.hmonth.today{border-color:#e0566c;color:#f3a0ae}
+.hmonth[hidden]{display:none}
+@media(min-width:1200px){#v-home .hero{width:min(1240px,100%)}#v-home .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{position:relative;display:grid;gap:10px;align-content:start;padding:24px 22px 22px;border:1px solid var(--line);border-radius:14px;background:var(--panel);text-decoration:none;color:var(--ink);min-height:200px;transition:border-color .2s,transform .2s,background .2s}
+.tile:hover{border-color:var(--main);transform:translateY(-3px);background:#120B21}
+.tile svg{width:40px;height:40px}
+.tile b{font-size:21px;font-weight:600;line-height:1.2}
+.tile span{color:var(--mute);font-size:15px}
+.tile em{position:absolute;top:18px;right:18px;font-style:normal;font-size:12px;color:var(--light);border:1px solid #3A2A58;border-radius:20px;padding:2px 9px}
+.tile .go{margin-top:auto;color:var(--soft);font-size:14px;font-weight:600}
+@media(max-width:760px){.tiles{grid-template-columns:1fr}.tile{min-height:0}}
+/* accueil : 3 colonnes titrées, séparées par une barre violette lumineuse */
+.hcols{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:0 clamp(18px,2.4vw,34px);text-align:left;align-items:start}
+.hcol h2{margin:0;font:600 13px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--light)}
+.hcol .hsub{margin:4px 0 16px;color:var(--mute);font-size:14px}
+.ctiles{display:grid;gap:12px}
+.ctiles .tile{grid-template-columns:40px 1fr;gap:4px 14px;min-height:0;padding:16px 16px 16px 18px}
+.ctiles .tile svg{grid-row:1/3;width:36px;height:36px;margin-top:2px}
+.ctiles .tile b{font-size:17px}
+.ctiles .tile span{font-size:13.5px;line-height:1.45}
+.ctiles .tile .go{display:none}
+.hsep{align-self:stretch;width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(148,80,220,0),#9450DC 18%,#B387EC 50%,#9450DC 82%,rgba(148,80,220,0));box-shadow:0 0 14px 2px rgba(148,80,220,.55),0 0 34px 6px rgba(148,80,220,.22)}
+@media(max-width:900px){.hcols{grid-template-columns:1fr;gap:26px}.hsep{width:auto;height:2px;background:linear-gradient(90deg,rgba(148,80,220,0),#9450DC 18%,#B387EC 50%,#9450DC 82%,rgba(148,80,220,0))}}
+.soon{max-width:640px;margin:clamp(40px,10vh,110px) auto;text-align:center;padding:0 16px}
+.soon svg{width:56px;height:56px}
+.soon h1{font-size:clamp(28px,4vw,42px);line-height:1.1;font-weight:600;margin:18px 0 10px}
+.soon p{color:var(--mute);margin:0 0 26px}
+.soon a{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:9px;border:1px solid var(--main);color:var(--light);text-decoration:none;font-weight:600}
+</style>
+<section class="view" id="v-home">
+  <div class="hero">
+    <div class="mark"><img alt="" src="data:image/svg+xml,%3Csvg viewBox=%22311 211 470 470%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cline x1=%22546%22 y1=%22218%22 x2=%22546%22 y2=%22348%22 stroke=%22%23ececf0%22 stroke-width=%225.88%22%3E%3C/line%3E%3Cline x1=%22546%22 y1=%22544%22 x2=%22546%22 y2=%22672%22 stroke=%22%23ececf0%22 stroke-width=%225.88%22%3E%3C/line%3E%3Cline x1=%22349%22 y1=%22332%22 x2=%22460%22 y2=%22397%22 stroke=%22%23ececf0%22 stroke-width=%225.88%22%3E%3C/line%3E%3Cline x1=%22742%22 y1=%22332%22 x2=%22631%22 y2=%22397%22 stroke=%22%23ececf0%22 stroke-width=%225.88%22%3E%3C/line%3E%3Cline x1=%22349%22 y1=%22560%22 x2=%22460%22 y2=%22495%22 stroke=%22%23ececf0%22 stroke-width=%225.88%22%3E%3C/line%3E%3Cline x1=%22742%22 y1=%22560%22 x2=%22631%22 y2=%22495%22 stroke=%22%23ececf0%22 stroke-width=%225.88%22%3E%3C/line%3E%3Cline x1=%22515%22 y1=%22299%22 x2=%22525%22 y2=%22349%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22489%22 y1=%22318%22 x2=%22506%22 y2=%22356%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22466%22 y1=%22336%22 x2=%22488%22 y2=%22366%22 stroke=%22%23d0d0d4%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22431%22 y1=%22342%22 x2=%22473%22 y2=%22380%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22579%22 y1=%22286%22 x2=%22566%22 y2=%22350%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22603%22 y1=%22315%22 x2=%22586%22 y2=%22355%22 stroke=%22%239a9aa2%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22623%22 y1=%22340%22 x2=%22604%22 y2=%22366%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22656%22 y1=%22347%22 x2=%22619%22 y2=%22380%22 stroke=%22%23d0d0d4%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22386%22 y1=%22393%22 x2=%22452%22 y2=%22415%22 stroke=%22%239a9aa2%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22414%22 y1=%22432%22 x2=%22447%22 y2=%22436%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22406%22 y1=%22461%22 x2=%22447%22 y2=%22456%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22405%22 y1=%22492%22 x2=%22452%22 y2=%22476%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22705%22 y1=%22394%22 x2=%22639%22 y2=%22415%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22675%22 y1=%22432%22 x2=%22644%22 y2=%22436%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22675%22 y1=%22459%22 x2=%22644%22 y2=%22456%22 stroke=%22%239a9aa2%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22698%22 y1=%22495%22 x2=%22639%22 y2=%22476%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22472%22 y1=%22511%22 x2=%22427%22 y2=%22552%22 stroke=%22%239a9aa2%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22489%22 y1=%22525%22 x2=%22465%22 y2=%22558%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22506%22 y1=%22535%22 x2=%22491%22 y2=%22569%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22525%22 y1=%22542%22 x2=%22515%22 y2=%22591%22 stroke=%22%23c4c4c8%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22619%22 y1=%22511%22 x2=%22674%22 y2=%22561%22 stroke=%22%23b4b4ba%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22604%22 y1=%22525%22 x2=%22627%22 y2=%22557%22 stroke=%22%23d0d0d4%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22586%22 y1=%22535%22 x2=%22598%22 y2=%22563%22 stroke=%22%239a9aa2%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cline x1=%22566%22 y1=%22542%22 x2=%22580%22 y2=%22605%22 stroke=%22%239a9aa2%22 stroke-width=%224.4799999999999995%22%3E%3C/line%3E%3Cpath d=%22M518.9524312485952%2C387.9963016296544 A64 64 0 0 0 546%2C510%22 fill=%22none%22 stroke=%22%239446e0%22 stroke-width=%225.88%22 stroke-linecap=%22butt%22%3E%3C/path%3E%3Cpath d=%22M546%2C382 A64 64 0 0 1 573.0475687514048%2C504.0036983703456%22 fill=%22none%22 stroke=%22%239446e0%22 stroke-width=%225.88%22 stroke-linecap=%22butt%22%3E%3C/path%3E%3C/svg%3E"></div>
+    <img class="wm" alt="Pleroma" src="data:image/svg+xml,%3Csvg viewBox=%22200 798 692 102%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M211 889 V812%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M214 810 H240 A20 20 0 0 1 240 850 H223%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M308 810 V889%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M322 889 H352%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M399 810 V843 M399 856 V889%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M399 810 H446 M414 850 H437 M399 889 H446%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M493 810 V889%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M496 810 H522 A20 20 0 0 1 522 850 H505%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M521 858 L542 889%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M611.5178877921127%2C814.6539963055707 A39 39 0 0 0 628%2C889%22 fill=%22none%22 stroke=%22%239446e0%22 stroke-width=%223.5999999999999996%22 stroke-linecap=%22butt%22%3E%3C/path%3E%3Cpath d=%22M628%2C811 A39 39 0 0 1 644.4821122078873%2C885.3460036944293%22 fill=%22none%22 stroke=%22%239446e0%22 stroke-width=%223.5999999999999996%22 stroke-linecap=%22butt%22%3E%3C/path%3E%3Cpath d=%22M713 889 V808 L745 856 L776 808 V838 M776 856 V889%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3Cpath d=%22M823 889 L852 808 L872 861 M876 875 L881 889%22 fill=%22none%22 stroke=%22%23e8e8ec%22 stroke-width=%223.5999999999999996%22%3E%3C/path%3E%3C/svg%3E">
+    <p class="lead">Choisis ton espace de travail.</p>
+    <div class="hcols">
+      <section class="hcol" aria-labelledby="hc0"><h2 id="hc0">Contenu</h2><p class="hsub">Ce que voient les membres</p><nav class="ctiles">
+      <a class="tile" href="#analyse-technique">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><path d="M8 30V18M8 14v-4M16 32v-6M16 22V12M24 28V16M24 12V8M32 30v-8M32 18v-6" stroke-linecap="round"/><rect x="5.5" y="14" width="5" height="4" fill="#9450DC" stroke="none"/><rect x="13.5" y="12" width="5" height="10" fill="#9450DC" stroke="none"/><rect x="21.5" y="16" width="5" height="8" fill="#F5F5F7" stroke="none"/><rect x="29.5" y="18" width="5" height="4" fill="#9450DC" stroke="none"/></svg>
+        <b>Analyses techniques</b>
+        <span>Dépose un screen, récupère le visuel Pleroma avec zones, niveaux et distribution.</span>
+        <span class="go">Ouvrir →</span>
+      </a>
+      <a class="tile" href="#macro">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><circle cx="20" cy="20" r="13"/><path d="M7 20h26M20 7c4 4 5.5 8.5 5.5 13S24 29 20 33M20 7c-4 4-5.5 8.5-5.5 13S16 29 20 33"/></svg>
+        <b>Analyses macroéconomiques</b>
+        <span>Calendrier économique du mois et analyses macro, publiés sur le site.</span>
+        <span class="go">Ouvrir →</span>
+      </a>
+      <a class="tile" href="#gamma-exposure">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><path d="M5 33h30" stroke-linecap="round"/><path d="M6 27c5 0 6-15 14-15s9 15 14 15" stroke="#D4BCF4"/><path d="M20 12v21" stroke-dasharray="2 3"/><rect x="11" y="22" width="4" height="11" fill="#9450DC" stroke="none"/><rect x="25" y="18" width="4" height="15" fill="#9450DC" stroke="none"/></svg>
+        <b>Gamma Exposure</b>
+        <span>Dépose l’Excel GEX, vérifie le rendu Pleroma et poste-le dans l’espace membre.</span>
+        <span class="go">Ouvrir →</span>
+      </a>
+      <a class="tile" href="#roro">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><path d="M7 28a13 13 0 1 1 26 0" stroke-linecap="round"/><path d="M20 28l7-8" stroke="#D4BCF4" stroke-linecap="round"/><circle cx="20" cy="28" r="2.4" fill="#9450DC" stroke="none"/></svg>
+        <b>RORO Index</b>
+        <span>Rappel de l’alerte TradingView, état des envois et import de l’historique.</span>
+        <span class="go">Ouvrir →</span>
+      </a>
+      </nav></section>
+      <i class="hsep" aria-hidden="true"></i>
+      <section class="hcol" aria-labelledby="hc1"><h2 id="hc1">Membres</h2><p class="hsub">Clients et communication</p><nav class="ctiles">
+      <a class="tile" href="#clients">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><circle cx="16" cy="14" r="6"/><path d="M5 33c0-6.1 4.9-11 11-11s11 4.9 11 11" stroke-linecap="round"/><path d="M26 9.5a5.5 5.5 0 0 1 0 10M30 22.5c3.2 1.6 5 4.8 5 9.5" stroke="#D4BCF4" stroke-linecap="round"/></svg>
+        <b>Clients</b>
+        <span>Inscrits, abonnements, rétractations, remboursements et preuves.</span>
+        <span class="go">Ouvrir →</span>
+      </a>
+      <a class="tile" href="#notifications">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><path d="M11 16a9 9 0 1 1 18 0c0 10 4 12 4 12H7s4-2 4-12" stroke-linejoin="round"/><path d="M17 32a3.4 3.4 0 0 0 6 0" stroke="#D4BCF4" stroke-linecap="round"/></svg>
+        <b>Notifications</b>
+        <span>Envoie une annonce à tous les membres ou aux Elite, et suis les derniers envois.</span>
+        <span class="go">Ouvrir →</span>
+      </a>
+      <a class="tile" href="#detection">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><circle cx="17" cy="17" r="10"/><path d="M24.5 24.5L34 34" stroke-linecap="round"/><path d="M12 17h10M17 12v10" stroke="#D4BCF4" stroke-linecap="round"/></svg>
+        <b>Détection diffusion</b>
+        <span>Dépose une capture partagée en ligne : retrouve le compte qui l’a diffusée.</span>
+        <span class="go">Ouvrir →</span>
+      </a>
+      </nav></section>
+      <i class="hsep" aria-hidden="true"></i>
+      <section class="hcol" aria-labelledby="hc2"><h2 id="hc2">Pilotage</h2><p class="hsub">Surveillance et services</p><nav class="ctiles">
+      <a class="tile" href="#etat-systemes">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><path d="M4 21h7l4-9 6 18 4-11 3 2h8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="12" r="3" stroke="#D4BCF4"/></svg>
+        <b>État des systèmes</b>
+        <span>Banques centrales, RORO, calendrier, notifications et tâches automatiques : tout est-il à l’heure ?</span>
+        <span class="go">Ouvrir →</span>
+      </a>
+      <a class="tile" href="#gestion">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><rect x="6" y="9" width="28" height="22" rx="3"/><path d="M6 15h28" /><path d="M12 21h8M12 26h14" stroke="#D4BCF4" stroke-linecap="round"/><circle cx="29" cy="12" r="1" fill="#B387EC" stroke="none"/></svg>
+        <b>Gestion</b>
+        <span>Accès direct à tous les services du site : paiements, base de données, domaine, e-mails…</span>
+        <span class="go">Ouvrir →</span>
+      </a>
+      </nav></section>
+    </div>
+    <a class="hmonth" id="homeSys" href="#etat-systemes" hidden style="text-decoration:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><span></span></a>
+    <a class="hroro" id="homeRoro" href="#roro" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span></span></a>
+    <a class="hmonth" id="homeAbo" href="#abonnements" hidden style="text-decoration:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><span></span></a>
+    <a class="hmonth hstripe" id="homeStripe" href="#clients" hidden style="text-decoration:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><span></span></a>
+    <div class="hmonth" id="homeMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg><span></span></div>
+  </div>
+</section>
+
+<section class="view" id="v-macro">
+<style>
+#v-macro{padding:8px max(4vw,16px) 64px;max-width:1100px;margin:0 auto}
+#v-macro .tiles{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+#v-macro .tile.off{cursor:default;opacity:.6}
+#v-macro .tile.off:hover{transform:none;border-color:var(--line);background:var(--panel)}
+@media(max-width:760px){#v-macro .tiles{grid-template-columns:1fr}}
+</style>
+  <div class="vh"><div><h1>Analyses macroéconomiques</h1><p>Choisis ce que tu veux publier dans l’onglet macro du site.</p></div></div>
+  <nav class="tiles">
+    <a class="tile" href="#calendrier-eco">
+      <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><rect x="6" y="9" width="28" height="25" rx="3"/><path d="M6 16h28M13 5v7M27 5v7" stroke-linecap="round"/><rect x="11" y="20" width="5" height="4" fill="#9450DC" stroke="none"/><rect x="18" y="20" width="5" height="4" fill="#D4BCF4" stroke="none"/><rect x="25" y="26" width="5" height="4" fill="#9450DC" stroke="none"/></svg>
+      <b>Calendrier économique</b>
+      <span>Dépose 1 à 4 captures des annonces du mois : Claude les remet aux couleurs Pleroma, tu vérifies et tu postes.</span>
+      <span class="go">Ouvrir →</span>
+    </a>
+    <a class="tile" href="#analyse-macro">
+      <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><circle cx="20" cy="20" r="13"/><path d="M7 20h26M20 7c4 4 5.5 8.5 5.5 13S24 29 20 33M20 7c-4 4-5.5 8.5-5.5 13S16 29 20 33"/></svg>
+      <b>Analyse macroéconomique</b>
+      <span>Analyse salle des marchés et analyse des banques centrales, publiées sur le site.</span>
+      <span class="go">Ouvrir →</span>
+    </a>
+  </nav>
+</section>
+
+<section class="view" id="v-ana">
+<style>
+#v-ana{padding:8px max(4vw,16px) 64px;max-width:1100px;margin:0 auto}
+#v-ana .tiles{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+#v-ana .tile.off{cursor:default;opacity:.6}
+#v-ana .tile.off:hover{transform:none;border-color:var(--line);background:var(--panel)}
+@media(max-width:760px){#v-ana .tiles{grid-template-columns:1fr}}
+</style>
+  <div class="vh"><div><h1>Analyse macroéconomique</h1><p>Choisis l’analyse à publier sur le site.</p></div><a class="btn ghost" href="#macro">← Analyses macro</a></div>
+  <nav class="tiles">
+    <a class="tile" href="#salle-des-marches">
+      <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><path d="M6 30l8-9 6 5 13-15" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 11h8v8" stroke="#D4BCF4" stroke-linecap="round"/><path d="M6 35h28" stroke="#4A3570"/></svg>
+      <b>Analyse salle des marchés</b>
+      <span>Dépose la capture de la note : Claude la reformule aux couleurs Pleroma, avec sa date. Tu vérifies et tu postes. Chaque post remplace le précédent.</span>
+      <span class="go">Ouvrir →</span>
+    </a>
+    <a class="tile" href="#banques-centrales">
+      <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><path d="M6 15l14-8 14 8M8 15h24M10 15v13M16 15v13M24 15v13M30 15v13M7 31h26M5 35h30" stroke-linecap="round"/></svg>
+      <b>Analyse Banques Centrales</b>
+      <span>BCE, Fed et Banque d’Angleterre : dépose le PDF, Claude en tire le ton, les indicateurs surveillés et les outils utilisés.</span>
+      <span class="go">Ouvrir →</span>
+    </a>
+  </nav>
+</section>
+
+<section class="view" id="v-sdm">
+<style>
+#v-sdm{padding:8px max(4vw,16px) 64px;max-width:1200px;margin:0 auto}
+#sDrop{display:grid;place-items:center;text-align:center;min-height:240px;border:1.5px dashed #4A3570;border-radius:14px;background:var(--panel);cursor:pointer;padding:24px;transition:border-color .2s,background .2s}
+#sDrop.over{border-color:var(--soft);background:#150D26}
+#sDrop h2{font-size:clamp(22px,2.6vw,30px);margin:14px 0 6px;font-weight:600}
+#sDrop p{color:var(--mute);margin:0 auto;max-width:60ch}
+#sDrop.off{display:none}
+#sAct{display:none;position:sticky;top:0;z-index:4;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--main);border-radius:12px;background:#120A24;margin:0 0 16px}
+#sAct.on{display:flex}
+#sAct .info{color:var(--light);font-size:14px;margin-right:auto;flex:1 1 260px}
+#v-ana .vh a.btn,#v-sdm .vh a.btn{text-decoration:none}
+#sLang{display:flex;gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px}
+#sLang button{background:none;border:0;color:var(--mute);border-radius:999px;padding:5px 12px;font:600 13px var(--sans,inherit);cursor:pointer}
+#sLang button.on{background:#2A1B47;color:var(--ink)}
+#sPrev{display:none;background:#0a0b10;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,28px)}
+#sPrev.on{display:block}
+#sShot{display:none;margin:0 0 14px;color:var(--mute);font-size:13px;align-items:center;gap:10px}
+#sShot.on{display:flex}
+#sShot img{height:56px;border-radius:6px;border:1px solid var(--line)}
+#sMsg:empty{display:none}
+</style>
+  <div class="vh"><div><h1>Analyse salle des marchés</h1><p>Dépose la capture de la note de la semaine. Claude reformule les deux parties (l’essentiel de la semaine, puis le décryptage macro) sans rien copier, et reprend la date de la capture. Vérifie l’aperçu, corrige si besoin, puis poste. Le nouveau post remplace le précédent sur le site.</p></div><a class="btn ghost" href="#analyse-macro">← Analyse macro</a></div>
+  <div class="gxlive" id="sLive"></div>
+  <div id="sMsg" class="vmsg"></div>
+  <div id="sDup" class="mdup"></div>
+  <label id="sDrop" for="sFile">
+    <div>
+      <svg class="ico" viewBox="0 0 64 64" fill="none" stroke="#B387EC" stroke-width="2"><rect x="10" y="8" width="44" height="48" rx="4"/><path d="M18 20h28M18 28h28M18 36h20" stroke="#D4BCF4" stroke-linecap="round"/><path d="M18 46l7-6 5 4 9-9" stroke-linecap="round"/></svg>
+      <h2>Dépose la capture de la note</h2>
+      <p>Clique, glisse ou colle (Ctrl+V) l’image. Claude commence la lecture tout de suite.</p>
+    </div>
+  </label>
+  <input id="sFile" type="file" accept="image/*" hidden>
+  <div id="sShot"><img id="sImg" alt="Capture déposée"><span id="sName"></span></div>
+  <div id="sAct"><span class="info" id="sInfo"></span><div id="sLang"><button type="button" class="on" data-l="fr">FR</button><button type="button" data-l="en">EN</button></div><button class="btn ghost" id="sNew" type="button">Nouvelle capture</button><button class="btn" id="sPost" type="button">Poster</button></div>
+  <div id="sPrev"></div>
+  <div id="sDocs" class="mdocs"></div>
+</section>
+
+<section class="view" id="v-bc">
+<style>
+#v-bc{padding:8px max(4vw,16px) 64px;max-width:1200px;margin:0 auto}
+#v-bc .vh a.btn{text-decoration:none}
+.bbar{display:grid;grid-template-columns:repeat(2,minmax(200px,340px));gap:14px;align-items:end;margin:0 0 10px}
+.bbar label{display:grid;gap:6px;font-size:14px;color:var(--light);font-weight:500}
+.bbar select{background:#07040F;border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:46px;font-size:15px;width:100%;color:var(--ink)}
+@media(max-width:600px){.bbar{grid-template-columns:1fr}}
+#bHint{color:var(--mute);font-size:13.5px;margin:0 0 16px;max-width:90ch;min-height:1em}
+#bDrop{display:grid;place-items:center;text-align:center;min-height:220px;border:1.5px dashed #4A3570;border-radius:14px;background:var(--panel);cursor:pointer;padding:24px;transition:border-color .2s,background .2s}
+#bDrop.over{border-color:var(--soft);background:#150D26}
+#bDrop.off{opacity:.45;pointer-events:none}
+#bDrop.hide{display:none}
+#bDrop h2{font-size:clamp(22px,2.6vw,30px);margin:14px 0 6px;font-weight:600}
+#bDrop p{color:var(--mute);margin:0 auto;max-width:60ch}
+#bFiles{display:none;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+#bFiles.on{display:flex}
+#bFiles .f{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--panel);font-size:13px;color:var(--light)}
+#bFiles .f img{height:40px;border-radius:4px}
+#bFiles .f button{background:none;border:0;color:var(--mute);cursor:pointer;font-size:16px}
+#bAct{display:none;position:sticky;top:0;z-index:4;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--main);border-radius:12px;background:#120A24;margin:0 0 16px}
+#bAct.on{display:flex}
+#bAct .info{color:var(--light);font-size:14px;margin-right:auto;flex:1 1 260px}
+#bLang{display:flex;gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px}
+#bLang button{background:none;border:0;color:var(--mute);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px;cursor:pointer}
+#bLang button.on{background:#2A1B47;color:var(--ink)}
+#bChg{display:none;border:1px solid #4A3570;border-radius:12px;background:#120A24;padding:14px 18px;margin:0 0 16px;color:var(--light);font-size:14px}
+#bChg.on{display:block}
+#bChg b{display:block;margin-bottom:6px;color:var(--ink)}
+#bChg ul{margin:0;padding-left:18px}
+#bPrev{display:none;background:#0a0b10;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,28px)}
+#bPrev.on{display:block}
+#bMsg:empty{display:none}
+</style>
+  <div class="vh"><div><h1>Analyse Banques Centrales</h1><p>Choisis la banque centrale et le type de document, puis dépose le fichier. Claude en tire le ton (hawkish ou dovish), les indicateurs surveillés et les outils utilisés. Vérifie l’aperçu, corrige si besoin, puis poste : la carte de cette banque est mise à jour sur le site.</p></div><a class="btn ghost" href="#analyse-macro">← Analyse macro</a></div>
+  <div class="gxlive" id="bLive"></div>
+  <div class="bbar">
+    <label>1. Banque centrale<select id="bBank"><option value="">— Choisir —</option><option value="fed">Réserve fédérale américaine (Fed)</option><option value="ecb">Banque centrale européenne (BCE)</option><option value="boe">Banque d’Angleterre (BoE)</option></select></label>
+    <label>2. Document<select id="bType" disabled><option value="">— Choisir d’abord la banque —</option></select></label>
+  </div>
+  <p id="bHint"></p>
+  <div id="bMsg" class="vmsg"></div>
+  <div id="bDup" class="mdup"></div>
+  <label id="bDrop" for="bFile" class="off">
+    <div>
+      <svg class="ico" viewBox="0 0 64 64" fill="none" stroke="#B387EC" stroke-width="2"><path d="M18 6h20l12 12v38a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><path d="M38 6v12h12" stroke="#D4BCF4"/><path d="M24 34h18M24 42h18M24 50h12" stroke-linecap="round"/></svg>
+      <h2 id="bDropT">Dépose le PDF</h2>
+      <p id="bDropP">Choisis d’abord la banque centrale et le type de document.</p>
+    </div>
+  </label>
+  <input id="bFile" type="file" hidden>
+  <div id="bFiles"></div>
+  <div id="bVal" style="display:none;margin:0 0 16px"><button class="btn" id="bGo" type="button">Valider les captures</button></div>
+  <div id="bAct"><span class="info" id="bInfo"></span><div id="bLang"><button type="button" class="on" data-l="fr">FR</button><button type="button" data-l="en">EN</button></div><button class="btn ghost" id="bNew" type="button">Nouveau document</button><button class="btn" id="bPost" type="button">Poster</button></div>
+  <div id="bChg"></div>
+  <div id="bPrev"></div>
+  <div id="bDocs" class="mdocs"></div>
+</section>
+
+<section class="view" id="v-cal">
+<style>
+#v-cal{padding:8px max(4vw,16px) 64px;max-width:1320px;margin:0 auto}
+.cbar{display:grid;grid-template-columns:repeat(2,minmax(200px,320px));gap:14px;align-items:end;margin:0 0 14px}
+.cbar label{display:grid;gap:6px;font-size:14px;color:var(--light);font-weight:500}
+.cbar select,.cbar input{background:#07040F;border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:46px;font-size:15px;width:100%;color-scheme:dark}
+.cbar small{color:var(--mute);font-weight:400;font-size:12.5px}
+@media(max-width:600px){.cbar{grid-template-columns:1fr}}
+#cDrop{display:grid;place-items:center;text-align:center;min-height:240px;border:1.5px dashed #4A3570;border-radius:14px;background:var(--panel);cursor:pointer;padding:24px;transition:border-color .2s,background .2s}
+#cDrop.over{border-color:var(--soft);background:#150D26}
+#cDrop h2{font-size:clamp(22px,2.6vw,30px);margin:14px 0 6px;font-weight:600}
+#cDrop p{color:var(--mute);margin:0 auto;max-width:60ch}
+#cDrop.full{display:none}
+.cshots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.cshots:empty{display:none}
+@media(max-width:760px){.cshots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cshot{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:8px;display:grid;gap:6px}
+.cshot img{width:100%;height:150px;object-fit:cover;object-position:top;border-radius:8px;background:#000}
+.cshot span{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cshot button{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#07040Fcc;color:var(--ink);cursor:pointer;font-size:16px;line-height:1}
+.cshot button:hover{border-color:#7A2E4A;color:#F3C4D3}
+.cshot.add{place-items:center;border-style:dashed;border-color:#4A3570;cursor:pointer;color:var(--light);min-height:190px;font-weight:600}
+.cshot.add:hover{border-color:var(--soft)}
+#cVal{display:none;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
+#cVal.on{display:flex}
+#cVal .info{color:var(--light);font-size:14px}
+#cAct{display:none;position:sticky;top:0;z-index:4;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--main);border-radius:12px;background:#120A24;margin:0 0 16px}
+#cAct.on{display:flex}
+#cAct .info{color:var(--light);font-size:14px;margin-right:auto}
+#cPrev{display:none;background:#0a0b10;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,28px)}
+#cPrev.on{display:block}
+#cMsg:empty{display:none}
+.chint{color:var(--mute);font-size:13.5px;margin:0 0 16px;max-width:90ch}
+</style>
+  <div class="vh"><div><h1>Calendrier économique</h1><p>Dépose 1 à 4 captures des annonces prévues pour le mois, valide la sélection : Claude les remet aux couleurs Pleroma. Vérifie l’aperçu puis poste-le. Il sera visible par tout le monde dans l’onglet Calendrier économique du site.</p></div><button class="btn ghost" id="cRefresh" type="button">Actualiser</button></div>
+  <div class="gxlive" id="cLive"></div>
+  <div class="cbar">
+    <label>Mois du calendrier<input id="cMonth" type="month"><small>un post par mois : il remplace le précédent</small></label>
+    <label>Fuseau horaire des captures<select id="cTz"></select><small id="cTzs">heure affichée sur tes captures</small></label>
+  </div>
+  <div id="cMsg" class="vmsg"></div>
+  <label id="cDrop" for="cFile">
+    <div>
+      <svg class="ico" viewBox="0 0 64 64" fill="none" stroke="#B387EC" stroke-width="2"><rect x="8" y="12" width="48" height="40" rx="4"/><path d="M8 22h48M20 6v10M44 6v10" stroke="#D4BCF4"/><path d="M18 32h10M18 40h18M36 32h10" stroke-linecap="round"/></svg>
+      <h2>Dépose tes captures</h2>
+      <p>Clique ou glisse de 1 à 4 images (PNG, JPG). Tu peux en ajouter ou en retirer, puis tu valides la sélection.</p>
+    </div>
+  </label>
+  <input id="cFile" type="file" accept="image/*" multiple hidden>
+  <div class="cshots" id="cShots"></div>
+  <div id="cVal"><button class="btn" id="cGo" type="button">Valider la sélection</button><span class="info" id="cCount"></span></div>
+  <div id="cAct"><span class="info" id="cInfo"></span><button class="btn ghost" id="cNew" type="button">Nouvelle sélection</button><button class="btn" id="cPost" type="button">Poster</button></div>
+  <div id="cPrev"></div>
+</section>
+
+<section class="view" id="v-roro">
+<style>
+#v-roro{padding:8px max(4vw,16px) 64px;max-width:1100px;margin:0 auto}
+#v-roro .rc{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:22px;margin-bottom:16px}
+#v-roro .rc h2{font-size:18px;margin:0 0 6px}
+#v-roro .rc p.m{color:var(--mute);margin:0 0 14px;font-size:14.5px}
+#v-roro .cd{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
+#v-roro .cd div{min-width:84px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:12px 8px;background:#0b0912}
+#v-roro .cd b{display:block;font-size:34px;font-weight:300;font-variant-numeric:tabular-nums}
+#v-roro .cd span{display:block;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
+#v-roro .rc.warn{border-color:#c98a2b;background:linear-gradient(180deg,rgba(201,138,43,.12),rgba(201,138,43,0) 60%),var(--panel)}
+#v-roro .rc.late{border-color:#e0566c;background:linear-gradient(180deg,rgba(224,86,108,.14),rgba(224,86,108,0) 60%),var(--panel)}
+#v-roro .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#v-roro input[type=date]{background:#0b0912;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 10px;font:inherit;color-scheme:dark}
+#v-roro .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:700px){#v-roro .st{grid-template-columns:1fr}}
+#v-roro .st div{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#0b0912}
+#v-roro .st small{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}
+#v-roro .st b{font-size:17px;font-weight:600}
+#v-roro .drop{display:block;border:1.5px dashed #3A2A58;border-radius:12px;padding:28px 16px;text-align:center;color:var(--mute);cursor:pointer;transition:border-color .2s,background .2s}
+#v-roro .drop.ov,#v-roro .drop:hover{border-color:var(--main);background:#120B21}
+#v-roro .drop b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+#v-roro .msg{margin-top:12px;font-size:14px}
+#v-roro .msg.err{color:#f3a0ae}#v-roro .msg.ok{color:#8fe3b3}
+#v-roro ol{margin:0 0 14px;padding-left:20px;color:var(--mute);font-size:14px;line-height:1.7}
+#v-roro ol b{color:var(--ink)}
+#v-roro #roPrev{margin-top:16px}
+</style>
+  <div class="vh"><div><h1>RORO Index</h1><p>Rappel de l’alerte, état des envois et import de l’historique.</p></div></div>
+
+  <div class="rc" id="roAlert">
+    <h2>Alerte à recréer avant le <span id="roDl">…</span></h2>
+    <p class="m">L’alerte de l’indicateur envoie le score au site toutes les 15 minutes. Recrée-la avant cette date, avec la même condition et la même adresse de webhook.</p>
+    <div class="cd" id="roCd"></div>
+    <div class="row"><label for="roDate" style="color:var(--mute);font-size:14px">Nouvelle échéance après avoir recréé l’alerte :</label><input type="date" id="roDate"><button class="btn" id="roSave" type="button">Enregistrer la date</button></div>
+    <div class="msg" id="roAlertMsg" role="status"></div>
+  </div>
+
+  <div class="rc">
+    <h2>Envois reçus</h2>
+    <div class="st"><div><small>Dernier point</small><b id="roLast">…</b></div><div><small>Score actuel</small><b id="roNow">…</b></div><div><small>Points enregistrés</small><b id="roCount">…</b></div></div>
+    <div class="msg" id="roStMsg" role="status"></div>
+  </div>
+
+  <div class="rc">
+    <h2>Ce que voient les membres</h2>
+    <p class="m">La page RORO Index du site, avec les mêmes données, la courbe et les statistiques. Tout se met à jour seul à chaque envoi de l’alerte.</p>
+    <div id="roView"><div class="msg">Chargement…</div></div>
+  </div>
+
+  <details class="rc" id="roImpBox">
+    <summary style="cursor:pointer;font-weight:600;font-size:16px">Importer l’historique <span style="color:var(--mute);font-weight:400;font-size:14px">(déjà fait, seulement en cas de trou dans la courbe)</span></summary>
+    <div style="margin-top:14px">
+    <p class="m">L’alerte n’envoie que les nouvelles bougies. Pour remplir la courbe avec le passé, exporte les données du graphique depuis TradingView et dépose le fichier ici.</p>
+    <ol>
+      <li>Sur le graphique avec l’indicateur (15 min), recule le plus loin possible pour charger l’historique.</li>
+      <li>Menu de la mise en page (flèche à côté du nom, en haut à droite) → <b>Exporter les données du graphique…</b></li>
+      <li>Format de l’heure : <b>ISO</b> ou <b>UNIX</b>, peu importe. Clique sur <b>Exporter</b>.</li>
+      <li>Dépose le fichier .csv ci-dessous. Seules les colonnes « Score hebdomadaire » et « Score dynamique » sont lues : aucun prix n’est envoyé au site.</li>
+    </ol>
+    <label class="drop" id="roDrop"><input type="file" id="roFile" accept=".csv,text/csv" hidden><b>Dépose le fichier CSV ici</b>ou clique pour le choisir</label>
+    <div class="msg" id="roImpMsg" role="status"></div>
+    <div id="roPrev"></div>
+    <div class="row" style="margin-top:14px"><button class="btn primary" id="roImp" type="button" hidden>Importer dans le site</button></div>
+    </div>
+  </details>
+</section>
+
+<section class="view" id="v-gex">
+<style>
+#v-gex{padding:8px max(4vw,16px) 64px;max-width:1320px;margin:0 auto}
+.gxbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,320px));gap:14px;align-items:end;margin:0 0 14px}
+.gxbar label{display:grid;gap:6px;font-size:14px;color:var(--light);font-weight:500}
+.gxbar select,.gxbar input{background:#07040F;border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:46px;font-size:15px;width:100%}
+.gxbar small{color:var(--mute);font-weight:400;font-size:12.5px}
+.gxnote{color:var(--mute);font-size:13.5px;margin:0 0 16px;max-width:90ch}
+#gxDrop{display:grid;place-items:center;text-align:center;min-height:300px;border:1.5px dashed #4A3570;border-radius:14px;background:var(--panel);cursor:pointer;padding:24px;transition:border-color .2s,background .2s}
+#gxDrop.over{border-color:var(--soft);background:#150D26}
+#gxDrop h2{font-size:clamp(22px,2.6vw,30px);margin:14px 0 6px;font-weight:600}
+#gxDrop p{color:var(--mute);margin:0 auto;max-width:60ch}
+#gxDrop.off{opacity:.45;cursor:not-allowed}
+.gxlive{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.gxlive span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--mute)}
+.gxlive span b{color:var(--ink);font-weight:600;margin-right:6px}
+.mdup:empty{display:none}
+.mdup{border:1px solid #8a6d1f;background:#211a08;color:#f3d98a;border-radius:12px;padding:12px 16px;margin:0 0 16px;font-size:14px;line-height:1.5}
+.mdup b{color:#ffe7a3}
+.mdocs{margin-top:34px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 18px 8px}
+.mdocs h3{margin:0 0 4px;font-size:17px}
+.mdocs .sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+.mdocs table{width:100%;border-collapse:collapse;font-size:13.5
