@@ -1,0 +1,696 @@
+n'); msg(''); drawShots();
+  }
+  $('cNew').addEventListener('click', () => { reset(); window.scrollTo(0, 0); });
+  function drawLive() {
+    const el = $('cLive'); el.textContent = '';
+    const ks = Object.keys(C.posted).sort();
+    const head = document.createElement('span'); head.textContent = ks.length ? 'En ligne :' : 'Aucun calendrier en ligne pour le moment.'; head.style.border = '0'; el.appendChild(head);
+    ks.forEach(k => { const s = document.createElement('span'); const b = document.createElement('b'); b.textContent = MOIS(k); s.appendChild(b); s.appendChild(document.createTextNode('posté le ' + fmtD(C.posted[k].posted_at))); el.appendChild(s); });
+  }
+  async function loadLive() {
+    try { const r = await sql('select month, posted_at from public.econ_calendar order by month'); C.posted = {}; r.forEach(x => { C.posted[x.month] = x; }); drawLive(); info(); }
+    catch (e) { $('cLive').textContent = ''; msg(errText(e, false), 'err'); }
+  }
+  $('cRefresh').addEventListener('click', loadLive);
+  $('cPost').addEventListener('click', async () => {
+    if (!C.data || !C.data.events.length) return;
+    if (document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur();
+    const b = $('cPost'); b.disabled = true; b.textContent = 'Publication…';
+    const d = {month: C.data.month, events: C.data.events};
+    try {
+      const r = await sql(`insert into public.econ_calendar (month, data, posted_at) values (${q(d.month)}, ${q(JSON.stringify(d))}::jsonb, now())
+        on conflict (month) do update set data = excluded.data, posted_at = excluded.posted_at returning month, posted_at`);
+      if (r[0]) C.posted[r[0].month] = r[0];
+      drawLive(); b.textContent = 'Posté ✓';
+      msg('Le calendrier de ' + MOIS(d.month) + ' est en ligne sur le site (Analyses macroéconomiques → Calendrier économique), visible par tout le monde.');
+    } catch (e) { b.disabled = false; b.textContent = 'Poster'; msg(errText(e, true), 'err'); }
+  });
+  window.loadCal = () => { loadLive(); };
+  drawShots();
+})();
+
+/*MACROVIEW*/
+/* Pleroma : rendu de l'analyse « salle des marchés » (identique dans l'outil de publication et sur le site).
+   PleromaMacro.render(conteneur, donnees, 'fr' | 'en', {edit, onChange})
+   donnees = {date:'2026-12-07', postedAt, week:{fr:[paragraphes], en:[...]}, macro:{fr:[...], en:[...]}}
+   edit = paragraphes modifiables (langue affichée), date modifiable. title = afficher le titre (outil uniquement, pas sur le site). */
+window.PleromaMacro = (() => {
+  const T = {
+    fr: {title: 'Analyse salle des marchés', of: 'Note du {d}', upd: 'Publiée le {d}', week: 'L’essentiel de la semaine', macro: 'Décryptage macroéconomique',
+      weekS: 'Ce qui a marqué les marchés ces derniers jours', macroS: 'Les données et les messages à retenir', empty: 'Pas encore d’analyse publiée.', lock: 'Analyse réservée aux membres Elite', cta: 'Débloquer avec Elite'},
+    en: {title: 'Trading floor analysis', of: 'Note of {d}', upd: 'Published {d}', week: 'Week in brief', macro: 'Macro insight',
+      weekS: 'What moved markets over the past few days', macroS: 'The data and messages to remember', empty: 'No analysis published yet.', lock: 'Analysis reserved for Elite members', cta: 'Unlock with Elite'}
+  };
+  const C = {panel: '#12141c', line: '#1f2230', line2: '#2a2e3e', text: '#e8e8ec', mute: '#8a8d99', vio: '#9446e0', vio2: '#b07cf0', soft: '#d4bcf4'};
+  const css = `
+.pma{color:${C.text};font-family:Inter,system-ui,sans-serif;display:grid;gap:18px}
+.pma .pmh{display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap}
+.pma .pmh h2{font:300 clamp(28px,3.6vw,40px)/1.05 Jost,Inter,sans-serif;margin:0}
+.pma .pmd{display:inline-flex;align-items:center;gap:8px;font:600 13px Inter,sans-serif;color:${C.soft};border:1px solid rgba(148,70,224,.55);background:rgba(148,70,224,.14);border-radius:999px;padding:6px 14px}
+.pma .pmd svg{width:15px;height:15px}
+.pma .pmu{color:${C.mute};font-size:13px}
+.pma .pmc{border:1px solid ${C.line2};border-radius:16px;background:${C.panel};padding:clamp(18px,2.6vw,28px);display:grid;gap:12px}
+.pma .pmc.first{border-color:rgba(148,70,224,.55);box-shadow:0 0 0 1px rgba(148,70,224,.14),0 14px 40px -20px rgba(148,70,224,.6)}
+.pma .pmt{display:flex;align-items:center;gap:12px}
+.pma .pmt i{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(148,70,224,.16);color:${C.vio2}}
+.pma .pmt i svg{width:20px;height:20px}
+.pma .pmt h3{font:600 clamp(18px,2vw,21px)/1.2 Inter,sans-serif;margin:0}
+.pma .pmt small{display:block;color:${C.mute};font:400 13px Inter,sans-serif;margin-top:3px}
+.pma .pmc p{margin:0;font-size:15.5px;line-height:1.7;color:#d6d6de;max-width:85ch}
+.pma .pmc p b{color:#fff;font-weight:600}
+.pma .pme{color:${C.mute};padding:18px;border:1px solid ${C.line2};border-radius:12px;background:${C.panel}}
+.pma.ed [contenteditable]{outline:1px dashed transparent;border-radius:6px;cursor:text}
+.pma.ed [contenteditable]:hover{outline-color:${C.line2}}
+.pma.ed [contenteditable]:focus{outline-color:${C.vio};background:#0d0f15}
+.pma .lk,.pbk .lk{filter:blur(6px);opacity:.75;user-select:none;pointer-events:none}
+.pmk{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;border:1px solid rgba(148,70,224,.55);background:rgba(148,70,224,.12);border-radius:12px;padding:12px 16px}
+.pmk span{display:flex;align-items:center;gap:8px;color:${C.text};font:500 14px Inter,sans-serif}
+.pmk span svg{width:16px;height:16px;color:${C.vio2}}
+.pmk a{display:inline-flex;align-items:center;gap:8px;background:${C.vio};color:#fff;font:600 14px Inter,sans-serif;padding:10px 16px;border-radius:10px;text-decoration:none;box-shadow:0 6px 22px rgba(148,70,224,.45)}
+.pmk a:hover{background:#a35bf0}
+.pmk a svg{width:15px;height:15px}
+.pma.ed .pmd input{background:none;border:0;color:inherit;font:inherit;color-scheme:dark;padding:0}`;
+  const IC = {
+    week: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg>',
+    macro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>'
+  };
+  const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+  const STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>';
+  /* bandeau « réservé Elite » avec lien vers les offres */
+  function lockBar(t, href) { const b = E('div', 'pmk'); const s = E('span'); s.innerHTML = LOCK; s.appendChild(document.createTextNode(t.lock)); b.appendChild(s);
+    const a = E('a'); a.href = href || '#offres'; a.innerHTML = STAR; a.appendChild(document.createTextNode(t.cta)); b.appendChild(a); return b; }
+  const E = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  /* chiffres et pourcentages mis en valeur, sans jamais interpréter le texte comme du HTML */
+  function rich(p, text) {
+    text = text.replace(/ (%|€|\$)/g, ' $1');
+    const re = /[-+−]?\d+(?:[.,  ]\d+)*(?: ?(?:%|points?|pts?|Md|milliards?|millions?|billions?|bn))?/g;
+    let last = 0, m;
+    while ((m = re.exec(text))) {
+      const v = m[0];
+      if (/^(19|20)\d{2}$/.test(v) || (/^\d$/.test(v))) continue;
+      p.appendChild(document.createTextNode(text.slice(last, m.index)));
+      p.appendChild(E('b', '', v)); last = m.index + v.length;
+    }
+    p.appendChild(document.createTextNode(text.slice(last)));
+  }
+  function render(root, data, lang, opts) {
+    opts = opts || {};
+    const t = T[lang === 'en' ? 'en' : 'fr'], L = lang === 'en' ? 'en' : 'fr', loc = L === 'en' ? 'en-GB' : 'fr-FR', edit = !!opts.edit;
+    if (!document.getElementById('pma-css')) { const x = E('style'); x.id = 'pma-css'; x.textContent = css; document.head.appendChild(x); }
+    root.textContent = '';
+    const w = E('div', 'pma' + (edit ? ' ed' : '')); root.appendChild(w);
+    if (!data) { w.appendChild(E('div', 'pme', t.empty)); return; }
+    const hd = E('div', 'pmh'); w.appendChild(hd);
+    const left = E('div'); hd.appendChild(left);
+    if (opts.title) left.appendChild(E('h2', '', t.title));
+    else hd.style.justifyContent = 'flex-start';
+    const right = E('div'); right.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap'; hd.appendChild(right);
+    const dd = E('span', 'pmd'); dd.innerHTML = IC.cal; right.appendChild(dd);
+    const fmt = d => new Date(d + 'T12:00:00Z').toLocaleDateString(loc, {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
+    if (edit) {
+      const inp = E('input'); inp.type = 'date'; inp.value = data.date || ''; inp.setAttribute('aria-label', 'Date');
+      inp.addEventListener('change', () => { data.date = inp.value; if (opts.onChange) opts.onChange(data); });
+      dd.appendChild(inp);
+    } else dd.appendChild(document.createTextNode(data.date ? t.of.replace('{d}', fmt(data.date)) : ''));
+    if (opts.locked) w.appendChild(lockBar(t, opts.href));
+    [['week', t.week, t.weekS], ['macro', t.macro, t.macroS]].forEach(([k, title, sub], i) => {
+      const sec = data[k] || {}, paras = (sec[L] && sec[L].length ? sec[L] : sec.fr || sec.en || []);
+      if (!paras.length && !edit) return;
+      const c = E('section', 'pmc first'); w.appendChild(c);
+      const th = E('div', 'pmt'); const ic = E('i'); ic.innerHTML = IC[k]; th.appendChild(ic);
+      const tt = E('div'); tt.appendChild(E('h3', '', title)); tt.appendChild(E('small', '', sub)); th.appendChild(tt); c.appendChild(th);
+      paras.forEach((txt, j) => {
+        const p = E('p');
+        if (edit) {
+          p.textContent = txt; p.contentEditable = 'plaintext-only'; p.spellcheck = true;
+          p.addEventListener('blur', () => { const v = p.textContent.trim(); sec[L] = sec[L] && sec[L].length ? sec[L] : paras.slice(); sec[L][j] = v; data[k] = sec; if (opts.onChange) opts.onChange(data); });
+        } else rich(p, txt);
+        if (opts.locked) p.classList.add('lk');
+        c.appendChild(p);
+      });
+    });
+  }
+
+  /* ---- Banques centrales ----
+     banque = {date, tone:{s:-2|-1|1|2, fr:[raisons], en:[...]}, now:{fr:[...], en:[...]}, ind:[{fr,en}], tools:{rates|omo|rrr|qe|qt:{on, fr, en}}, src:{proj|min|press|mpr|dec: 'YYYY-MM-DD'}} */
+  const BK = {
+    ecb: {fr: 'Banque centrale européenne (BCE)', en: 'European Central Bank (ECB)'},
+    fed: {fr: 'Réserve fédérale américaine (Fed)', en: 'US Federal Reserve (Fed)'},
+    boe: {fr: 'Banque d’Angleterre (BoE)', en: 'Bank of England (BoE)'}
+  };
+  const TL = {
+    rates: {fr: 'Taux directeurs', en: 'Policy rates'},
+    omo: {fr: 'Opérations d’open market (OMO)', en: 'Open market operations (OMO)'},
+    rrr: {fr: 'Réserves obligatoires (RRR)', en: 'Reserve requirements (RRR)'},
+    qe: {fr: 'Assouplissement quantitatif (QE)', en: 'Quantitative easing (QE)'},
+    qt: {fr: 'Resserrement quantitatif (QT)', en: 'Quantitative tightening (QT)'}
+  };
+  const BT = {
+    fr: {sec: 'Banques centrales', tone: 'Ton de la banque centrale', now: 'Où en est-on', dec: 'Dernière décision', ind: 'Indicateurs surveillés', tools: 'Outils utilisés',
+      hawk: 'Hawkish', dove: 'Dovish', s1: 'plutôt', s2: 'nettement', on: 'Utilisé', off: 'Non utilisé', rm: 'Cliquer pour retirer cet outil', add: 'Ajouter un outil :', none: 'Analyse bientôt disponible pour cette banque centrale.',
+      src: {proj: 'Projections économiques du {d}', min: 'Minutes du {d}', press: 'Conférence de presse du {d}', mpr: 'Monetary Policy Report du {d}', dec: 'Décision du {d}'},
+      hint: 'Hawkish : plutôt favorable à des taux élevés pour freiner l’inflation. Dovish : plutôt favorable à des taux bas pour soutenir l’économie.', lock: 'Analyse réservée aux membres Elite', cta: 'Débloquer avec Elite'},
+    en: {sec: 'Central banks', tone: 'Central bank stance', now: 'Where things stand', dec: 'Latest decision', ind: 'Indicators they watch', tools: 'Tools in use',
+      hawk: 'Hawkish', dove: 'Dovish', s1: 'leaning', s2: 'clearly', on: 'In use', off: 'Not in use', rm: 'Click to remove this tool', add: 'Add a tool:', none: 'Analysis coming soon for this central bank.',
+      src: {proj: 'Economic projections of {d}', min: 'Minutes of {d}', press: 'Press conference of {d}', mpr: 'Monetary Policy Report of {d}', dec: 'Decision of {d}'},
+      hint: 'Hawkish: leaning towards high rates to curb inflation. Dovish: leaning towards low rates to support the economy.', lock: 'Analysis reserved for Elite members', cta: 'Unlock with Elite'}
+  };
+  const bcss = `
+.pbk{display:grid;gap:14px}
+.pbk .pbf{display:flex;gap:8px;flex-wrap:wrap}
+.pbk .pbf button{border:1px solid ${C.line2};background:${C.panel};color:${C.mute};border-radius:999px;padding:9px 16px;font:500 14px Inter,sans-serif;cursor:pointer}
+.pbk .pbf button.on{border-color:${C.vio};color:${C.text};background:rgba(148,70,224,.18);box-shadow:0 0 0 1px rgba(148,70,224,.4)}
+.pbk .pbc{border:1px solid rgba(148,70,224,.55);border-radius:16px;background:${C.panel};box-shadow:0 0 0 1px rgba(148,70,224,.14),0 14px 40px -20px rgba(148,70,224,.6);padding:clamp(18px,2.6vw,28px);display:grid;gap:22px}
+.pbk .pbg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px}
+@media(max-width:820px){.pbk .pbg{grid-template-columns:1fr}}
+.pbk h4{font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${C.vio2};margin:0 0 10px}
+.pbk ul{margin:0;padding-left:18px;display:grid;gap:7px}
+.pbk li{font-size:15px;line-height:1.6;color:#d6d6de}
+.pbk li b{color:#fff;font-weight:600}
+.pbk .pbt{display:grid;gap:12px}
+.pbk .pbv{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pbk .pbv strong{font:600 22px Inter,sans-serif}
+.pbk .pbv strong.h{color:#f08a6c}.pbk .pbv strong.d{color:#5aa9e6}
+.pbk .pbv small{color:${C.mute};font-size:13px}
+.pbk .pbz{position:relative;height:10px;border-radius:999px;background:linear-gradient(90deg,#5aa9e6,#2a2e3e 50%,#f08a6c);max-width:420px}
+.pbk .pbz i{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid ${C.vio};transform:translate(-50%,-50%);box-shadow:0 0 0 4px rgba(148,70,224,.25)}
+.pbk .pbz + div{display:flex;justify-content:space-between;max-width:420px;font-size:12px;color:${C.mute};margin-top:6px}
+.pbk .pbo{display:grid;gap:8px}
+.pbk .pbo div{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start}
+.pbk .pbo span{font:600 11px Inter,sans-serif;border-radius:999px;padding:3px 9px;white-space:nowrap;margin-top:2px}
+.pbk .pbo span.on{background:rgba(76,195,138,.16);color:#6fd7a4;border:1px solid rgba(76,195,138,.45)}
+.pbk .pbo span.off{background:none;color:${C.mute};border:1px solid ${C.line2}}
+.pbk .pbo p{margin:0;font-size:14.5px;line-height:1.5;color:#d6d6de}
+.pbk .pbo p b{color:#fff}
+.pbk .pbo div.off p{color:${C.mute}}
+.pbk .pbs{color:${C.mute};font-size:12.5px;margin:0}
+.pbk .pbn{color:${C.mute};font-size:12.5px;font-style:italic;margin:0}
+.pbk .pbe{color:${C.mute};padding:18px;border:1px solid ${C.line2};border-radius:12px;background:${C.panel}}
+.pbk.ed [contenteditable]{outline:1px dashed transparent;border-radius:6px;cursor:text}
+.pbk.ed [contenteditable]:hover{outline-color:${C.line2}}
+.pbk.ed [contenteditable]:focus{outline-color:${C.vio};background:#0d0f15}
+.pbk.ed .pbv strong,.pbk.ed .pbo span{cursor:pointer}
+.pbk .pba{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.pbk .pba small{color:${C.mute};font-size:12px}
+.pbk .pba button{border:1px dashed ${C.line2};background:none;color:${C.mute};border-radius:999px;padding:3px 10px;font:500 12px Inter,sans-serif;cursor:pointer}
+.pbk .pba button:hover{color:${C.text};border-color:${C.vio}}`;
+  /* une banque : carte complète. edit = textes modifiables, clic sur le ton / un outil pour le changer */
+  function renderBank(root, bank, d, lang, opts) {
+    opts = opts || {};
+    const L = lang === 'en' ? 'en' : 'fr', t = BT[L], loc = L === 'en' ? 'en-GB' : 'fr-FR', edit = !!opts.edit;
+    if (!document.getElementById('pma-css')) { const x = E('style'); x.id = 'pma-css'; x.textContent = css; document.head.appendChild(x); }
+    if (!document.getElementById('pbk-css')) { const x = E('style'); x.id = 'pbk-css'; x.textContent = bcss; document.head.appendChild(x); }
+    root.textContent = '';
+    const w = E('div', 'pbk' + (edit ? ' ed' : '')); root.appendChild(w);
+    if (!d || !(d.tone || d.now)) { w.appendChild(E('div', 'pbe', t.none)); return; }
+    const ch = () => { if (opts.onChange) opts.onChange(d); };
+    const redraw = () => { ch(); renderBank(root, bank, d, lang, opts); };
+    const fmt = x => new Date(x + 'T12:00:00Z').toLocaleDateString(loc, {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
+    const list = (arr, obj, key) => { const ul = E('ul'); (arr || []).forEach((txt, j) => { const li = E('li');
+      if (edit) { li.textContent = txt; li.contentEditable = 'plaintext-only'; li.addEventListener('blur', () => { obj[key][j] = li.textContent.trim(); ch(); }); } else rich(li, txt);
+      ul.appendChild(li); }); return ul; };
+    const loc2 = o => (o && (o[L] && o[L].length ? o[L] : o.fr || o.en)) || [];
+    const c = E('div', 'pbc'); w.appendChild(c);
+    if (opts.locked) c.appendChild(lockBar(t, opts.href));
+    /* ton */
+    if (d.tone) {
+      const box = E('div', 'pbt'); c.appendChild(box); box.appendChild(E('h4', '', t.tone));
+      const s = [-2, -1, 1, 2].includes(+d.tone.s) ? +d.tone.s : 1;
+      const v = E('div', 'pbv'); box.appendChild(v);
+      const st = E('strong', s > 0 ? 'h' : 'd', (s > 0 ? t.hawk : t.dove)); v.appendChild(st);
+      v.appendChild(E('small', '', Math.abs(s) === 2 ? t.s2 : t.s1));
+      if (edit) st.addEventListener('click', () => { const order = [-2, -1, 1, 2]; d.tone.s = order[(order.indexOf(s) + 1) % 4]; redraw(); });
+      const z = E('div', 'pbz'); const dot = E('i'); dot.style.left = ({'-2': 8, '-1': 32, '1': 68, '2': 92})[s] + '%'; z.appendChild(dot); box.appendChild(z);
+      const lab = E('div'); lab.appendChild(E('span', '', t.dove)); lab.appendChild(E('span', '', t.hawk)); box.appendChild(lab);
+      const why = loc2(d.tone); if (!d.tone[L] || !d.tone[L].length) d.tone[L] = why.slice();
+      if (why.length) box.appendChild(list(d.tone[L], d.tone, L));
+    }
+    const g = E('div', 'pbg'); c.appendChild(g);
+    const nowA = loc2(d.now);
+    if (nowA.length) { const b = E('div'); b.appendChild(E('h4', '', bank === 'boe' ? t.dec : t.now)); if (!d.now[L] || !d.now[L].length) d.now[L] = nowA.slice(); b.appendChild(list(d.now[L], d.now, L)); g.appendChild(b); }
+    if (d.ind && d.ind.length) { const b = E('div'); b.appendChild(E('h4', '', t.ind)); const arr = d.ind.map(x => x[L] || x.fr || x.en || '');
+      const ul = E('ul'); arr.forEach((txt, j) => { const li = E('li'); if (edit) { li.textContent = txt; li.contentEditable = 'plaintext-only'; li.addEventListener('blur', () => { d.ind[j][L] = li.textContent.trim(); ch(); }); } else rich(li, txt); ul.appendChild(li); });
+      b.appendChild(ul); g.appendChild(b); }
+    if (d.tools) {
+      const keys = ['rates', 'omo', 'rrr', 'qe', 'qt'], used = keys.filter(k => d.tools[k] && d.tools[k].on), unused = keys.filter(k => !used.includes(k));
+      if (used.length || edit) {
+        const b = E('div'); b.appendChild(E('h4', '', t.tools)); const o = E('div', 'pbo'); b.appendChild(o);
+        used.forEach(k => { const x = d.tools[k]; const row = E('div', 'on');
+          const tag = E('span', 'on', t.on); row.appendChild(tag);
+          if (edit) { tag.title = t.rm; tag.addEventListener('click', () => { d.tools[k] = Object.assign({}, x, {on: false}); redraw(); }); }
+          const p = E('p'); p.appendChild(E('b', '', TL[k][L]));
+          const note = x[L] || x.fr || x.en || '';
+          if (edit) { p.appendChild(document.createTextNode(' : ')); const sp = E('span', '', note); sp.contentEditable = 'plaintext-only'; sp.style.cssText = 'font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;white-space:normal';
+            sp.addEventListener('blur', () => { d.tools[k] = Object.assign({}, d.tools[k] || x, {[L]: sp.textContent.trim()}); ch(); }); p.appendChild(sp); }
+          else if (note) p.appendChild(document.createTextNode(' : ' + note));
+          row.appendChild(p); o.appendChild(row); });
+        /* outil : uniquement les outils utilisés ; dans l'outil d'édition, les autres peuvent être ajoutés d'un clic */
+        if (edit && unused.length) { const add = E('div', 'pba'); add.appendChild(E('small', '', t.add));
+          unused.forEach(k => { const bt = E('button', '', '+ ' + TL[k][L]); bt.type = 'button'; bt.addEventListener('click', () => { d.tools[k] = Object.assign({}, d.tools[k] || {}, {on: true}); redraw(); }); add.appendChild(bt); });
+          b.appendChild(add); }
+        g.appendChild(b);
+      }
+    }
+    const src = d.src || {}, parts = ['proj', 'min', 'press', 'mpr', 'dec'].filter(k => src[k]).map(k => t.src[k].replace('{d}', fmt(src[k])));
+    if (parts.length) c.appendChild(E('p', 'pbs', parts.join(' · ')));
+    c.appendChild(E('p', 'pbn', t.hint));
+    /* flouté : tout sauf les titres en violet */
+    if (opts.locked) c.querySelectorAll('.pbv,.pbz,.pbz + div,ul,.pbo,.pbs,.pbn').forEach(x => x.classList.add('lk'));
+  }
+  /* section du site : titre, 3 filtres, carte de la banque choisie */
+  let bSel = null;
+  function renderBanks(root, banks, lang, opts) {
+    opts = opts || {};
+    const L = lang === 'en' ? 'en' : 'fr', t = BT[L];
+    if (!document.getElementById('pbk-css')) { const x = E('style'); x.id = 'pbk-css'; x.textContent = bcss; document.head.appendChild(x); }
+    root.textContent = '';
+    const w = E('div', 'pbk'); root.appendChild(w);
+    if (!bSel) { try { bSel = localStorage.getItem('pleroma-bank') || 'ecb'; } catch (e) { bSel = 'ecb'; } }
+    const f = E('div', 'pbf'); w.appendChild(f);
+    const body = E('div'); w.appendChild(body);
+    ['ecb', 'fed', 'boe'].forEach(k => { const b = E('button', k === bSel ? 'on' : '', BK[k][L]); b.type = 'button';
+      b.addEventListener('click', () => { bSel = k; try { localStorage.setItem('pleroma-bank', k); } catch (e) {} renderBanks(root, banks, lang, opts); }); f.appendChild(b); });
+    renderBank(body, bSel, opts.locked ? (banks && banks[bSel] ? demoBank() : null) : banks && banks[bSel], lang, opts);
+  }
+  /* textes de démonstration, uniquement pour l'aperçu flouté : le vrai contenu n'est jamais envoyé aux non-membres */
+  const LOREM = 'Les marchés ont réagi aux dernières publications économiques, avec des écarts marqués selon les régions et des attentes qui évoluent sur la suite des décisions monétaires.';
+  const demoSdm = date => ({date, week: {fr: [LOREM, LOREM.slice(0, 90) + '.', LOREM], en: [LOREM, LOREM, LOREM]}, macro: {fr: [LOREM + ' ' + LOREM, LOREM, LOREM + ' ' + LOREM.slice(0, 80) + '.'], en: [LOREM, LOREM, LOREM]}});
+  const demoBank = () => ({tone: {s: 1, fr: [LOREM.slice(0, 110) + '.', LOREM.slice(0, 95) + '.'], en: [LOREM.slice(0, 110) + '.']}, now: {fr: [LOREM.slice(0, 100) + '.', LOREM.slice(0, 80) + '.'], en: [LOREM.slice(0, 100) + '.']},
+    ind: [{fr: LOREM.slice(0, 85) + '.', en: LOREM.slice(0, 85) + '.'}, {fr: LOREM.slice(0, 70) + '.', en: LOREM.slice(0, 70) + '.'}, {fr: LOREM.slice(0, 90) + '.', en: LOREM.slice(0, 90) + '.'}],
+    tools: {rates: {on: true, fr: LOREM.slice(0, 60) + '.', en: LOREM.slice(0, 60) + '.'}, omo: {on: true, fr: LOREM.slice(0, 55) + '.', en: LOREM.slice(0, 55) + '.'}, qt: {on: true, fr: LOREM.slice(0, 50) + '.', en: LOREM.slice(0, 50) + '.'}},
+    src: {proj: '2026-01-01'}});
+  return {render, renderBank, renderBanks, demoSdm, demoBank, BANKS: BK, sectionTitle: l => BT[l === 'en' ? 'en' : 'fr'].sec};
+})();
+/*/MACROVIEW*/
+/* ---- Historique des documents macro envoyés (table macro_docs) : savoir si un document a déjà été donné ---- */
+window.MacroDocs = (() => {
+  const TYPE = {note: 'Note de la semaine', proj: 'Projections économiques', min: 'Minutes', press: 'Press Conference', mpr: 'Monetary Policy Report', dec: 'Our latest decision'};
+  const BANK = {sdm: 'Salle des marchés', bc_fed: 'Fed', bc_ecb: 'BCE', bc_boe: 'BoE'};
+  const dD = s => s ? new Date(String(s).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('fr-FR', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'}) : '—';
+  const dT = s => new Date(s).toLocaleString('fr-FR', {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+  async function hash(file) {
+    try { const b = await crypto.subtle.digest('SHA-256', await file.arrayBuffer()); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return null; }
+  }
+  async function thumb(file) {
+    if (!/^image\//.test(file.type)) return null;
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+      const s = Math.min(1, 200 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s));
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', .7);
+    } catch (e) { return null; } finally { URL.revokeObjectURL(url); }
+  }
+  /* empreinte + vignette d'un fichier déposé */
+  async function info(file) { const [sha, th] = await Promise.all([hash(file), thumb(file)]); return {name: file.name, size: file.size, sha, thumb: th}; }
+  async function bySha(sha) { if (!sha) return []; try { return await sql('select kind, doc_type, file_name, doc_date, posted_at from public.macro_docs where sha256 = ' + q(sha) + ' order by posted_at desc'); } catch (e) { return []; } }
+  async function byDate(kind, type, date) { if (!date) return []; try { return await sql('select kind, doc_type, file_name, doc_date, posted_at from public.macro_docs where kind = ' + q(kind) + (type ? ' and doc_type = ' + q(type) : '') + ' and doc_date = ' + q(date) + ' order by posted_at desc'); } catch (e) { return []; } }
+  async function list(kinds) { return await sql('select id, kind, doc_type, file_name, file_size, doc_date, thumb, posted_at from public.macro_docs where kind in (' + kinds.map(q).join(',') + ') order by posted_at desc, id desc limit 30'); }
+  async function record(rows) {
+    if (!rows.length) return;
+    const v = rows.map(r => '(' + [q(r.kind), q(r.doc_type), q(r.name || null), r.size != null ? Math.round(r.size) : 'null', q(r.sha || null), r.date ? q(r.date) + '::date' : 'null', q(r.thumb || null)].join(',') + ', now())').join(',');
+    await sql('insert into public.macro_docs(kind, doc_type, file_name, file_size, sha256, doc_date, thumb, posted_at) values ' + v);
+  }
+  const label = r => (TYPE[r.doc_type] || r.doc_type || 'Document') + (r.doc_date ? ' du ' + dD(r.doc_date) : '');
+  /* bandeau « déjà envoyé » */
+  function warn(el, rows, how) {
+    el.textContent = ''; if (!rows || !rows.length) return;
+    const r = rows[0], b = document.createElement('b');
+    b.textContent = how === 'file' ? '⚠️ Ce fichier a déjà été envoyé' : '⚠️ Ce document semble déjà avoir été envoyé';
+    el.appendChild(b);
+    el.appendChild(document.createTextNode(' : ' + (BANK[r.kind] ? BANK[r.kind] + ' · ' : '') + label(r) + ', posté le ' + dT(r.posted_at) + (r.file_name ? ' (' + r.file_name + ')' : '') + (rows.length > 1 ? ' — ' + rows.length + ' fois au total' : '') + '. Tu peux continuer si c’est voulu.'));
+  }
+  async function render(el, kinds, opts) {
+    opts = opts || {};
+    el.textContent = '';
+    const h = document.createElement('h3'); h.textContent = 'Derniers documents envoyés'; el.appendChild(h);
+    const p = document.createElement('p'); p.className = 'sub'; p.textContent = opts.sub || 'Les documents déjà postés, du plus récent au plus ancien. Un nouveau document n’apparaît ici qu’après « Poster ».'; el.appendChild(p);
+    let rows; try { rows = await list(kinds); } catch (e) { const x = document.createElement('div'); x.className = 'empty'; x.textContent = 'Impossible de charger l’historique.'; el.appendChild(x); return; }
+    if (!rows.length) { const x = document.createElement('div'); x.className = 'empty'; x.textContent = 'Aucun document envoyé pour le moment.'; el.appendChild(x); return; }
+    const w = document.createElement('div'); w.className = 'tw'; const t = document.createElement('table'); w.appendChild(t); el.appendChild(w);
+    const hd = ['', kinds.length > 1 ? 'Banque' : null, 'Document', 'Date du document', 'Fichier', 'Envoyé le'].filter(x => x !== null);
+    const tr0 = document.createElement('tr'); hd.forEach(x => { const th = document.createElement('th'); th.textContent = x; if (x === 'Fichier') th.className = 'fn'; tr0.appendChild(th); }); t.appendChild(tr0);
+    rows.forEach((r, i) => {
+      const tr = document.createElement('tr'); if (opts.hl && opts.hl(r)) tr.className = 'new';
+      const td = (txt, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; if (txt != null) c.textContent = txt; tr.appendChild(c); return c; };
+      const c0 = td(null, 'th');
+      if (r.thumb) { const im = document.createElement('img'); im.src = r.thumb; im.alt = ''; c0.appendChild(im); } else { const s = document.createElement('span'); s.textContent = r.doc_type === 'note' || r.doc_type === 'dec' ? '🖼' : '📄'; c0.appendChild(s); }
+      if (kinds.length > 1) td(BANK[r.kind] || r.kind);
+      td(TYPE[r.doc_type] || r.doc_type || '—'); td(dD(r.doc_date));
+      td(r.file_name ? r.file_name + (r.file_size ? ' · ' + (r.file_size > 1048576 ? (r.file_size / 1048576).toFixed(1) + ' Mo' : Math.round(r.file_size / 1024) + ' Ko') : '') : 'envoyé avant l’historique', 'fn');
+      td(dT(r.posted_at));
+      t.appendChild(tr);
+    });
+  }
+  return {info, bySha, byDate, record, render, warn};
+})();
+
+/* ---- Analyse salle des marchés : 1 capture → reformulation par Claude (FR + EN) → aperçu Pleroma modifiable → Poster (table macro_posts, kind 'sdm', remplace le précédent) ---- */
+(() => {
+  const S = {shot: null, data: null, lang: 'fr', posted: null, run: 0, doc: null};
+  const msg = (t, kind) => { const b = $('sMsg'); b.textContent = t || ''; b.className = 'vmsg' + (kind === 'err' ? ' err' : ''); };
+  const fmtD = s => new Date(s).toLocaleString('fr-FR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+  /* texte simple (pas de JSON) pour pouvoir l'afficher pendant qu'il s'écrit */
+  const PROMPT = lang => `This image is a page of a French market newsletter. It has a dated header (DD/MM/YYYY) and two sections: the highlights of the week ("Faits marquants de la semaine") and a macroeconomic point ("Point macro économique").
+Rewrite each section ${lang === 'fr' ? 'in French' : 'in English'} for the Pleroma website.
+Rules:
+- Say the same things: keep every fact, figure, date, institution and name, and do not add any fact or opinion that is not on the image.
+- Never copy a sentence or a phrase from the image: rewrite everything in your own words, with a different sentence structure. Turn direct quotes into indirect speech, without quotation marks.
+- Clear, neutral and concise financial ${lang === 'fr' ? 'French' : 'English'}; 2 to 4 short paragraphs per section, one idea per paragraph.
+Reply in exactly this plain-text format, nothing before or after:
+DATE: YYYY-MM-DD (the header date; the header is day/month/year)
+## WEEK
+paragraph
+
+paragraph
+## MACRO
+paragraph
+
+paragraph`;
+  function parse(txt) {
+    const o = {date: '', week: [], macro: []};
+    const dm = txt.match(/DATE:\s*(\d{4}-\d{2}-\d{2})/); if (dm) o.date = dm[1];
+    const part = (a, b) => { const i = txt.indexOf(a); if (i < 0) return []; const j = b ? txt.indexOf(b, i) : -1; return txt.slice(i + a.length, j < 0 ? undefined : j).split(/\n\s*\n|\n/).map(x => x.trim()).filter(x => x && !x.startsWith('##')); };
+    o.week = part('## WEEK', '## MACRO'); o.macro = part('## MACRO');
+    return o;
+  }
+  async function toJpeg(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+      const s = Math.min(1, 1568 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
+      return await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+    } finally { URL.revokeObjectURL(url); }
+  }
+  const clean = a => (Array.isArray(a) ? a : []).map(x => String(x || '').trim()).filter(Boolean);
+  function show() {
+    PleromaMacro.render($('sPrev'), S.data, S.lang, {edit: true, title: true, onChange: info});
+    $('sPrev').classList.add('on'); $('sAct').classList.add('on'); info();
+  }
+  function info() {
+    if (!S.data) return;
+    const d = S.data.date ? new Date(S.data.date + 'T12:00:00Z').toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}) : 'date à renseigner';
+    $('sInfo').textContent = 'Note du ' + d + (S.posted ? ' · remplacera le post du ' + fmtD(S.posted.posted_at) : ' · premier post') + ' · clique sur un paragraphe pour le corriger';
+  }
+  async function read(file) {
+    const run = ++S.run;
+    S.data = null; $('sPrev').classList.remove('on'); $('sAct').classList.remove('on');
+    if (S.shot) URL.revokeObjectURL(S.shot);
+    S.shot = URL.createObjectURL(file); $('sImg').src = S.shot; $('sName').textContent = file.name; $('sShot').classList.add('on'); $('sDrop').classList.add('off');
+    S.doc = null; $('sDup').textContent = '';
+    MacroDocs.info(file).then(async d => { if (run !== S.run) return; S.doc = d; const hit = await MacroDocs.bySha(d.sha); if (run === S.run && hit.length) MacroDocs.warn($('sDup'), hit, 'file'); });
+    const sample = await claude.use('sample');
+    const lim = sample ? await sample.limits().catch(() => ({})) : {};
+    if (!sample || !lim.images) { msg('La lecture d’images par Claude n’est pas disponible ici. Cette lecture automatique n’est disponible que dans la tour de contrôle Claude.', 'err'); return; }
+    msg('Claude lit et reformule la note… le texte s’affiche au fur et à mesure.');
+    try {
+      const img = await toJpeg(file);
+      S.data = {date: '', week: {fr: [], en: []}, macro: {fr: [], en: []}}; S.lang = 'fr';
+      $('sLang').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.l === 'fr'));
+      let tm = 0;
+      const live = txt => { if (run !== S.run) return; const o = parse(txt); S.data.date = o.date || S.data.date; S.data.week.fr = o.week; S.data.macro.fr = o.macro;
+        if (Date.now() - tm > 250 && (o.week.length || o.macro.length)) { tm = Date.now(); PleromaMacro.render($('sPrev'), S.data, 'fr', {title: true}); $('sPrev').classList.add('on'); } };
+      /* français (affiché en direct) et anglais en parallèle */
+      const [fr, en] = await Promise.all([
+        sample(PROMPT('fr'), {images: [img], modelTier: 'default', cache: false, onText: ({text}) => live(text)}),
+        sample(PROMPT('en'), {images: [img], modelTier: 'default', cache: false}).catch(() => null)
+      ]);
+      if (run !== S.run) return;
+      const of = parse(fr.text || ''), oe = en ? parse(en.text || '') : {week: [], macro: [], date: ''};
+      S.data = {date: of.date || oe.date || '', week: {fr: of.week, en: oe.week}, macro: {fr: of.macro, en: oe.macro}};
+      if (!S.data.week.fr.length && !S.data.macro.fr.length) throw {code: 'empty'};
+      show();
+      if (S.data.date && !$('sDup').textContent) MacroDocs.byDate('sdm', 'note', S.data.date).then(hit => { if (run === S.run && hit.length && !$('sDup').textContent) MacroDocs.warn($('sDup'), hit, 'date'); });
+      const miss = !S.data.week.en.length && !S.data.macro.en.length;
+      msg(!S.data.date ? 'Je n’ai pas trouvé la date sur la capture : indique-la dans l’aperçu avant de poster.' : miss ? 'La version anglaise n’a pas pu être préparée : le site affichera le français aux visiteurs anglophones. Tu peux poster quand même.' : 'Vérifie l’aperçu (FR et EN). Rien n’est publié avant « Poster ».', !S.data.date || miss ? 'err' : '');
+    } catch (e) {
+      if (run !== S.run) return;
+      S.data = null; $('sPrev').classList.remove('on'); $('sDrop').classList.remove('off');
+      msg(e && (e.code === 'not_granted' || e.code === 'declined') ? 'Autorise Claude à lire l’image pour continuer.' : e && e.code === 'rate_limited' ? 'Trop de demandes à Claude, réessaie dans un instant.' : 'Je n’ai pas réussi à lire cette capture. Réessaie, ou dépose une image plus nette.', 'err');
+    }
+  }
+  function take(list) { const f = [...(list || [])].find(x => /^image\//.test(x.type)); if (f) read(f); else msg('Dépose une image (PNG ou JPG).', 'err'); }
+  $('sFile').addEventListener('change', e => { take(e.target.files); e.target.value = ''; });
+  const drop = $('sDrop');
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => take(e.dataTransfer.files));
+  document.addEventListener('paste', e => { if (!$('v-sdm').classList.contains('on')) return; const f = [...((e.clipboardData || {}).files || [])]; if (f.length) take(f); });
+  $('sLang').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !S.data) return; if (document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); S.lang = b.dataset.l; $('sLang').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); show(); });
+  $('sNew').addEventListener('click', () => { S.run++; S.data = null; S.doc = null; $('sDup').textContent = ''; $('sPrev').textContent = ''; $('sPrev').classList.remove('on'); $('sAct').classList.remove('on'); $('sShot').classList.remove('on'); $('sDrop').classList.remove('off'); $('sPost').disabled = false; $('sPost').textContent = 'Poster'; msg(''); window.scrollTo(0, 0); });
+  function drawLive() {
+    const el = $('sLive'); el.textContent = '';
+    const h = document.createElement('span'); h.style.border = '0'; el.appendChild(h);
+    if (!S.posted) { h.textContent = 'Aucune analyse en ligne pour le moment.'; return; }
+    h.textContent = 'En ligne :';
+    const s = document.createElement('span'); const b = document.createElement('b');
+    const d = S.posted.date ? new Date(S.posted.date + 'T12:00:00Z').toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}) : '';
+    b.textContent = 'Note du ' + d; s.appendChild(b); s.appendChild(document.createTextNode('postée le ' + fmtD(S.posted.posted_at))); el.appendChild(s);
+  }
+  async function loadLive() {
+    try { const r = await sql("select data->>'date' as date, posted_at from public.macro_posts where kind = 'sdm'"); S.posted = r[0] || null; drawLive(); info(); }
+    catch (e) { msg(errText(e, false), 'err'); }
+  }
+  $('sPost').addEventListener('click', async () => {
+    if (!S.data) return;
+    if (document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur();
+    if (!S.data.date) { msg('Indique la date de la note dans l’aperçu avant de poster.', 'err'); return; }
+    const d = {date: S.data.date, week: {fr: clean(S.data.week.fr), en: clean(S.data.week.en)}, macro: {fr: clean(S.data.macro.fr), en: clean(S.data.macro.en)}};
+    const b = $('sPost'); b.disabled = true; b.textContent = 'Publication…';
+    try {
+      const r = await sql(`insert into public.macro_posts (kind, data, posted_at) values ('sdm', ${q(JSON.stringify(d))}::jsonb, now())
+        on conflict (kind) do update set data = excluded.data, posted_at = excluded.posted_at returning data->>'date' as date, posted_at`);
+      S.posted = r[0] || S.posted; drawLive(); info(); b.textContent = 'Posté ✓';
+      try { await MacroDocs.record([Object.assign({kind: 'sdm', doc_type: 'note', date: d.date}, S.doc || {})]); } catch (e) {}
+      drawDocs();
+      msg('L’analyse est en ligne sur le site (Analyses macroéconomiques → Analyse macroéconomique). Elle remplace la précédente.');
+    } catch (e) { b.disabled = false; b.textContent = 'Poster'; msg(errText(e, true), 'err'); }
+  });
+  const drawDocs = () => MacroDocs.render($('sDocs'), ['sdm']);
+  window.loadSdm = () => { loadLive(); drawDocs(); };
+})();
+
+/* ---- Analyse Banques Centrales : banque + type de document → lecture par Claude → aperçu Pleroma (modifiable) → Poster (macro_posts, kind bc_fed / bc_ecb / bc_boe)
+   Fed : projections = base complète (remplace), minutes = complète / actualise la base, conférence de presse = « où en est-on ».
+   BCE : conférence de presse = base complète. BoE : Monetary Policy Report = base complète, captures « Our latest decision » = dernière décision. ---- */
+(() => {
+  const NAMES = {fed: 'Réserve fédérale américaine (Fed)', ecb: 'Banque centrale européenne (BCE)', boe: 'Banque d’Angleterre (BoE)'};
+  const EN = {fed: 'US Federal Reserve', ecb: 'European Central Bank', boe: 'Bank of England'};
+  const TYPES = {
+    fed: [['proj', 'Projections économiques (PDF)', 'Base de l’analyse : remplace entièrement la précédente (ton, indicateurs, outils). La partie « où en est-on » est conservée.'],
+          ['min', 'Minutes (PDF)', 'Complète ou actualise quelques points de la base actuelle, sans tout remplacer.'],
+          ['press', 'Press Conference (PDF)', 'Met à jour « où en est-on » : la situation actuelle, en quelques points.']],
+    ecb: [['press', 'Press Conference (PDF)', 'Base de l’analyse : ton, indicateurs surveillés et outils utilisés. Remplace la précédente.']],
+    boe: [['mpr', 'Monetary Policy (PDF)', 'Base de l’analyse : ton, indicateurs surveillés et outils utilisés. Remplace la précédente.'],
+          ['dec', 'Our latest decision (1 ou 2 captures)', 'Met à jour « dernière décision » : l’essentiel, reformulé simplement.']]
+  };
+  const B = {posted: {}, data: null, chg: null, lang: 'fr', run: 0, imgs: [], docs: []};
+  const msg = (t, kind) => { const b = $('bMsg'); b.textContent = t || ''; b.className = 'vmsg' + (kind === 'err' ? ' err' : ''); };
+  const fmtD = s => new Date(s).toLocaleString('fr-FR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+  const bank = () => $('bBank').value, type = () => $('bType').value;
+  const isImg = () => bank() === 'boe' && type() === 'dec';
+  /* ---------- pdf.js (chargé à la demande, en mode sans worker séparé) ---------- */
+  const PDFV = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  const loadJs = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+  let pdfP = null;
+  const pdfLib = () => pdfP = pdfP || Promise.all([loadJs(PDFV + 'pdf.min.js'), loadJs(PDFV + 'pdf.worker.min.js')]).then(() => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFV + 'pdf.worker.min.js'; return window.pdfjsLib; }).catch(e => { pdfP = null; throw e; });
+  async function pdfText(file) {
+    const lib = await pdfLib();
+    const doc = await lib.getDocument({data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false}).promise;
+    /* toutes les pages lues en parallèle */
+    const n = Math.min(doc.numPages, 80);
+    const texts = await Promise.all(Array.from({length: n}, (_, k) => doc.getPage(k + 1).then(pg => pg.getTextContent()).then(tc => {
+      let o = '', line = '', lastY = null;
+      tc.items.forEach(it => { const y = Math.round(it.transform[5]); if (lastY !== null && Math.abs(y - lastY) > 2) { o += line.trim() + '\n'; line = ''; } line += it.str + (it.hasEOL ? '' : ' '); lastY = y; });
+      return o + line.trim() + '\n\n';
+    })));
+    const out = texts.join('');
+    /* texte allégé : numéros de page et lignes vides retirés, pour une lecture plus rapide par Claude */
+    const lines = out.replace(/[ \t]+/g, ' ').split('\n').map(x => x.trim()).filter(x => x && !/^(page )?\d{1,3}( of \d{1,3})?$/i.test(x));
+    return {text: lines.join('\n').slice(0, 90000), pages: doc.numPages};
+  }
+  /* ---------- consignes pour Claude ---------- */
+  const TOOLS = `The 5 monetary policy tools:
+- rates: policy interest rates. Cutting encourages borrowing and investment; raising curbs inflation.
+- omo: open market operations, buying or selling government securities on the open market. Buying injects liquidity and increases the money supply; selling reduces it. The most flexible and frequent tool.
+- rrr: reserve requirement ratio, the share of deposits banks must hold as reserves at the central bank. Lowering it frees funds for lending; raising it restricts the money supply.
+- qe: quantitative easing, used when rates are near zero: large-scale asset purchases to inject liquidity, lower long-term rates and stimulate the economy (2008, Covid).
+- qt: quantitative tightening, the reverse of QE: reducing the balance sheet / selling assets to drain liquidity, raise long-term rates and fight inflation.`;
+  const STYLE = `Write for retail traders on the Pleroma website: short, clear, efficient, no jargon without a brief explanation. Never copy sentences from the document: use your own words. Give each text in French ("fr") and in English ("en").`;
+  const BASE_JSON = `{"date":"YYYY-MM-DD","tone":{"s":1,"fr":["reason"],"en":["reason"]},"ind":[{"fr":"indicator: why it matters to them","en":"..."}],"tools":{"rates":{"on":true,"fr":"one short line","en":"..."},"omo":{"on":false,"fr":"","en":""},"rrr":{"on":false,"fr":"","en":""},"qe":{"on":false,"fr":"","en":""},"qt":{"on":false,"fr":"","en":""}}}`;
+  const basePrompt = (b, doc, text) => `You analyse a central bank document for the Pleroma website.
+Central bank: ${EN[b]}. Document: ${doc}.
+Tasks:
+1. Stance (hawkish or dovish). The document will contain many hawkish elements and many dovish ones. Read absolutely all of it and weigh everything (rate decisions and projected path, inflation versus target and its outlook, labour market, growth, balance sheet, risk assessment, forward-guidance wording, dissents) before concluding on the overall balance. s = 2 clearly hawkish, 1 leaning hawkish, -1 leaning dovish, -2 clearly dovish; never neutral. Give 2 or 3 short reasons explaining the verdict, with the decisive facts and figures.
+2. Indicators: the 3 to 5 economic indicators that will matter most for their next decisions, each on one short line saying why (for example: "Inflation: still above 2%, they want to see it ease before cutting").
+3. Tools: for each of the 5 tools below, whether the bank is using it right now ("on"), with one short line (15 words max) on how; for tools not in use, a very short line or "".
+${TOOLS}
+4. date: the date of the document (YYYY-MM-DD).
+${STYLE}
+Reply with JSON only, exactly this shape: ${BASE_JSON}
+Document text:
+"""
+${text}
+"""`;
+  const minutesPrompt = (b, cur, text) => `You keep an analysis of the ${EN[b]} up to date for the Pleroma website. Here is the current analysis, built from its economic projections:
+${JSON.stringify({tone: cur.tone, ind: cur.ind, tools: cur.tools})}
+Below is the text of the latest minutes. Minutes only complement or update the analysis: keep everything that is still valid, unchanged and word for word; only change or add the few points the minutes clearly update or that matter (for example a shift in the balance of risks, a new indicator they focus on, a change in balance-sheet policy). Do not rewrite or replace the whole analysis. Change the stance only if the minutes clearly move it.
+${TOOLS}
+${STYLE}
+Reply with JSON only: {"date":"YYYY-MM-DD (date of the meeting the minutes cover)","tone":{...same shape...},"ind":[...],"tools":{...},"changes":{"fr":["what you changed or added"],"en":["..."]}} ("changes" empty if nothing needed updating).
+Minutes text:
+"""
+${text}
+"""`;
+  const pressPrompt = (b, text) => `From this ${EN[b]} press conference, say where things stand right now, for the Pleroma website: 2 to 4 very short bullet points (the decision taken, the key message, what comes next). Be efficient.
+${STYLE}
+Reply with JSON only: {"date":"YYYY-MM-DD","now":{"fr":["point"],"en":["point"]}}
+Press conference text:
+"""
+${text}
+"""`;
+  const decPrompt = `These screenshots show the Bank of England "Our latest decision" page. Keep only the important information and reformulate it simply in 2 to 4 very short bullet points (the decision, the vote, the main reason, what comes next).
+${STYLE}
+Reply with JSON only: {"date":"YYYY-MM-DD (date of the decision)","now":{"fr":["point"],"en":["point"]}}`;
+  /* ---------- interface ---------- */
+  function setType() {
+    const b = bank(), sel = $('bType');
+    sel.textContent = '';
+    if (!b) { const o = document.createElement('option'); o.value = ''; o.textContent = '— Choisir d’abord la banque —'; sel.appendChild(o); sel.disabled = true; }
+    else { const o = document.createElement('option'); o.value = ''; o.textContent = '— Choisir le document —'; sel.appendChild(o);
+      TYPES[b].forEach(([v, l]) => { const x = document.createElement('option'); x.value = v; x.textContent = l; sel.appendChild(x); }); sel.disabled = false;
+      if (TYPES[b].length === 1) sel.value = TYPES[b][0][0]; }
+    ready();
+  }
+  function ready() {
+    const b = bank(), t = type(), def = b && t ? TYPES[b].find(x => x[0] === t) : null;
+    $('bHint').textContent = def ? def[2] : '';
+    $('bDrop').classList.toggle('off', !def);
+    $('bFile').accept = isImg() ? 'image/*' : 'application/pdf,.pdf';
+    $('bFile').multiple = isImg();
+    $('bDropT').textContent = isImg() ? 'Dépose les captures' : 'Dépose le PDF';
+    $('bDropP').textContent = !def ? 'Choisis d’abord la banque centrale et le type de document.' : isImg() ? 'Clique, glisse ou colle 1 ou 2 captures de « Our latest decision », puis valide.' : 'Clique ou glisse le PDF complet. Claude commence la lecture tout de suite.';
+  }
+  $('bBank').addEventListener('change', () => { reset(); setType(); });
+  $('bType').addEventListener('change', () => { reset(); ready(); });
+  function drawFiles() {
+    const el = $('bFiles'); el.textContent = '';
+    B.imgs.forEach((f, i) => { const d = document.createElement('div'); d.className = 'f'; const im = document.createElement('img'); im.src = f.url; im.alt = ''; d.appendChild(im);
+      d.appendChild(document.createTextNode(f.file.name)); if (!B.data) { const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = 'Retirer'; x.addEventListener('click', () => { URL.revokeObjectURL(f.url); B.imgs.splice(i, 1); drawFiles(); }); d.appendChild(x); }
+      el.appendChild(d); });
+    el.classList.toggle('on', B.imgs.length > 0);
+    $('bVal').style.display = B.imgs.length && !B.data ? 'block' : 'none';
+    $('bDrop').classList.toggle('hide', B.imgs.length >= 2 || !!B.data);
+  }
+  function take(list) {
+    if (!bank() || !type() || B.data) return;
+    const files = [...(list || [])];
+    if (isImg()) {
+      const imgs = files.filter(f => /^image\//.test(f.type)); if (!imgs.length) return msg('Dépose des images (PNG ou JPG).', 'err');
+      imgs.slice(0, 2 - B.imgs.length).forEach(f => { const it = {file: f, url: URL.createObjectURL(f), doc: null}; B.imgs.push(it); checkFile(f, it); }); msg(''); drawFiles(); return;
+    }
+    const pdf = files.find(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+    if (!pdf) return msg('Dépose le document au format PDF.', 'err');
+    readPdf(pdf);
+  }
+  $('bFile').addEventListener('change', e => { take(e.target.files); e.target.value = ''; });
+  const drop = $('bDrop');
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => take(e.dataTransfer.files));
+  document.addEventListener('paste', e => { if (!$('v-bc').classList.contains('on') || !isImg()) return; const f = [...((e.clipboardData || {}).files || [])]; if (f.length) take(f); });
+  /* chronomètre pendant la lecture */
+  let tick = null;
+  const wait = label => { const t0 = Date.now(); clearInterval(tick); const up = () => msg(label + ' ' + Math.round((Date.now() - t0) / 1000) + ' s'); up(); tick = setInterval(up, 1000); };
+  const stop = () => clearInterval(tick);
+  async function getSample(needImg) {
+    const sm = await claude.use('sample');
+    if (!sm) throw {code: 'nosample'};
+    if (needImg) { const lim = await sm.limits().catch(() => ({})); if (!lim.images) throw {code: 'nosample'}; }
+    return sm;
+  }
+  const parseJ = txt => { const m = (txt || '').match(/\{[\s\S]*\}/); if (!m) throw {code: 'read'}; return JSON.parse(m[0]); };
+  const arr = a => (Array.isArray(a) ? a : []).map(x => String(x || '').trim()).filter(Boolean);
+  const bi = o => ({fr: arr(o && o.fr), en: arr(o && o.en)});
+  const normBase = j => {
+    const s = [-2, -1, 1, 2].includes(+(j.tone && j.tone.s)) ? +j.tone.s : ((j.tone && +j.tone.s) > 0 ? 1 : -1);
+    const tools = {}; ['rates', 'omo', 'rrr', 'qe', 'qt'].forEach(k => { const x = (j.tools || {})[k] || {}; tools[k] = {on: !!x.on, fr: String(x.fr || '').trim(), en: String(x.en || '').trim()}; });
+    return {tone: Object.assign({s}, bi(j.tone)), ind: (Array.isArray(j.ind) ? j.ind : []).map(x => ({fr: String((x && x.fr) || x || '').trim(), en: String((x && x.en) || '').trim()})).filter(x => x.fr), tools};
+  };
+  const okDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : '';
+  function current() { const p = B.posted[bank()]; return p && p.data ? JSON.parse(JSON.stringify(p.data)) : {}; }
+  /* empreinte du fichier : avertit tout de suite si ce fichier exact a déjà été envoyé */
+  function checkFile(file, holder) {
+    const run = B.run;
+    MacroDocs.info(file).then(async d => { if (holder) holder.doc = d; else B.docs = [d]; const hit = await MacroDocs.bySha(d.sha); if (run === B.run && hit.length && !$('bDup').textContent) MacroDocs.warn($('bDup'), hit, 'file'); });
+  }
+  function checkDate() {
+    const t = type(), dt = B.data && B.data.src && B.data.src[t];
+    if (dt && !$('bDup').textContent) { const run = B.run; MacroDocs.byDate('bc_' + bank(), t, dt).then(hit => { if (run === B.run && hit.length && !$('bDup').textContent) MacroDocs.warn($('bDup'), hit, 'date'); }); }
+  }
+  async function readPdf(file) {
+    const run = ++B.run, b = bank(), t = type();
+    B.docs = []; checkFile(file);
+    $('bDrop').classList.add('hide');
+    const f = $('bFiles'); f.textContent = ''; const d = document.createElement('div'); d.className = 'f'; d.textContent = '📄 ' + file.name; f.appendChild(d); f.classList.add('on');
+    try {
+      wait('Extraction du texte du PDF…');
+      const {text, pages} = await pdfText(file);
+      if (run !== B.run) return;
+      if (text.replace(/\s/g, '').length < 500) throw {code: 'scan'};
+      const sample = await getSample(false);
+      const cur = current();
+      let res, next = cur, chg = null;
+      if (t === 'min' && cur.tone) {
+        wait(`Claude compare les minutes (${pages} pages) avec l’analyse actuelle…`);
+        const j = parseJ((await sample(minutesPrompt(b, cur, text), {modelTier: 'default', cache: false})).text);
+        next = Object.assign(cur, normBase(j)); next.src = Object.assign({}, cur.src, {min: okDate(j.date)}); chg = bi(j.changes);
+      } else if (t === 'press' && b === 'fed') {
+        wait(`Claude résume la conférence de presse (${pages} pages)…`);
+        const j = parseJ((await sample(pressPrompt(b, text), {modelTier: 'default', cache: false})).text);
+        next = cur; next.now = bi(j.now); next.src = Object.assign({}, cur.src, {press: okDate(j.date)});
+      } else {
+        const doc = {proj: 'FOMC Summary of Economic Projections / economic projections', min: 'FOMC minutes', press: 'monetary policy press conference', mpr: 'Monetary Policy Report'}[t];
+        wait(`Claude analyse le document (${pages} pages) : ton, indicateurs, outils…`);
+        const j = parseJ((await sample(basePrompt(b, doc, text), {modelTier: 'default', cache: false})).text);
+        next = Object.assign(cur, normBase(j));
+        const src = Object.assign({}, cur.src);
+        if (b === 'fed' && t === 'proj') { delete src.min; src.proj = okDate(j.date); }
+        else if (b === 'fed' && t === 'min') { src.min = okDate(j.date); chg = {fr: ['Aucune analyse de base n’existait : les minutes ont servi de base.'], en: []}; }
+        else src[t] = okDate(j.date);
+        next.src = src;
+      }
+      if (run !== B.run) return;
+      stop(); B.data = next; B.chg = chg; show(); checkDate();
+      msg('Vérifie l’aperçu (FR et EN). Clique sur un texte pour le corriger, sur le ton pour le changer, sur « Utilisé / Non utilisé » pour un outil. Rien n’est publié avant « Poster ».');
+    } catch (e) { stop(); if (run !== B.run) return; fail(e); }
+  }
+  async function readImgs() {
+    const run = ++B.run, b = bank();
+    try {
+      const sample = await getSample(true);
+      wait('Claude lit les captures…');
+      const blobs = await Promise.all(B.imgs.map(x => toJpegB(x.file)));
+      const j = parseJ((await sample(decPrompt, {images: blobs, modelTier: 'default', cache: false})).text);
+      if (run !== B.run) return;
+      const next = current(); next.now = bi(j.now); next.src = Object.assign({}, next.src, {dec: okDate(j.date)});
+      stop(); B.data = next; B.chg = null; drawFiles(); show(); checkDate();
+      msg('Vérifie l’aperçu (FR et EN), puis poste. Rien n’est publié avant « Poster ».');
+    } catch (e) { stop(); if (run !== B.run) return; fail(e); }
+  }
+  async function toJpegB(file) {
+    const url = URL.createObjectURL(file);
+    try { const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+      const s = Math.min(1, 1568 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      return await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); } finally { URL.revokeObjectURL(url); }
+  }
+  $('bGo').addEventListener('click', () => { if (B.imgs.length) { $('bGo').disabled = true; readImgs().finally(() => { $('bGo').disabled = false; }); } });
+  function fail(e) {
+    $('bDrop').classList.remove('hide'); $('bFiles').classList.remove('on');
+    if (isImg()) drawFiles();
+    msg(e && e.code === 'nosample' ? 'La lecture par Claude n’est pas disponible ici. Cette lecture automatique n’est disponible que dans la tour de contrôle Claude.' :
