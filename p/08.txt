@@ -1,4 +1,17 @@
-ed ? E('div', 'prse', t.st.ep1) : sent(t.st.ep, '{n}', String(eps)));
+pct = x => x.toLocaleString(loc, {maximumFractionDigits: 1}) + ' %';
+      /* phrase avec le chiffre isolé (flouté dans l'aperçu verrouillé) */
+      const sent = (tpl, key, val) => { const d = E('div', 'prse'), [a, b] = tpl.split(key); d.appendChild(document.createTextNode(a)); d.appendChild(E('span', 'bl', val)); d.appendChild(document.createTextNode(b || '')); return d; };
+      /* même ordre en haut et en bas : +1 face à −1, +1,5 face à −1,5, +1,75 face à −2 */
+      [[1, 'on'], [1.5, 'onx'], [1.75, 'eu'], [-1, 'off'], [-1.5, 'offx'], [-2, 'pa']].forEach(([lv, key]) => {
+        const beyond = x => lv > 0 ? x >= lv : x <= lv, out = x => lv > 0 ? x > 1 : x < -1;
+        const n = D.filter(r => beyond(r[1])).length;
+        let eps = 0, waits = [];
+        for (let i = 0; i < D.length; i++) if (beyond(D[i][1]) && !(i && beyond(D[i - 1][1]))) { eps++; let j = i; while (j < D.length && out(D[j][1])) j++; if (j < D.length) waits.push(j - i); }
+        const box = E('div', 'prsb'); box.style.borderColor = (lv > 0 ? C.on : C.off) + '66';
+        const hd = E('div', 'prsl'); hd.textContent = (lv > 0 ? '+' : '') + String(lv).replace('.', L === 'en' ? '.' : ',') + ' · ' + t[key]; hd.style.color = lv > 0 ? C.on : C.off; box.appendChild(hd);
+        const big = E('div', 'prsv', pct(100 * n / D.length)); box.appendChild(big); box.appendChild(E('div', 'prsd', t.st.d));
+        if (!eps) box.appendChild(E('div', 'prse', t.st.none));
+        else { box.appendChild(eps === 1 && !locked ? E('div', 'prse', t.st.ep1) : sent(t.st.ep, '{n}', String(eps)));
           if (waits.length && Math.abs(lv) > 1) { const avg = Math.round(waits.reduce((a, b) => a + b, 0) / waits.length * 10) / 10; box.appendChild(avg <= 1 && !locked ? E('div', 'prse', t.st.back1) : sent(t.st.back, '{d}', avg.toLocaleString(loc))); } }
         grid.appendChild(box); });
     }
