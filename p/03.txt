@@ -1,4 +1,24 @@
-b || !rows.length) return;
+xtContent = ''; if (!t) return;
+  const d = document.createElement('div'); d.className = 'vmsg' + (err ? ' err' : ''); d.textContent = t;
+  if (retry) { const b = document.createElement('button'); b.className = 'btn ghost'; b.type = 'button'; b.textContent = 'Réessayer'; b.addEventListener('click', retry); d.appendChild(b); }
+  m.appendChild(d);
+}
+const dt = iso => { try { return new Date(String(iso).replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')).toLocaleString('fr-FR', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}); } catch (e) { return ''; } };
+async function loadVip(force) {
+  if (vBusy) return;
+  if (vRows && !force) { drawVip(); return; }
+  vBusy = true; vMsg('Chargement des analyses…');
+  try {
+    vRows = await sql('select id, created_at, title, asset, timeframe, description, status, result, closed_at, zones, result_image is not null as has_res, result_image_en is not null as has_en, sent_at, amplitude from public.analyses order by created_at desc, sent_at desc;');
+    vMsg('');
+  } catch (e) { vRows = null; vMsg(errText(e, false), true, () => loadVip(true)); }
+  vBusy = false; drawVip();
+}
+function mk(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+/* Récupère l'amplitude écrite sur chaque screen de résultat (« Amplitude max ticks : N ») et l'enregistre en base */
+let ampJob = null, ampAutoDone = false;
+async function readAmps(rows) {
+  if (ampJob || !rows.length) return;
   const sample = await claude.use('sample');
   if (!sample) return;
   ampJob = {total: rows.length, done: 0, fail: 0};
@@ -207,24 +227,4 @@ async function fix2Draw(dataUrl, j) {
   // 3) titre et timeframe, centrés en haut
   x.textAlign = 'center'; x.textBaseline = 'middle';
   const ls = 'letterSpacing' in x;
-  x.fillStyle = '#fff'; x.font = '300 44px Jost, Inter, sans-serif'; if (ls) x.letterSpacing = '1px';
-  x.fillText(asset, 960, 64);
-  x.fillStyle = SOFT; x.font = '400 23px Jost, Inter, sans-serif'; if (ls) x.letterSpacing = '2px';
-  x.fillText('Timeframe  ' + tf, 960, 108);
-  if (ls) x.letterSpacing = '0px';
-  const mime = dataUrl.slice(5, dataUrl.indexOf(';'));
-  return c.toDataURL(mime === 'image/jpeg' ? 'image/jpeg' : 'image/webp', .92);
-}
-
-(() => {
-  const btn = $('vLim'), msg = $('vLimMsg'), KEY = 'pleroma-fix2-20261220', LBL = 'Centrer les titres des visuels publiés';
-  btn.textContent = LBL;
-  let done = false; try { done = localStorage.getItem(KEY) === 'ok'; } catch (e) {}
-  btn.hidden = done;
-  const say = t => { msg.style.display = 'block'; msg.textContent = t; };
-  const retry = async f => { for (let k = 0; ; k++) { try { return await f(); } catch (e) { if (k >= 3) throw e; await new Promise(r => setTimeout(r, 4000 * (k + 1))); } } };
-  btn.addEventListener('click', async () => {
-    if (!btn.classList.contains('go')) { btn.classList.add('go'); btn.textContent = 'Confirmer : refaire les 216 visuels ?'; setTimeout(() => { if (!btn.disabled) { btn.classList.remove('go'); btn.textContent = LBL; } }, 6000); return; }
-    btn.disabled = true; btn.textContent = 'Mise à jour en cours…';
-    try { await Promise.all(['500 16px Inter', '600 13px Inter', '700 17px Inter', '500 17px Inter', '300 44px Jost', '400 23px Jost'].map(f => document.fonts.load(f))); } catch (e) {}
-    const byId = {}; FIX2JOBS.forE
+  x.fillStyle = '#fff'; x.
