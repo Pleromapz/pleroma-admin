@@ -1,4 +1,10 @@
-er: 'default', cache: false})).text);
+sync function readImgs() {
+    const run = ++B.run, b = bank();
+    try {
+      const sample = await getSample(true);
+      wait('Claude lit les captures…');
+      const blobs = await Promise.all(B.imgs.map(x => toJpegB(x.file)));
+      const j = parseJ((await sample(decPrompt, {images: blobs, modelTier: 'default', cache: false})).text);
       if (run !== B.run) return;
       const next = current(); next.now = bi(j.now); next.src = Object.assign({}, next.src, {dec: okDate(j.date)});
       stop(); B.data = next; B.chg = null; drawFiles(); show(); checkDate();
@@ -685,8 +691,4 @@ window.PleromaRoro = (() => {
     if (pr <= 40) LV.forEach(([v, k]) => { const sp = E('span', '', (v > 0 ? '+' : '') + String(v).replace('.', L === 'en' ? '.' : ',') + ' ' + t[k]); sp.style.color = v > 0 ? C.on : C.off; lvTxt.appendChild(sp); });
     const wy = E('div', 'prwhy'); wy.appendChild(E('b', '', t.why[0])); wy.appendChild(E('p', '', t.why[1])); c2.appendChild(wy);
     /* statistiques sur l'historique journalier : fréquence de chaque niveau et retour en zone neutre */
-    const D = (opts.daily || []).map(r => [r[0], r[2] != null ? +r[2] : +r[1]]).filter(r => isFinite(r[1]));
-    if (D.length > 20) {
-      const c3 = E('div', 'prc'); w.appendChild(c3);
-      c3.appendChild(E('h3', 'prsh', t.st.t)); c3.appendChild(E('p', 'prss', t.st.s.replace('{y}', D[0][0].slice(0, 4))));
-      const grid = E('div', 'prst'); c3.appendChi
+    const D = (opts.daily || []).map(r => [r[0], r[2] !
