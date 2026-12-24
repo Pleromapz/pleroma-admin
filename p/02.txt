@@ -1,0 +1,699 @@
+="2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><span></span></a>
+    <a class="hmonth hstripe" id="homeStripe" href="#clients" hidden style="text-decoration:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><span></span></a>
+    <div class="hmonth" id="homeMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg><span></span></div>
+  </div>
+</section>
+
+<section class="view" id="v-macro">
+<style>
+#v-macro{padding:8px max(4vw,16px) 64px;max-width:1100px;margin:0 auto}
+#v-macro .tiles{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+#v-macro .tile.off{cursor:default;opacity:.6}
+#v-macro .tile.off:hover{transform:none;border-color:var(--line);background:var(--panel)}
+@media(max-width:760px){#v-macro .tiles{grid-template-columns:1fr}}
+</style>
+  <div class="vh"><div><h1>Analyses macroéconomiques</h1><p>Choisis ce que tu veux publier dans l’onglet macro du site.</p></div></div>
+  <nav class="tiles">
+    <a class="tile" href="#calendrier-eco">
+      <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><rect x="6" y="9" width="28" height="25" rx="3"/><path d="M6 16h28M13 5v7M27 5v7" stroke-linecap="round"/><rect x="11" y="20" width="5" height="4" fill="#9450DC" stroke="none"/><rect x="18" y="20" width="5" height="4" fill="#D4BCF4" stroke="none"/><rect x="25" y="26" width="5" height="4" fill="#9450DC" stroke="none"/></svg>
+      <b>Calendrier économique</b>
+      <span>Dépose 1 à 4 captures des annonces du mois : Claude les remet aux couleurs Pleroma, tu vérifies et tu postes.</span>
+      <span class="go">Ouvrir →</span>
+    </a>
+    <a class="tile" href="#analyse-macro">
+      <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><circle cx="20" cy="20" r="13"/><path d="M7 20h26M20 7c4 4 5.5 8.5 5.5 13S24 29 20 33M20 7c-4 4-5.5 8.5-5.5 13S16 29 20 33"/></svg>
+      <b>Analyse macroéconomique</b>
+      <span>Analyse salle des marchés et analyse des banques centrales, publiées sur le site.</span>
+      <span class="go">Ouvrir →</span>
+    </a>
+  </nav>
+</section>
+
+<section class="view" id="v-ana">
+<style>
+#v-ana{padding:8px max(4vw,16px) 64px;max-width:1100px;margin:0 auto}
+#v-ana .tiles{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+#v-ana .tile.off{cursor:default;opacity:.6}
+#v-ana .tile.off:hover{transform:none;border-color:var(--line);background:var(--panel)}
+@media(max-width:760px){#v-ana .tiles{grid-template-columns:1fr}}
+</style>
+  <div class="vh"><div><h1>Analyse macroéconomique</h1><p>Choisis l’analyse à publier sur le site.</p></div><a class="btn ghost" href="#macro">← Analyses macro</a></div>
+  <nav class="tiles">
+    <a class="tile" href="#salle-des-marches">
+      <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><path d="M6 30l8-9 6 5 13-15" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 11h8v8" stroke="#D4BCF4" stroke-linecap="round"/><path d="M6 35h28" stroke="#4A3570"/></svg>
+      <b>Analyse salle des marchés</b>
+      <span>Dépose la capture de la note : Claude la reformule aux couleurs Pleroma, avec sa date. Tu vérifies et tu postes. Chaque post remplace le précédent.</span>
+      <span class="go">Ouvrir →</span>
+    </a>
+    <a class="tile" href="#banques-centrales">
+      <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><path d="M6 15l14-8 14 8M8 15h24M10 15v13M16 15v13M24 15v13M30 15v13M7 31h26M5 35h30" stroke-linecap="round"/></svg>
+      <b>Analyse Banques Centrales</b>
+      <span>BCE, Fed et Banque d’Angleterre : dépose le PDF, Claude en tire le ton, les indicateurs surveillés et les outils utilisés.</span>
+      <span class="go">Ouvrir →</span>
+    </a>
+  </nav>
+</section>
+
+<section class="view" id="v-sdm">
+<style>
+#v-sdm{padding:8px max(4vw,16px) 64px;max-width:1200px;margin:0 auto}
+#sDrop{display:grid;place-items:center;text-align:center;min-height:240px;border:1.5px dashed #4A3570;border-radius:14px;background:var(--panel);cursor:pointer;padding:24px;transition:border-color .2s,background .2s}
+#sDrop.over{border-color:var(--soft);background:#150D26}
+#sDrop h2{font-size:clamp(22px,2.6vw,30px);margin:14px 0 6px;font-weight:600}
+#sDrop p{color:var(--mute);margin:0 auto;max-width:60ch}
+#sDrop.off{display:none}
+#sAct{display:none;position:sticky;top:0;z-index:4;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--main);border-radius:12px;background:#120A24;margin:0 0 16px}
+#sAct.on{display:flex}
+#sAct .info{color:var(--light);font-size:14px;margin-right:auto;flex:1 1 260px}
+#v-ana .vh a.btn,#v-sdm .vh a.btn{text-decoration:none}
+#sLang{display:flex;gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px}
+#sLang button{background:none;border:0;color:var(--mute);border-radius:999px;padding:5px 12px;font:600 13px var(--sans,inherit);cursor:pointer}
+#sLang button.on{background:#2A1B47;color:var(--ink)}
+#sPrev{display:none;background:#0a0b10;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,28px)}
+#sPrev.on{display:block}
+#sShot{display:none;margin:0 0 14px;color:var(--mute);font-size:13px;align-items:center;gap:10px}
+#sShot.on{display:flex}
+#sShot img{height:56px;border-radius:6px;border:1px solid var(--line)}
+#sMsg:empty{display:none}
+</style>
+  <div class="vh"><div><h1>Analyse salle des marchés</h1><p>Dépose la capture de la note de la semaine. Claude reformule les deux parties (l’essentiel de la semaine, puis le décryptage macro) sans rien copier, et reprend la date de la capture. Vérifie l’aperçu, corrige si besoin, puis poste. Le nouveau post remplace le précédent sur le site.</p></div><a class="btn ghost" href="#analyse-macro">← Analyse macro</a></div>
+  <div class="gxlive" id="sLive"></div>
+  <div id="sMsg" class="vmsg"></div>
+  <div id="sDup" class="mdup"></div>
+  <label id="sDrop" for="sFile">
+    <div>
+      <svg class="ico" viewBox="0 0 64 64" fill="none" stroke="#B387EC" stroke-width="2"><rect x="10" y="8" width="44" height="48" rx="4"/><path d="M18 20h28M18 28h28M18 36h20" stroke="#D4BCF4" stroke-linecap="round"/><path d="M18 46l7-6 5 4 9-9" stroke-linecap="round"/></svg>
+      <h2>Dépose la capture de la note</h2>
+      <p>Clique, glisse ou colle (Ctrl+V) l’image. Claude commence la lecture tout de suite.</p>
+    </div>
+  </label>
+  <input id="sFile" type="file" accept="image/*" hidden>
+  <div id="sShot"><img id="sImg" alt="Capture déposée"><span id="sName"></span></div>
+  <div id="sAct"><span class="info" id="sInfo"></span><div id="sLang"><button type="button" class="on" data-l="fr">FR</button><button type="button" data-l="en">EN</button></div><button class="btn ghost" id="sNew" type="button">Nouvelle capture</button><button class="btn" id="sPost" type="button">Poster</button></div>
+  <div id="sPrev"></div>
+  <div id="sDocs" class="mdocs"></div>
+</section>
+
+<section class="view" id="v-bc">
+<style>
+#v-bc{padding:8px max(4vw,16px) 64px;max-width:1200px;margin:0 auto}
+#v-bc .vh a.btn{text-decoration:none}
+.bbar{display:grid;grid-template-columns:repeat(2,minmax(200px,340px));gap:14px;align-items:end;margin:0 0 10px}
+.bbar label{display:grid;gap:6px;font-size:14px;color:var(--light);font-weight:500}
+.bbar select{background:#07040F;border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:46px;font-size:15px;width:100%;color:var(--ink)}
+@media(max-width:600px){.bbar{grid-template-columns:1fr}}
+#bHint{color:var(--mute);font-size:13.5px;margin:0 0 16px;max-width:90ch;min-height:1em}
+#bDrop{display:grid;place-items:center;text-align:center;min-height:220px;border:1.5px dashed #4A3570;border-radius:14px;background:var(--panel);cursor:pointer;padding:24px;transition:border-color .2s,background .2s}
+#bDrop.over{border-color:var(--soft);background:#150D26}
+#bDrop.off{opacity:.45;pointer-events:none}
+#bDrop.hide{display:none}
+#bDrop h2{font-size:clamp(22px,2.6vw,30px);margin:14px 0 6px;font-weight:600}
+#bDrop p{color:var(--mute);margin:0 auto;max-width:60ch}
+#bFiles{display:none;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+#bFiles.on{display:flex}
+#bFiles .f{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--panel);font-size:13px;color:var(--light)}
+#bFiles .f img{height:40px;border-radius:4px}
+#bFiles .f button{background:none;border:0;color:var(--mute);cursor:pointer;font-size:16px}
+#bAct{display:none;position:sticky;top:0;z-index:4;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--main);border-radius:12px;background:#120A24;margin:0 0 16px}
+#bAct.on{display:flex}
+#bAct .info{color:var(--light);font-size:14px;margin-right:auto;flex:1 1 260px}
+#bLang{display:flex;gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px}
+#bLang button{background:none;border:0;color:var(--mute);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px;cursor:pointer}
+#bLang button.on{background:#2A1B47;color:var(--ink)}
+#bChg{display:none;border:1px solid #4A3570;border-radius:12px;background:#120A24;padding:14px 18px;margin:0 0 16px;color:var(--light);font-size:14px}
+#bChg.on{display:block}
+#bChg b{display:block;margin-bottom:6px;color:var(--ink)}
+#bChg ul{margin:0;padding-left:18px}
+#bPrev{display:none;background:#0a0b10;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,28px)}
+#bPrev.on{display:block}
+#bMsg:empty{display:none}
+</style>
+  <div class="vh"><div><h1>Analyse Banques Centrales</h1><p>Choisis la banque centrale et le type de document, puis dépose le fichier. Claude en tire le ton (hawkish ou dovish), les indicateurs surveillés et les outils utilisés. Vérifie l’aperçu, corrige si besoin, puis poste : la carte de cette banque est mise à jour sur le site.</p></div><a class="btn ghost" href="#analyse-macro">← Analyse macro</a></div>
+  <div class="gxlive" id="bLive"></div>
+  <div class="bbar">
+    <label>1. Banque centrale<select id="bBank"><option value="">— Choisir —</option><option value="fed">Réserve fédérale américaine (Fed)</option><option value="ecb">Banque centrale européenne (BCE)</option><option value="boe">Banque d’Angleterre (BoE)</option></select></label>
+    <label>2. Document<select id="bType" disabled><option value="">— Choisir d’abord la banque —</option></select></label>
+  </div>
+  <p id="bHint"></p>
+  <div id="bMsg" class="vmsg"></div>
+  <div id="bDup" class="mdup"></div>
+  <label id="bDrop" for="bFile" class="off">
+    <div>
+      <svg class="ico" viewBox="0 0 64 64" fill="none" stroke="#B387EC" stroke-width="2"><path d="M18 6h20l12 12v38a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><path d="M38 6v12h12" stroke="#D4BCF4"/><path d="M24 34h18M24 42h18M24 50h12" stroke-linecap="round"/></svg>
+      <h2 id="bDropT">Dépose le PDF</h2>
+      <p id="bDropP">Choisis d’abord la banque centrale et le type de document.</p>
+    </div>
+  </label>
+  <input id="bFile" type="file" hidden>
+  <div id="bFiles"></div>
+  <div id="bVal" style="display:none;margin:0 0 16px"><button class="btn" id="bGo" type="button">Valider les captures</button></div>
+  <div id="bAct"><span class="info" id="bInfo"></span><div id="bLang"><button type="button" class="on" data-l="fr">FR</button><button type="button" data-l="en">EN</button></div><button class="btn ghost" id="bNew" type="button">Nouveau document</button><button class="btn" id="bPost" type="button">Poster</button></div>
+  <div id="bChg"></div>
+  <div id="bPrev"></div>
+  <div id="bDocs" class="mdocs"></div>
+</section>
+
+<section class="view" id="v-cal">
+<style>
+#v-cal{padding:8px max(4vw,16px) 64px;max-width:1320px;margin:0 auto}
+.cbar{display:grid;grid-template-columns:repeat(2,minmax(200px,320px));gap:14px;align-items:end;margin:0 0 14px}
+.cbar label{display:grid;gap:6px;font-size:14px;color:var(--light);font-weight:500}
+.cbar select,.cbar input{background:#07040F;border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:46px;font-size:15px;width:100%;color-scheme:dark}
+.cbar small{color:var(--mute);font-weight:400;font-size:12.5px}
+@media(max-width:600px){.cbar{grid-template-columns:1fr}}
+#cDrop{display:grid;place-items:center;text-align:center;min-height:240px;border:1.5px dashed #4A3570;border-radius:14px;background:var(--panel);cursor:pointer;padding:24px;transition:border-color .2s,background .2s}
+#cDrop.over{border-color:var(--soft);background:#150D26}
+#cDrop h2{font-size:clamp(22px,2.6vw,30px);margin:14px 0 6px;font-weight:600}
+#cDrop p{color:var(--mute);margin:0 auto;max-width:60ch}
+#cDrop.full{display:none}
+.cshots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.cshots:empty{display:none}
+@media(max-width:760px){.cshots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cshot{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:8px;display:grid;gap:6px}
+.cshot img{width:100%;height:150px;object-fit:cover;object-position:top;border-radius:8px;background:#000}
+.cshot span{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cshot button{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#07040Fcc;color:var(--ink);cursor:pointer;font-size:16px;line-height:1}
+.cshot button:hover{border-color:#7A2E4A;color:#F3C4D3}
+.cshot.add{place-items:center;border-style:dashed;border-color:#4A3570;cursor:pointer;color:var(--light);min-height:190px;font-weight:600}
+.cshot.add:hover{border-color:var(--soft)}
+#cVal{display:none;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
+#cVal.on{display:flex}
+#cVal .info{color:var(--light);font-size:14px}
+#cAct{display:none;position:sticky;top:0;z-index:4;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--main);border-radius:12px;background:#120A24;margin:0 0 16px}
+#cAct.on{display:flex}
+#cAct .info{color:var(--light);font-size:14px;margin-right:auto}
+#cPrev{display:none;background:#0a0b10;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,28px)}
+#cPrev.on{display:block}
+#cMsg:empty{display:none}
+.chint{color:var(--mute);font-size:13.5px;margin:0 0 16px;max-width:90ch}
+</style>
+  <div class="vh"><div><h1>Calendrier économique</h1><p>Dépose 1 à 4 captures des annonces prévues pour le mois, valide la sélection : Claude les remet aux couleurs Pleroma. Vérifie l’aperçu puis poste-le. Il sera visible par tout le monde dans l’onglet Calendrier économique du site.</p></div><button class="btn ghost" id="cRefresh" type="button">Actualiser</button></div>
+  <div class="gxlive" id="cLive"></div>
+  <div class="cbar">
+    <label>Mois du calendrier<input id="cMonth" type="month"><small>un post par mois : il remplace le précédent</small></label>
+    <label>Fuseau horaire des captures<select id="cTz"></select><small id="cTzs">heure affichée sur tes captures</small></label>
+  </div>
+  <div id="cMsg" class="vmsg"></div>
+  <label id="cDrop" for="cFile">
+    <div>
+      <svg class="ico" viewBox="0 0 64 64" fill="none" stroke="#B387EC" stroke-width="2"><rect x="8" y="12" width="48" height="40" rx="4"/><path d="M8 22h48M20 6v10M44 6v10" stroke="#D4BCF4"/><path d="M18 32h10M18 40h18M36 32h10" stroke-linecap="round"/></svg>
+      <h2>Dépose tes captures</h2>
+      <p>Clique ou glisse de 1 à 4 images (PNG, JPG). Tu peux en ajouter ou en retirer, puis tu valides la sélection.</p>
+    </div>
+  </label>
+  <input id="cFile" type="file" accept="image/*" multiple hidden>
+  <div class="cshots" id="cShots"></div>
+  <div id="cVal"><button class="btn" id="cGo" type="button">Valider la sélection</button><span class="info" id="cCount"></span></div>
+  <div id="cAct"><span class="info" id="cInfo"></span><button class="btn ghost" id="cNew" type="button">Nouvelle sélection</button><button class="btn" id="cPost" type="button">Poster</button></div>
+  <div id="cPrev"></div>
+</section>
+
+<section class="view" id="v-roro">
+<style>
+#v-roro{padding:8px max(4vw,16px) 64px;max-width:1100px;margin:0 auto}
+#v-roro .rc{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:22px;margin-bottom:16px}
+#v-roro .rc h2{font-size:18px;margin:0 0 6px}
+#v-roro .rc p.m{color:var(--mute);margin:0 0 14px;font-size:14.5px}
+#v-roro .cd{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
+#v-roro .cd div{min-width:84px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:12px 8px;background:#0b0912}
+#v-roro .cd b{display:block;font-size:34px;font-weight:300;font-variant-numeric:tabular-nums}
+#v-roro .cd span{display:block;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
+#v-roro .rc.warn{border-color:#c98a2b;background:linear-gradient(180deg,rgba(201,138,43,.12),rgba(201,138,43,0) 60%),var(--panel)}
+#v-roro .rc.late{border-color:#e0566c;background:linear-gradient(180deg,rgba(224,86,108,.14),rgba(224,86,108,0) 60%),var(--panel)}
+#v-roro .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#v-roro input[type=date]{background:#0b0912;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 10px;font:inherit;color-scheme:dark}
+#v-roro .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:700px){#v-roro .st{grid-template-columns:1fr}}
+#v-roro .st div{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#0b0912}
+#v-roro .st small{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}
+#v-roro .st b{font-size:17px;font-weight:600}
+#v-roro .drop{display:block;border:1.5px dashed #3A2A58;border-radius:12px;padding:28px 16px;text-align:center;color:var(--mute);cursor:pointer;transition:border-color .2s,background .2s}
+#v-roro .drop.ov,#v-roro .drop:hover{border-color:var(--main);background:#120B21}
+#v-roro .drop b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+#v-roro .msg{margin-top:12px;font-size:14px}
+#v-roro .msg.err{color:#f3a0ae}#v-roro .msg.ok{color:#8fe3b3}
+#v-roro ol{margin:0 0 14px;padding-left:20px;color:var(--mute);font-size:14px;line-height:1.7}
+#v-roro ol b{color:var(--ink)}
+#v-roro #roPrev{margin-top:16px}
+</style>
+  <div class="vh"><div><h1>RORO Index</h1><p>Rappel de l’alerte, état des envois et import de l’historique.</p></div></div>
+
+  <div class="rc" id="roAlert">
+    <h2>Alerte à recréer avant le <span id="roDl">…</span></h2>
+    <p class="m">L’alerte de l’indicateur envoie le score au site toutes les 15 minutes. Recrée-la avant cette date, avec la même condition et la même adresse de webhook.</p>
+    <div class="cd" id="roCd"></div>
+    <div class="row"><label for="roDate" style="color:var(--mute);font-size:14px">Nouvelle échéance après avoir recréé l’alerte :</label><input type="date" id="roDate"><button class="btn" id="roSave" type="button">Enregistrer la date</button></div>
+    <div class="msg" id="roAlertMsg" role="status"></div>
+  </div>
+
+  <div class="rc">
+    <h2>Envois reçus</h2>
+    <div class="st"><div><small>Dernier point</small><b id="roLast">…</b></div><div><small>Score actuel</small><b id="roNow">…</b></div><div><small>Points enregistrés</small><b id="roCount">…</b></div></div>
+    <div class="msg" id="roStMsg" role="status"></div>
+  </div>
+
+  <div class="rc">
+    <h2>Ce que voient les membres</h2>
+    <p class="m">La page RORO Index du site, avec les mêmes données, la courbe et les statistiques. Tout se met à jour seul à chaque envoi de l’alerte.</p>
+    <div id="roView"><div class="msg">Chargement…</div></div>
+  </div>
+
+  <details class="rc" id="roImpBox">
+    <summary style="cursor:pointer;font-weight:600;font-size:16px">Importer l’historique <span style="color:var(--mute);font-weight:400;font-size:14px">(déjà fait, seulement en cas de trou dans la courbe)</span></summary>
+    <div style="margin-top:14px">
+    <p class="m">L’alerte n’envoie que les nouvelles bougies. Pour remplir la courbe avec le passé, exporte les données du graphique depuis TradingView et dépose le fichier ici.</p>
+    <ol>
+      <li>Sur le graphique avec l’indicateur (15 min), recule le plus loin possible pour charger l’historique.</li>
+      <li>Menu de la mise en page (flèche à côté du nom, en haut à droite) → <b>Exporter les données du graphique…</b></li>
+      <li>Format de l’heure : <b>ISO</b> ou <b>UNIX</b>, peu importe. Clique sur <b>Exporter</b>.</li>
+      <li>Dépose le fichier .csv ci-dessous. Seules les colonnes « Score hebdomadaire » et « Score dynamique » sont lues : aucun prix n’est envoyé au site.</li>
+    </ol>
+    <label class="drop" id="roDrop"><input type="file" id="roFile" accept=".csv,text/csv" hidden><b>Dépose le fichier CSV ici</b>ou clique pour le choisir</label>
+    <div class="msg" id="roImpMsg" role="status"></div>
+    <div id="roPrev"></div>
+    <div class="row" style="margin-top:14px"><button class="btn primary" id="roImp" type="button" hidden>Importer dans le site</button></div>
+    </div>
+  </details>
+</section>
+
+<section class="view" id="v-gex">
+<style>
+#v-gex{padding:8px max(4vw,16px) 64px;max-width:1320px;margin:0 auto}
+.gxbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,320px));gap:14px;align-items:end;margin:0 0 14px}
+.gxbar label{display:grid;gap:6px;font-size:14px;color:var(--light);font-weight:500}
+.gxbar select,.gxbar input{background:#07040F;border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:46px;font-size:15px;width:100%}
+.gxbar small{color:var(--mute);font-weight:400;font-size:12.5px}
+.gxnote{color:var(--mute);font-size:13.5px;margin:0 0 16px;max-width:90ch}
+#gxDrop{display:grid;place-items:center;text-align:center;min-height:300px;border:1.5px dashed #4A3570;border-radius:14px;background:var(--panel);cursor:pointer;padding:24px;transition:border-color .2s,background .2s}
+#gxDrop.over{border-color:var(--soft);background:#150D26}
+#gxDrop h2{font-size:clamp(22px,2.6vw,30px);margin:14px 0 6px;font-weight:600}
+#gxDrop p{color:var(--mute);margin:0 auto;max-width:60ch}
+#gxDrop.off{opacity:.45;cursor:not-allowed}
+.gxlive{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.gxlive span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--mute)}
+.gxlive span b{color:var(--ink);font-weight:600;margin-right:6px}
+.mdup:empty{display:none}
+.mdup{border:1px solid #8a6d1f;background:#211a08;color:#f3d98a;border-radius:12px;padding:12px 16px;margin:0 0 16px;font-size:14px;line-height:1.5}
+.mdup b{color:#ffe7a3}
+.mdocs{margin-top:34px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 18px 8px}
+.mdocs h3{margin:0 0 4px;font-size:17px}
+.mdocs .sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+.mdocs table{width:100%;border-collapse:collapse;font-size:13.5px}
+.mdocs th{color:var(--mute);font-weight:500;text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);font-size:12.5px}
+.mdocs td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--light)}
+.mdocs tr:last-child td{border-bottom:0}
+.mdocs td.th img{height:38px;max-width:70px;object-fit:cover;border-radius:4px;border:1px solid var(--line);display:block}
+.mdocs td.th span{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:6px;border:1px solid var(--line);font-size:18px}
+.mdocs td.fn{color:var(--mute);word-break:break-all;max-width:280px}
+.mdocs tr.new td{background:#150D26}
+.mdocs .empty{color:var(--mute);font-size:14px;padding:6px 0 12px}
+.mdocs .tw{overflow-x:auto}
+@media(max-width:700px){.mdocs td.fn,.mdocs th.fn{display:none}}
+#gxAct{display:none;position:sticky;top:0;z-index:4;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--main);border-radius:12px;background:#120A24;margin:0 0 16px}
+#gxAct.on{display:flex}
+#gxAct .info{color:var(--light);font-size:14px;margin-right:auto}
+#gxPrev{display:none;background:#0a0b10;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,28px)}
+#gxPrev.on{display:block}
+#gxMsg:empty{display:none}
+</style>
+  <div class="vh"><div><h1>Gamma Exposure</h1><p>Choisis l’actif, dépose l’Excel GEX : le rendu Pleroma sort tout seul. Vérifie l’aperçu puis poste-le dans l’espace membre Elite. Un nouveau post remplace l’ancien pour le même actif.</p></div><button class="btn ghost" id="gxRefresh" type="button">Actualiser</button></div>
+  <div class="gxlive" id="gxLive"></div>
+  <div class="gxbar">
+    <label>1. Actif<select id="gxAsset"><option value="">— Choisir l’actif —</option></select><small>un rendu par actif</small></label>
+    <label style="display:none">Vol. implicite 0DTE (%)<input id="gxIvD" inputmode="decimal" placeholder="lue dans l’Excel"><small id="gxIvDs">lue automatiquement sur les captures 0DTE</small></label>
+    <label style="display:none">Vol. implicite 7 à 30 jours (%)<input id="gxIvW" inputmode="decimal" placeholder="lue dans l’Excel"><small id="gxIvWs">lue automatiquement sur la structure de volatilité</small></label>
+  </div>
+  <p class="gxnote">Choisis l’actif puis dépose l’Excel. Les onglets « OI Matrix » et « OI Gamma (1%) » donnent les positions ; les volatilités implicites sont lues automatiquement par Claude sur les captures de l’onglet « 0DTE » et sur la courbe de l’onglet « volatility structure ».</p>
+  <div id="gxMsg" class="vmsg"></div>
+  <div id="gxAct"><span class="info" id="gxInfo"></span><button class="btn ghost" id="gxNew" type="button">Nouveau Excel</button><button class="btn" id="gxPost" type="button">Poster</button></div>
+  <label id="gxDrop" for="gxFile">
+    <div>
+      <svg class="ico" viewBox="0 0 64 64" fill="none" stroke="#B387EC" stroke-width="2"><rect x="12" y="6" width="40" height="52" rx="4"/><path d="M20 20h24M20 30h24M20 40h14M32 20v28" stroke="#D4BCF4"/></svg>
+      <h2>Dépose l’Excel GEX</h2>
+      <p>Clique ou glisse le fichier .xlsx ici. L’aperçu s’affiche aussitôt, rien n’est publié avant que tu cliques sur « Poster ».</p>
+    </div>
+    <input id="gxFile" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+  </label>
+  <div id="gxPrev"></div>
+</section>
+
+<style>
+main{padding:24px max(4vw,16px) 48px;max-width:1500px;margin:0 auto}
+#drop{display:grid;place-items:center;text-align:center;min-height:min(62vh,560px);border:1.5px dashed #4A3570;border-radius:14px;background:var(--panel);cursor:pointer;padding:24px;transition:border-color .2s,background .2s}
+#drop.over{border-color:var(--soft);background:#150D26}
+#drop h1{font-size:clamp(26px,3.4vw,40px);line-height:1.1;margin:18px 0 8px;font-weight:600;text-wrap:balance}
+#drop p{color:var(--mute);margin:0 auto;max-width:56ch}
+#drop .k{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 7px;font-size:14px;color:var(--light)}
+.ico{width:64px;height:64px}
+#status{display:none;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:18px}
+#status.on{display:flex}
+#status.err{border-color:#7A2E4A;color:#F3C4D3}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid #3A2A58;border-top-color:var(--soft);animation:sp 0.9s linear infinite;flex:none}
+#status.err .spin,#status.done .spin{display:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<nav class="tabs" id="tabs"><a href="#analyse-technique" id="t-ta">Créer un visuel</a><a href="#vip-admin" id="t-vip">Analyses VIP</a></nav>
+<section class="view" id="v-tuto">
+<style>
+.tabs{display:flex;gap:6px;padding:14px max(4vw,16px) 0;max-width:1500px;margin:0 auto}
+.tabs a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:9px;color:var(--mute);text-decoration:none;font-weight:500;border:1px solid transparent}
+.tabs a.on{color:#fff;background:var(--panel);border-color:var(--line)}
+.tabs a:hover{color:var(--light)}
+#v-tuto{padding:8px max(4vw,16px) 64px;max-width:1240px;margin:0 auto}
+.tu h1{font:300 clamp(32px,4.4vw,50px)/1.05 Jost,Inter,sans-serif;letter-spacing:.01em;margin:22px 0 10px;text-wrap:balance}
+.tu h2{font:300 clamp(26px,3vw,36px)/1.1 Jost,Inter,sans-serif;margin:0 0 10px;text-wrap:balance}
+.tu .lead{color:var(--mute);font-size:17px;max-width:62ch;margin:0 0 24px}
+.tu section{padding:clamp(34px,5vw,64px) 0;border-top:1px solid var(--line)}
+.tu section:first-child{border-top:0;padding-top:0}
+.ex{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:22px;align-items:start}
+.shot{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000}
+.shot img{display:block;width:100%;height:auto}
+@media(min-width:861px){.shot{position:sticky;top:16px}}
+.pin{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:#fff;color:#2A1052;font:700 14px/28px Inter;text-align:center;border:0;cursor:pointer;box-shadow:0 0 0 4px rgba(148,80,220,.55)}
+.pin.on,.pin:hover{background:var(--main);color:#fff;box-shadow:0 0 0 5px rgba(212,188,244,.5)}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.keys li{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;transition:border-color .2s}
+.keys li.on{border-color:var(--main)}
+.keys b{display:block;font-weight:600;font-size:15px}
+.keys span{color:var(--mute);font-size:14px}
+.keys i{font-style:normal;width:28px;height:28px;border-radius:50%;background:#1A1030;color:var(--light);font:700 14px/28px Inter;text-align:center}
+.keys li.on i{background:var(--main);color:#fff}
+.note-ex{font-size:13px;color:var(--mute);margin:10px 0 0}
+@media(max-width:860px){.ex{grid-template-columns:1fr}.pin{width:22px;height:22px;font-size:12px;line-height:22px}}
+</style>
+<div class="tu">
+  <section>
+    <h1>Lire un visuel Pleroma en 2 minutes</h1>
+    <p class="lead">Chaque zone n'est pas un simple rectangle : c'est une loi de probabilité posée sur le graphique. Touche les numéros pour découvrir chaque élément.</p>
+    <div class="ex">
+      <div class="shot" id="shot">
+        <img src="tuto-exemple.jpg" alt="Exemple de visuel Pleroma sur le Nasdaq100 (NQ1) en M5, avec une zone SELL et deux zones BUY" width="1920" height="1080">
+      </div>
+      <ol class="keys" id="keys"></ol>
+    </div>
+    <p class="note-ex">Exemple illustratif : Nasdaq100 (NQ1), unité de temps 5 minutes.</p>
+  </section>
+
+<style>
+.sim{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:center}
+.fig2{position:relative;height:300px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.fig2 svg{position:absolute;inset:0;width:100%;height:100%}
+.cnt{display:grid;gap:10px}
+.cnt div{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.cnt b{font:300 30px/1 Jost,Inter,sans-serif;color:#fff}
+.cnt small{display:block;color:var(--mute);font-size:13px}
+.cnt em{font-style:normal;color:var(--soft);font-size:13px}
+.simbtn{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.b2{min-height:46px;border-radius:9px;border:1px solid var(--main);background:var(--main);color:#fff;font-weight:600;padding:0 16px;cursor:pointer}
+.b2.g{background:transparent;color:var(--light)}
+@media(max-width:860px){.sim{grid-template-columns:1fr}}
+</style>
+  <section>
+    <h2>Pourquoi une courbe en cloche ?</h2>
+    <p class="lead">Autour d'un niveau important, le prix ne s'arrête jamais pile au même endroit : il se disperse. Cette dispersion suit une forme bien connue des mathématiciens, la loi normale. La plupart des réactions se font près du centre, très peu loin de lui. Lance la simulation pour le voir de tes yeux.</p>
+    <div class="sim">
+      <div>
+        <div class="fig2"><svg id="bell" role="img" aria-label="Courbe en cloche avec les points simulés et les bandes 68, 95 et 99,7 pour cent"></svg></div>
+        <div class="simbtn">
+          <button class="b2" id="run">Simuler 1 000 réactions de prix</button>
+          <button class="b2 g" id="reset">Effacer</button>
+        </div>
+      </div>
+      <div class="cnt">
+        <div><span><small>Dans la zone (±1σ)</small><b id="c1">–</b></span><em>théorie 68,3 %</em></div>
+        <div><span><small>Dans l'extension (±2σ)</small><b id="c2">–</b></span><em>théorie 95,4 %</em></div>
+        <div><span><small>Avant la limite (±3σ)</small><b id="c3">–</b></span><em>théorie 99,7 %</em></div>
+      </div>
+    </div>
+  </section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.card .n{font:300 40px/1 Jost,Inter,sans-serif;color:var(--soft)}
+.card h3{font-size:17px;margin:12px 0 6px;font-weight:600}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.honest{margin-top:14px;padding:16px 18px;border:1px solid #3A2A58;border-radius:12px;color:var(--ink);font-size:15px}
+.honest b{color:var(--light)}
+@media(max-width:860px){.cards{grid-template-columns:1fr}}
+</style>
+  <section>
+    <h2>Pourquoi c'est solide mathématiquement</h2>
+    <p class="lead">Rien n'est placé « au feeling ». Tout découle d'une seule mesure et de règles statistiques utilisées partout, de la physique à la gestion des risques des banques.</p>
+    <div class="cards">
+      <div class="card"><div class="n">TCL</div><h3>Le théorème central limite</h3><p>Le prix est le résultat de milliers d'ordres indépendants. Quand on additionne beaucoup de petites décisions, leur somme tend vers une loi normale. C'est l'un des résultats les plus robustes des mathématiques.</p></div>
+      <div class="card"><div class="n">68 · 95 · 99,7</div><h3>La règle des trois sigmas</h3><p>Pour une loi normale, 68 % des valeurs tombent à ±1 écart-type (σ) du centre, 95 % à ±2σ et 99,7 % à ±3σ. Nos trois niveaux reprennent exactement ces seuils.</p></div>
+      <div class="card"><div class="n">1 σ</div><h3>Une seule mesure, zéro arbitraire</h3><p>La hauteur de la zone fixe σ (σ = hauteur ÷ 2). L'extension et la limite en découlent automatiquement. Même méthode, chaque jour, sur chaque actif : c'est objectif et reproductible.</p></div>
+    </div>
+    <p class="honest"><b>Ce que les maths ne promettent pas :</b> les marchés connaissent parfois des mouvements plus violents que la loi normale ne le prévoit. C'est justement pour ça que la limite à 99,7 % sert de seuil d'invalidation : au-delà, le scénario est faux et on coupe. Un cadre statistique te donne une probabilité et un plan, jamais une certitude.</p>
+  </section>
+
+<style>
+.steps{counter-reset:s;display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.steps li::before{counter-increment:s;content:counter(s);width:48px;height:48px;border-radius:50%;border:1.5px solid var(--main);display:grid;place-items:center;font:300 24px Jost,Inter,sans-serif;color:var(--light)}
+.steps h3{margin:2px 0 4px;font-size:17px;font-weight:600}
+.steps p{margin:0;color:var(--mute);font-size:15px}
+.steps .v{color:#fff;white-space:nowrap;font-weight:600}
+.tbl{width:100%;border-collapse:collapse;margin-top:22px;font-size:15px}
+.tbl th,.tbl td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left}
+.tbl th{color:var(--mute);font-weight:500;font-size:13px}
+.tbl td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:#fff}
+.tbl tr.core td{background:rgba(148,80,220,.12)}
+</style>
+  <section>
+    <h2>Comment s'en servir, sur un exemple</h2>
+    <p class="lead">Prenons la zone SELL du visuel : haut à <span class="v">21 487,25</span>, bas à <span class="v">21 475,75</span>.</p>
+    <ol class="steps">
+      <li><div><h3>Repère le sens</h3><p>L'étiquette indique SELL : on cherche à vendre quand le prix monte dans la zone. Une zone BUY se lit à l'inverse : on cherche à acheter quand le prix descend dedans.</p></div></li>
+      <li><div><h3>Attends le prix dans la zone (68 %)</h3><p>C'est là que la réaction est la plus probable. Exemple : une vente à <span class="v">21 485,00</span>.</p></div></li>
+      <li><div><h3>Vise l'objectif en ticks</h3><p>Target ticks : 15. Sur le NQ, 1 tick = 0,25 point, donc 15 ticks = 3,75 points. Objectif de la vente : <span class="v">21 481,25</span>. Soit 75 $ par contrat NQ, ou 7,50 $ en micro (MNQ).</p></div></li>
+      <li><div><h3>Garde la limite en tête</h3><p>Le prix peut déborder dans l'extension (95 %, jusqu'à <span class="v">21 493,00</span>) sans casser le scénario. Au-dessus de la limite à 99,7 % (<span class="v">21 498,75</span>), la zone est invalidée : c'est ton repère pour placer ton stop.</p></div></li>
+    </ol>
+    <div class="scroll">
+    <table class="tbl">
+      <thead><tr><th>Niveau</th><th>Calcul</th><th>Probabilité</th><th style="text-align:right">Prix (exemple)</th></tr></thead>
+      <tbody>
+        <tr><td>Limite haute</td><td>centre + 3σ</td><td>99,7 %</td><td class="r">21 498,75</td></tr>
+        <tr><td>Extension haute</td><td>centre + 2σ</td><td>95 %</td><td class="r">21 493,00</td></tr>
+        <tr class="core"><td>Haut de zone</td><td>centre + 1σ</td><td rowspan="2">68 %</td><td class="r">21 487,25</td></tr>
+        <tr class="core"><td>Bas de zone</td><td>centre − 1σ</td><td class="r">21 475,75</td></tr>
+        <tr><td>Extension basse</td><td>centre − 2σ</td><td>95 %</td><td class="r">21 470,00</td></tr>
+        <tr><td>Limite basse</td><td>centre − 3σ</td><td>99,7 %</td><td class="r">21 464,25</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note-ex">Centre = 21 481,50 · σ = 11,50 ÷ 2 = 5,75 points (23 ticks).</p>
+  </section>
+
+<style>
+.faq details{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:10px}
+.faq summary{cursor:pointer;padding:16px 18px;font-weight:600;min-height:44px}
+.faq p{margin:0;padding:0 18px 16px;color:var(--mute);font-size:15px}
+.disc{font-size:13px;color:var(--mute);margin-top:22px}
+</style>
+  <section class="faq">
+    <h2>Questions fréquentes</h2>
+    <details><summary>Pourquoi un objectif fixe de 15 ticks ?</summary><p>Un objectif court, atteignable pendant la réaction la plus probable, sans avoir besoin que le prix traverse toute la zone. Il est indiqué sur chaque visuel et peut changer selon l'actif et le contexte.</p></details>
+    <details><summary>Que faire si le prix traverse la zone sans réagir ?</summary><p>S'il dépasse l'extension (95 %), la probabilité joue contre toi. S'il franchit la limite (99,7 %), la zone est invalidée : on sort et on attend le visuel suivant.</p></details>
+    <details><summary>Pourquoi certaines zones sont plus hautes que d'autres ?</summary><p>Une zone large signifie une dispersion plus grande (σ plus grand) : l'extension et la limite sont alors plus éloignées. Une zone fine donne des niveaux serrés et précis.</p></details>
+    <p class="disc">Contenu éducatif. Le trading comporte un risque de perte en capital ; les probabilités décrivent un modèle, pas un résultat garanti.</p>
+  </section>
+</div>
+
+</section>
+<section class="view" id="v-det">
+<style>
+#v-det{padding:8px max(4vw,16px) 64px;max-width:900px;margin:0 auto}
+#v-det .lead2{color:var(--mute);margin:0 0 18px;font-size:15px;line-height:1.6}
+#v-det .drop{display:block;border:1.5px dashed #3A2A58;border-radius:14px;padding:38px 16px;text-align:center;color:var(--mute);cursor:pointer;transition:border-color .2s,background .2s;background:var(--panel)}
+#v-det .drop.ov,#v-det .drop:hover{border-color:var(--main);background:#120B21}
+#v-det .drop b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+#v-det .res{margin-top:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:20px 22px;display:none}
+#v-det .res.on{display:block}
+#v-det .res.hit{border-color:#e0566c;background:linear-gradient(180deg,rgba(224,86,108,.12),rgba(224,86,108,0) 60%),var(--panel)}
+#v-det .res h2{font-size:19px;margin:0 0 12px}
+#v-det .kv{display:grid;grid-template-columns:170px 1fr;gap:8px 14px;font-size:15px}
+#v-det .kv span{color:var(--mute)}
+#v-det .kv b{font-weight:600;word-break:break-all}
+#v-det .res p{color:var(--mute);margin:10px 0 0;font-size:14px;line-height:1.55}
+#v-det .prev{display:block;max-width:100%;max-height:260px;margin:14px 0 0;border-radius:10px;border:1px solid var(--line)}
+@media(max-width:600px){#v-det .kv{grid-template-columns:1fr}}
+</style>
+  <div class="vh"><div><h1>Détection diffusion</h1></div></div>
+  <p class="lead2">Dépose une capture d’écran de l’espace membre trouvée en ligne (Telegram, Discord, réseaux…). Le marquage invisible permet de retrouver le compte d’où elle vient. L’analyse se fait sur cet appareil, l’image n’est envoyée nulle part.</p>
+  <label class="drop" id="detDrop"><b>Déposer une capture</b>Glisse l’image ici, colle-la (Ctrl/Cmd + V) ou clique pour la choisir<input type="file" id="detFile" accept="image/*" hidden></label>
+  <div class="res" id="detRes"></div>
+</section>
+
+<section class="view" id="v-gest">
+<style>
+#v-gest,#v-prest{padding:8px max(4vw,16px) 64px;max-width:1200px;margin:0 auto}
+#v-gest .tiles{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+@media(max-width:760px){#v-gest .tiles{grid-template-columns:1fr}}
+.pvh{font:300 24px Jost,Inter,sans-serif;margin:30px 0 12px;color:#fff}
+.pvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.pv{display:flex;flex-direction:column;gap:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px}
+.pv h3{margin:0 0 4px;font-size:18px;color:#fff}
+.pv p{margin:0;color:var(--mute);font-size:14px;line-height:1.5}
+.pvgo{align-self:flex-start;min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.pvs{display:flex;flex-wrap:wrap;gap:6px 14px;border-top:1px solid var(--line);padding-top:12px}
+.pvs a{color:var(--soft);font-size:13.5px;text-decoration:none;min-height:28px;display:inline-flex;align-items:center}
+.pvs a:hover,.pvs a:focus-visible{color:#fff;text-decoration:underline}
+.pvn{color:var(--mute);font-size:13.5px;margin:22px 0 0}
+</style>
+  <div class="vh"><div><h1>Gestion</h1><p>Tout ce qui fait tourner le site, au même endroit.</p></div><a class="btn ghost" href="#accueil">← Accueil</a></div>
+  <nav class="tiles">
+    <a class="tile" href="#prestataires">
+      <svg viewBox="0 0 40 40" fill="none" stroke="#B387EC" stroke-width="2"><rect x="5" y="7" width="12" height="12" rx="2"/><rect x="23" y="7" width="12" height="12" rx="2"/><rect x="5" y="23" width="12" height="12" rx="2"/><rect x="23" y="23" width="12" height="12" rx="2" stroke="#D4BCF4"/></svg>
+      <b>Prestataires</b>
+      <span>Un bouton par service utilisé (Stripe, Supabase, Cloudflare…) pour ouvrir ton compte directement.</span>
+      <span class="go">Ouvrir →</span>
+    </a>
+  </nav>
+</section>
+
+<section class="view" id="v-prest">
+  <div class="vh"><div><h1>Prestataires</h1><p>Chaque bouton ouvre ton compte dans un nouvel onglet. Tu restes connecté à la tour de contrôle.</p></div><a class="btn ghost" href="#gestion">← Gestion</a></div>
+  <h2 class="pvh">Paiements et e-mails</h2><div class="pvg"><article class="pv">
+      <div><h3>Stripe</h3><p>Paiements, abonnements, factures et remboursements.</p></div>
+      <a class="btn pvgo" href="https://dashboard.stripe.com/" target="_blank" rel="noopener noreferrer">Ouvrir Stripe ↗</a>
+      <nav class="pvs" aria-label="Raccourcis Stripe"><a href="https://dashboard.stripe.com/invoices" target="_blank" rel="noopener noreferrer">Factures</a><a href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener noreferrer">Paiements</a><a href="https://dashboard.stripe.com/subscriptions" target="_blank" rel="noopener noreferrer">Abonnements</a><a href="https://dashboard.stripe.com/customers" target="_blank" rel="noopener noreferrer">Clients</a><a href="https://dashboard.stripe.com/payouts" target="_blank" rel="noopener noreferrer">Virements reçus</a><a href="https://dashboard.stripe.com/disputes" target="_blank" rel="noopener noreferrer">Litiges</a><a href="https://dashboard.stripe.com/test/dashboard" target="_blank" rel="noopener noreferrer">Mode test</a></nav>
+    </article><article class="pv">
+      <div><h3>Resend</h3><p>Envoi des e-mails du site (confirmations, factures, alertes).</p></div>
+      <a class="btn pvgo" href="https://resend.com/emails" target="_blank" rel="noopener noreferrer">Ouvrir Resend ↗</a>
+      <nav class="pvs" aria-label="Raccourcis Resend"><a href="https://resend.com/emails" target="_blank" rel="noopener noreferrer">E-mails envoyés</a><a href="https://resend.com/domains" target="_blank" rel="noopener noreferrer">Domaines</a><a href="https://resend.com/settings/usage" target="_blank" rel="noopener noreferrer">Quota gratuit</a></nav>
+    </article><article class="pv">
+      <div><h3>Gmail</h3><p>Boîte de réception pleroma.pz@gmail.com.</p></div>
+      <a class="btn pvgo" href="https://mail.google.com/mail/?authuser=pleroma.pz@gmail.com" target="_blank" rel="noopener noreferrer">Ouvrir Gmail ↗</a>
+      <nav class="pvs" aria-label="Raccourcis Gmail"><a href="https://myaccount.google.com/security?authuser=pleroma.pz@gmail.com" target="_blank" rel="noopener noreferrer">Sécurité du compte</a><a href="https://myaccount.google.com/signinoptions/twosv?authuser=pleroma.pz@gmail.com" target="_blank" rel="noopener noreferrer">Validation en 2 étapes</a></nav>
+    </article></div><h2 class="pvh">Site et données</h2><div class="pvg"><article class="pv">
+      <div><h3>Supabase</h3><p>Base de données, comptes clients, connexions et tâches automatiques.</p></div>
+      <a class="btn pvgo" href="https://supabase.com/dashboard/project/sqmwcbydxiacabnasmws" target="_blank" rel="noopener noreferrer">Ouvrir Supabase ↗</a>
+      <nav class="pvs" aria-label="Raccourcis Supabase"><a href="https://supabase.com/dashboard/project/sqmwcbydxiacabnasmws/editor" target="_blank" rel="noopener noreferrer">Tables</a><a href="https://supabase.com/dashboard/project/sqmwcbydxiacabnasmws/auth/users" target="_blank" rel="noopener noreferrer">Utilisateurs</a><a href="https://supabase.com/dashboard/project/sqmwcbydxiacabnasmws/logs/explorer" target="_blank" rel="noopener noreferrer">Journaux</a><a href="https://supabase.com/dashboard/project/sqmwcbydxiacabnasmws/functions" target="_blank" rel="noopener noreferrer">Fonctions</a><a href="https://supabase.com/dashboard/project/sqmwcbydxiacabnasmws/integrations/cron/jobs" target="_blank" rel="noopener noreferrer">Tâches planifiées</a><a href="https://supabase.com/dashboard/org/aqswxwhdlsrihjendmoz/usage" target="_blank" rel="noopener noreferrer">Quota gratuit</a></nav>
+    </article><article class="pv">
+      <div><h3>GitHub</h3><p>Code du site et sauvegardes automatiques de la base.</p></div>
+      <a class="btn pvgo" href="https://github.com/Pleromapz/pleroma.trade" target="_blank" rel="noopener noreferrer">Ouvrir GitHub ↗</a>
+      <nav class="pvs" aria-label="Raccourcis GitHub"><a href="https://github.com/Pleromapz/pleroma.trade" target="_blank" rel="noopener noreferrer">Code du site</a><a href="https://github.com/Pleromapz/pleroma.trade/actions" target="_blank" rel="noopener noreferrer">Mises en ligne</a><a href="https://github.com/Pleromapz/pleroma-sauvegardes/actions" target="_blank" rel="noopener noreferrer">Sauvegardes</a><a href="https://github.com/settings/security" target="_blank" rel="noopener noreferrer">Sécurité du compte</a></nav>
+    </article><article class="pv">
+      <div><h3>Cloudflare</h3><p>Domaine pleroma.trade, DNS, sécurité et cache.</p></div>
+      <a class="btn pvgo" href="https://dash.cloudflare.com" target="_blank" rel="noopener noreferrer">Ouvrir Cloudflare ↗</a>
+      <nav class="pvs" aria-label="Raccourcis Cloudflare"><a href="https://dash.cloudflare.com/?to=/:account/web-analytics" target="_blank" rel="noopener noreferrer">Visites et sources</a><a href="https://dash.cloudflare.com/?to=/:account/:zone/analytics/traffic" target="_blank" rel="noopener noreferrer">Fréquentation</a><a href="https://dash.cloudflare.com/?to=/:account/:zone/dns/records" target="_blank" rel="noopener noreferrer">DNS</a><a href="https://dash.cloudflare.com/?to=/:account/:zone/security/analytics" target="_blank" rel="noopener noreferrer">Sécurité</a><a href="https://dash.cloudflare.com/?to=/:account/:zone/caching/configuration" target="_blank" rel="noopener noreferrer">Vider le cache</a></nav>
+    </article><article class="pv">
+      <div><h3>UptimeRobot</h3><p>Surveille pleroma.trade toutes les 5 minutes et t’envoie un e-mail si le site ne répond plus.</p></div>
+      <a class="btn pvgo" href="https://dashboard.uptimerobot.com/monitors" target="_blank" rel="noopener noreferrer">Ouvrir UptimeRobot ↗</a>
+      <nav class="pvs" aria-label="Raccourcis UptimeRobot"><a href="https://dashboard.uptimerobot.com/monitors" target="_blank" rel="noopener noreferrer">État du site</a><a href="https://dashboard.uptimerobot.com/incidents" target="_blank" rel="noopener noreferrer">Incidents</a></nav>
+    </article><article class="pv">
+      <div><h3>Search Console</h3><p>Présence de pleroma.trade dans les résultats de Google : recherches, clics et pages indexées.</p></div>
+      <a class="btn pvgo" href="https://search.google.com/search-console?resource_id=sc-domain%3Apleroma.trade" target="_blank" rel="noopener noreferrer">Ouvrir Search Console ↗</a>
+      <nav class="pvs" aria-label="Raccourcis Search Console"><a href="https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Apleroma.trade" target="_blank" rel="noopener noreferrer">Recherches et clics</a><a href="https://search.google.com/search-console/sitemaps?resource_id=sc-domain%3Apleroma.trade" target="_blank" rel="noopener noreferrer">Plan du site</a></nav>
+    </article><article class="pv">
+      <div><h3>Google Cloud</h3><p>Bouton « Se connecter avec Google » du site.</p></div>
+      <a class="btn pvgo" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Ouvrir Google Cloud ↗</a>
+      <nav class="pvs" aria-label="Raccourcis Google Cloud"><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Identifiants</a><a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener noreferrer">Écran de consentement</a></nav>
+    </article></div><h2 class="pvh">Outils et communauté</h2><div class="pvg"><article class="pv">
+      <div><h3>Claude</h3><p>Tour de contrôle, veilles automatiques des banques centrales.</p></div>
+      <a class="btn pvgo" href="https://claude.ai" target="_blank" rel="noopener noreferrer">Ouvrir Claude ↗</a>
+      
+    </article><article class="pv">
+      <div><h3>TradingView</h3><p>Alertes du RORO Index.</p></div>
+      <a class="btn pvgo" href="https://www.tradingview.com" target="_blank" rel="noopener noreferrer">Ouvrir TradingView ↗</a>
+      
+    </article><article class="pv">
+      <div><h3>Discord</h3><p>Communauté Pleroma.</p></div>
+      <a class="btn pvgo" href="https://discord.com/channels/@me" target="_blank" rel="noopener noreferrer">Ouvrir Discord ↗</a>
+      
+    </article><article class="pv">
+      <div><h3>pleroma.trade</h3><p>Le site, tel que le voient les clients.</p></div>
+      <a class="btn pvgo" href="https://pleroma.trade" target="_blank" rel="noopener noreferrer">Ouvrir pleroma.trade ↗</a>
+      
+    </article></div>
+  <p class="pvn">Les mots de passe et codes ne sont jamais enregistrés ici : chaque service te demande de te connecter chez lui si besoin.</p>
+</section>
+
+<section class="view" id="v-notif">
+<style>
+#v-notif,#v-sys{padding:8px max(4vw,16px) 64px;max-width:1100px;margin:0 auto}
+.nc{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:22px;margin-bottom:16px}
+.nc h2{font-size:18px;margin:0 0 6px;color:#fff}
+.nc p.m{color:var(--mute);margin:0 0 16px;font-size:14.5px;line-height:1.5}
+.nstat{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 4px}
+.nstat div{flex:1 1 90px;min-width:90px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#0b0912}
+.nstat b{display:block;font-size:28px;font-weight:300;font-variant-numeric:tabular-nums;color:#fff}
+.nstat span{display:block;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+.nf{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+@media(max-width:760px){.nf{grid-template-columns:1fr}}
+.nf label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--soft)}
+.nf label small{color:var(--mute);font-size:12px}
+.nf input,.nf textarea,.nf select{font:15px Inter,sans-serif;color:var(--ink);background:#0b0912;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.nf textarea{min-height:90px;resize:vertical;line-height:1.45}
+.nf input:focus-visible,.nf textarea:focus-visible,.nf select:focus-visible{outline:2px solid var(--soft);outline-offset:1px}
+.nf .full{grid-column:1/-1}
+.naud{display:flex;gap:10px;flex-wrap:wrap}
+.naud button{min-height:44px;border:1px solid var(--line);background:#0b0912;color:var(--ink);border-radius:10px;padding:0 16px;font:500 14px Inter,sans-serif;cursor:pointer}
+.naud button[aria-pressed=true]{border-color:var(--main);background:rgba(148,80,220,.18);color:#fff}
+.naud button:focus-visible{outline:2px solid var(--soft);outline-offset:2px}
+.nact{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.nact .btn{min-height:44px}
+.nmsg{font-size:14px;color:var(--soft)}
+.nmsg.err{color:#ff8f85}.nmsg.ok{color:#5fd39a}
+.nprev{display:flex;gap:12px;align-items:flex-start;max-width:420px;border:1px solid var(--line);border-radius:14px;background:#15101f;padding:12px 14px;margin-top:6px}
+.nprev i{width:34px;height:34px;border-radius:8px;background:#9450DC;flex:none;display:grid;place-items:center;color:#fff;font:700 15px Inter,sans-serif;font-style:normal}
+.nprev b{display:block;color:#fff;font-size:14px}.nprev span{display:block;color:var(--ink);font-size:13.5px;line-height:1.4;margin-top:2px;white-space:pre-wrap}
+.nprev small{display:block;color:var(--mute);font-size:11.5px;margin-bottom:2px}
+.nimp{display:flex;gap:12px;align-items:flex-start;margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:14px;background:#0b0912;cursor:pointer;font-size:14px;color:var(--ink);line-height:1.5}
+.nimp input{width:20px;height:20px;margin-top:1px;accent-color:#9450DC;flex:none}
+.nimp b{color:#fff}
+.ntab button.rm{min-height:34px;border:1px solid var(--line);background:none;color:var(--soft);border-radius:8px;padding:0 10px;font:500 13px Inter,sans-serif;cursor:pointer}
+.ntab button.rm:hover{color:#ff8f85;border-color:#ff8f85}
+.nconf{border:1px solid #c98a2b;background:rgba(201,138,43,.1);border-radius:12px;padding:16px;margin-top:16px}
+.nconf p{margin:0 0 12px;color:var(--ink);line-height:1.5}
+.ntab{width:100%;border-collapse:collapse;font-size:14px}
+.ntab th{text-align:left;color:var(--mute);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:8px 10px;border-bottom:1px solid var(--line)}
+.ntab td{padding:10px;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top}
+.ntab td.r{color:var(--mute)}
+.ntab td.ko{color:#ff8f85}
+.nwrap{overflow-x:auto}
+.syl{display:grid;gap:10px}
+.sy{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;border:1px solid var(--line);border-radius:12px;background:#0b0912;padding:14px 16px}
+.sy .d{width:12px;height:12px;border-radius:50%;background:#5fd39a;box-shadow:0 0 0 4px rgba(95,211,154,.15)}
+.sy.w .d{background:#e0a040;box-shadow:0 0 0 4px rgba(224,160,64,.15)}
+.sy.k .d{background:#ff6b60;box-shadow:0 0 0 4px rgba(255,107,96,.18)}
+.sy.n .d{background:#6d6680;box-shadow:none}
+.sy .d{grid-column:1;grid-row:1}.sy b{grid-column:2;grid-row:1;color:#fff;font-size:15px;font-weight:600}
+.sy span{grid-column:2;color:var(--mute);font-size:13.5px;line-height:1.45}
+.sy em{grid-column:3;grid-row:1;font-style:normal;color:var(--soft);font-size:13px;white-space:nowrap;text-align:right}
+@media(max-width:560px){.sy em{grid-column:2;grid-row:3;text-align:left}}
+.sysum{display:flex;align-items:center;gap:10px;font-size:16px;color:#fff;margin:0 0 14px}
+</style>
+  <div class="vh"><div><h1>Notifications</h1><p>Envoie une annonce aux membres et suis les dernières notifications parties.</p></div><a class="btn ghost" href="#accueil">← Accueil</a></div>
+  <div class="nc">
+    <h2>Appareils inscrits</h2>
+    <p class="m">Membres avec un abonnement en cours qui ont activé les notifications.</p>
+    <div class="nstat" id="nStat"><div><b>…</b><span>Membres</span></div></div>
+  </div>
+  <div class="nc">
+    <h2>Nouvelle annonce</h2>
+    <p class="m">Le texte part tel quel en notification. Les membres en anglais reçoivent la version anglaise : si tu la laisses vide, elle est traduite automatiquement avant l’envoi.</p>
+    <div class="nf">
+      <div class="full"><label id="nAudL">Destinataires</label><div class="naud" role="group" aria-labelledby="nAudL"><button type="button" data-aud="all" aria-pressed="true">Tous les membres</button><button type="button" data-aud="elite" aria-pressed="false">Elite uniquement</button><button type="button" data-aud="essential" aria-pressed="false">Essential uniquement</button></div></div>
+      <label>Titre (français)<input id="nTf" maxlength="60" placeholder="Ex. : Nouvelle fonctionnalité"><small><span id="nTfC">0</span>/60</small></label>
+      <label>Title (English)<input id="nTe" maxlength="60" placeholder="Laisse vide pour traduire automatiquement"><small><span id="nTeC">0</span>/60</small></label>
+      <label>Message (français)<textarea id="nBf" maxlength="180" placeholder="Ex. : Le calendrier de janvier est en ligne."></textarea><small><span id="nBfC">0</span>/180</small></label>
+      <label>Message (English)<textarea id="nBe" maxlength="180" placeholder="Laisse vide pour traduire automatiquement"></textarea><small><span id="nBeC">0</span>/180</small></label>
+      <label>Page ouverte au clic<select id="nUrl">
+        <option value="/#vip">Espace membre</option>
+        <option value="/?ouvrir=ta#vip">Analyses techniques</option>
+        <option value="/?ouvrir=cal#vip">Calendrier économique</option>
+        <option value="/?ouvrir=bc#vip">Banques centrales</option>
+        <option value="/?ouvrir=mc#vip">Analyse macroéconomique</option>
+        <option value="/?ouvrir=gx-NQ#vip">Gamma exposure</option>
+        <option value="/?ouvrir=ro#vip">RORO Index</option>
+        <option value="/?ouvrir=notif#vip">Réglages des notifications</option>
+        <option value="/#offres">Offres</option>
+        <option value="/">Accueil du site</option>
+      </select></label>
+      <div><label>Aperçu</label><div class="nprev"><i>P</i><div><small>Pleroma · maintenant</small><b id="nPt">Titre</b><span id="nPb">Message</span></div></div></div>
+    </div>
+    <label class="nimp"><input type="checkbox" id="nImp"><span><b>Message important</b> : l’afficher aussi dans « Messages importants » (menu du compte sur le site), dans la langue de chaque membre et avec l’historique. Les membres qui n’ont pas activé les notifications le voient là.</span></label>
+    <div
