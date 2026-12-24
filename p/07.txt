@@ -1,4 +1,22 @@
-
+false})).text);
+      if (run !== B.run) return;
+      const next = current(); next.now = bi(j.now); next.src = Object.assign({}, next.src, {dec: okDate(j.date)});
+      stop(); B.data = next; B.chg = null; drawFiles(); show(); checkDate();
+      msg('Vérifie l’aperçu (FR et EN), puis poste. Rien n’est publié avant « Poster ».');
+    } catch (e) { stop(); if (run !== B.run) return; fail(e); }
+  }
+  async function toJpegB(file) {
+    const url = URL.createObjectURL(file);
+    try { const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+      const s = Math.min(1, 1568 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      return await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); } finally { URL.revokeObjectURL(url); }
+  }
+  $('bGo').addEventListener('click', () => { if (B.imgs.length) { $('bGo').disabled = true; readImgs().finally(() => { $('bGo').disabled = false; }); } });
+  function fail(e) {
+    $('bDrop').classList.remove('hide'); $('bFiles').classList.remove('on');
+    if (isImg()) drawFiles();
+    msg(e && e.code === 'nosample' ? 'La lecture par Claude n’est pas disponible ici. Cette lecture automatique n’est disponible que dans la tour de contrôle Claude.' :
       e && (e.code === 'not_granted' || e.code === 'declined') ? 'Autorise Claude à lire le document pour continuer.' :
       e && e.code === 'rate_limited' ? 'Trop de demandes à Claude, réessaie dans un instant.' :
       e && e.code === 'scan' ? 'Ce PDF ne contient pas de texte lisible (c’est sans doute un scan). Dépose la version texte du document.' :
@@ -672,17 +690,4 @@ window.PleromaRoro = (() => {
       const c3 = E('div', 'prc'); w.appendChild(c3);
       c3.appendChild(E('h3', 'prsh', t.st.t)); c3.appendChild(E('p', 'prss', t.st.s.replace('{y}', D[0][0].slice(0, 4))));
       const grid = E('div', 'prst'); c3.appendChild(grid);
-      const pct = x => x.toLocaleString(loc, {maximumFractionDigits: 1}) + ' %';
-      /* phrase avec le chiffre isolé (flouté dans l'aperçu verrouillé) */
-      const sent = (tpl, key, val) => { const d = E('div', 'prse'), [a, b] = tpl.split(key); d.appendChild(document.createTextNode(a)); d.appendChild(E('span', 'bl', val)); d.appendChild(document.createTextNode(b || '')); return d; };
-      /* même ordre en haut et en bas : +1 face à −1, +1,5 face à −1,5, +1,75 face à −2 */
-      [[1, 'on'], [1.5, 'onx'], [1.75, 'eu'], [-1, 'off'], [-1.5, 'offx'], [-2, 'pa']].forEach(([lv, key]) => {
-        const beyond = x => lv > 0 ? x >= lv : x <= lv, out = x => lv > 0 ? x > 1 : x < -1;
-        const n = D.filter(r => beyond(r[1])).length;
-        let eps = 0, waits = [];
-        for (let i = 0; i < D.length; i++) if (beyond(D[i][1]) && !(i && beyond(D[i - 1][1]))) { eps++; let j = i; while (j < D.length && out(D[j][1])) j++; if (j < D.length) waits.push(j - i); }
-        const box = E('div', 'prsb'); box.style.borderColor = (lv > 0 ? C.on : C.off) + '66';
-        const hd = E('div', 'prsl'); hd.textContent = (lv > 0 ? '+' : '') + String(lv).replace('.', L === 'en' ? '.' : ',') + ' · ' + t[key]; hd.style.color = lv > 0 ? C.on : C.off; box.appendChild(hd);
-        const big = E('div', 'prsv', pct(100 * n / D.length)); box.appendChild(big); box.appendChild(E('div', 'prsd', t.st.d));
-        if (!eps) box.appendChild(E('div', 'prse', t.st.none));
-        else { box.appendChild(eps === 1 && !lock
+      const 
