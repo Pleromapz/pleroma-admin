@@ -1,4 +1,22 @@
-px}
+x;color:var(--light);font-weight:500}
+.gxbar select,.gxbar input{background:#07040F;border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:46px;font-size:15px;width:100%}
+.gxbar small{color:var(--mute);font-weight:400;font-size:12.5px}
+.gxnote{color:var(--mute);font-size:13.5px;margin:0 0 16px;max-width:90ch}
+#gxDrop{display:grid;place-items:center;text-align:center;min-height:300px;border:1.5px dashed #4A3570;border-radius:14px;background:var(--panel);cursor:pointer;padding:24px;transition:border-color .2s,background .2s}
+#gxDrop.over{border-color:var(--soft);background:#150D26}
+#gxDrop h2{font-size:clamp(22px,2.6vw,30px);margin:14px 0 6px;font-weight:600}
+#gxDrop p{color:var(--mute);margin:0 auto;max-width:60ch}
+#gxDrop.off{opacity:.45;cursor:not-allowed}
+.gxlive{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.gxlive span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--mute)}
+.gxlive span b{color:var(--ink);font-weight:600;margin-right:6px}
+.mdup:empty{display:none}
+.mdup{border:1px solid #8a6d1f;background:#211a08;color:#f3d98a;border-radius:12px;padding:12px 16px;margin:0 0 16px;font-size:14px;line-height:1.5}
+.mdup b{color:#ffe7a3}
+.mdocs{margin-top:34px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 18px 8px}
+.mdocs h3{margin:0 0 4px;font-size:17px}
+.mdocs .sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+.mdocs table{width:100%;border-collapse:collapse;font-size:13.5px}
 .mdocs th{color:var(--mute);font-weight:500;text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);font-size:12.5px}
 .mdocs td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--light)}
 .mdocs tr:last-child td{border-bottom:0}
@@ -667,27 +685,4 @@ aside h2{font-size:13px;color:var(--mute);font-weight:600;margin:0}
 @media(max-width:900px){#work{grid-template-columns:1fr}}
 </style>
   <section id="work">
-    <div class="pv"><canvas id="out" width="3840" height="2160"></canvas></div>
-    <aside>
-      <h2>Actif</h2>
-      <label class="f">Nom<input id="asset"></label>
-      <div class="row">
-        <label class="f">Timeframe<input id="tf"></label>
-        <label class="f" id="ampF" hidden>Amplitude max ticks<input id="ticks" type="number" min="0" step="1" placeholder="À saisir"></label>
-      </div>
-      <div class="f" id="whenF"><span id="whenL">Date de publication</span>
-        <div class="seg2"><label><input type="radio" name="when" value="now" checked>Date et heure actuelles</label><label><input type="radio" name="when" value="custom">Personnaliser</label></div>
-        <input id="whenD" type="datetime-local" step="60" hidden>
-      </div>
-      <input id="tick" type="hidden">
-      <h2>Zones</h2>
-      <div id="zones"></div>
-      <button class="btn ghost" id="add">Ajouter une zone</button>
-      <div class="row"><button class="btn upd" id="upd">Actualiser</button><button class="btn" id="post" type="button">Poster</button></div>
-      <div id="postBox">
-        <h3>Publier dans l'espace VIP de pleroma.trade</h3>
-        <label class="f">Titre<input id="pTitle"></label>
-        <label class="f">Description (toujours la même)<textarea id="pDesc" readonly rows="8" style="opacity:.85;cursor:default"></textarea></label>
-        <div class="row"><button class="btn" id="pGo" type="button">Publier</button><button class="btn ghost" id="pCancel" type="button">Annuler</button></div>
-      </div>
-      <button class="btn ghost" id="again">Nouveau screen</b
+    <div class="pv"><canvas id="out" width="3840" height="2160"></can
