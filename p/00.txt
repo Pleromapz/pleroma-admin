@@ -123,7 +123,7 @@ button,input,select{font:inherit;color:inherit}
     codeForm('Activer le code à 6 chiffres',
       `<ol><li>Ouvre une application d’authentification sur ton téléphone (Google Authenticator, Microsoft Authenticator…).</li><li>Ajoute un compte en scannant ce QR code.</li><li>Entre le code à 6 chiffres qu’elle affiche.</li></ol>`,
       `<div class="qr"><img alt="QR code à scanner avec ton application d’authentification" src="${h(data.totp.qr_code)}"></div><p class="gm" style="margin:0 0 4px;font-size:13px">Impossible de scanner ? Saisis cette clé :</p><div class="sec">${h(data.totp.secret)}</div>`,
-      async code => { const {error: e} = await sb.auth.mfa.challengeAndVerify({factorId: data.totp.id, code}); if (e) return 'Code incorrect ou expiré. Réessaie avec le code affiché maintenant.'; await start(); });
+      async code => { const {error: e} = await sb.auth.mfa.challengeAndVerify({factorId: data.id     , code}); if (e) return 'Code incorrect ou expiré. Réessaie avec le code affiché maintenant.'; await start(); });
   }
   function verify(factorId) {
     codeForm('Code à 6 chiffres', '<p class="gm">Entre le code affiché dans ton application d’authentification.</p>', '',
