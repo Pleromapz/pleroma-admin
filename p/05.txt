@@ -1,3 +1,24 @@
+null || isNaN(v) ? '—' : Number(v).toLocaleString(loc, {minimumFractionDigits: dd == null ? dec : dd, maximumFractionDigits: dd == null ? dec : dd}));
+    const fi = v => f(v == null ? v : Math.round(v) || 0, 0);
+    root.textContent = '';
+    if (root._ro) root._ro.disconnect();
+    const w = E('div', 'gxp' + (locked ? ' lock' : '')); root.appendChild(w);
+
+    // lecture (en premier)
+    const c3 = E('section', 'cd'); w.appendChild(c3);
+    c3.appendChild(E('h3', '', t.read));
+    const rd = E('div', 'rd'); c3.appendChild(rd);
+    [t.r1, t.r2, t.r3, t.r4].forEach(([a, b]) => { const x = E('div'); x.appendChild(E('b', '', a)); x.appendChild(E('p', '', b)); rd.appendChild(x); });
+    if (locked) { const bn = E('div', 'bn'), sp = E('span'); sp.innerHTML = LOCK; sp.appendChild(document.createTextNode(t.lkS)); bn.appendChild(sp); bn.appendChild(cta()); w.appendChild(bn); }
+
+    const hd = E('div', 'hd'); w.appendChild(hd);
+    hd.appendChild(E('h2', '', d.label || d.asset || 'Gamma exposure'));
+    const m = E('div', 'm'); hd.appendChild(m);
+    if (d.postedAt) m.appendChild(E('span', '', t.upd.replace('{d}', new Date(d.postedAt).toLocaleDateString(loc, {day: 'numeric', month: 'long', year: 'numeric'}))));
+    if (d.und && !locked) m.appendChild(E('span', '', t.und.replace('{u}', d.und)));
+    if (d.near && d.near.length && !locked) m.appendChild(E('span', '', t.exps.replace('{e}', d.near.join(', ').replace(/ j\)/g, lang === 'en' ? ' d)' : ' j)'))));
+
+    const pos = d.regime !== 'neg';
     const tk = E('p', 'tk'); w.appendChild(tk);
     const parts = (pos ? t.take : t.takeNeg).split(/(\{[rfcp]\})/);
     parts.forEach(p => {
@@ -672,17 +693,4 @@ window.PleromaEcon = (() => {
     const out = await Promise.all(shots.map(sh => startRead(sh).catch(e => ({err: e}))));
     waiting = false; $('cGo').disabled = false; $('cGo').textContent = 'Valider la sélection';
     const firstErr = out.find(o => o.err);
-    if (firstErr && firstErr.err && (firstErr.err.code === 'not_granted' || firstErr.err.code === 'declined')) { shots.forEach(sh => { if (!sh.ok) sh.p = null; }); msg('Autorise Claude à lire les images pour continuer.', 'err'); return; }
-    if (firstErr && firstErr.err && firstErr.err.code === 'rate_limited') { shots.forEach(sh => { if (!sh.ok) sh.p = null; }); msg('Trop de demandes à Claude, réessaie dans un instant.', 'err'); return; }
-    const raw = [], tzs = [], fails = [];
-    out.forEach((o, i) => { if (o.err) fails.push(i + 1); else { o.events.forEach(e => raw.push(e)); if (o.tz) tzs.push(o.tz); } });
-    if (!raw.length) { msg(fails.length ? 'Les captures n’ont pas pu être lues. Réessaie en cliquant à nouveau sur « Valider la sélection ».' : 'Je n’ai trouvé aucune annonce sur ces captures. Vérifie qu’elles montrent bien un calendrier économique, puis réessaie.', 'err'); return; }
-    C.raw = raw;
-    $('cTzs').textContent = tzs.length ? 'lu sur les captures : ' + [...new Set(tzs)].join(', ') + ' (vérifie que ça correspond)' : 'heure affichée sur tes captures';
-    build(); drawShots();
-    msg(fails.length ? `La capture ${fails.join(' et ')} n’a pas pu être lue : réessaie avec « Nouvelle sélection » si elle manque.` : 'Vérifie l’aperçu : tu peux corriger un texte ou un chiffre, ou retirer une ligne. Rien n’est publié avant « Poster ».', fails.length ? 'err' : '');
-    $('cAct').scrollIntoView({behavior: 'smooth', block: 'start'});
-  });
-  function reset() {
-    C.shots.forEach(s => URL.revokeObjectURL(s.url)); C.shots = []; C.data = null; C.raw = null; C.tzManual = false;
-    $('cPrev').textContent = ''; $('cPrev').classList.remove('on'); $('cAct').classList.remove('o
+    if (firstErr && firstErr.err && (firstErr.err.code === 'not_granted' || firstErr.err.code === 'declined')) { shots.forEach(sh => { if (!sh.ok) sh.p = null; }); msg('Autorise Claude à lire les images pour continuer.', 'err'); retur
